@@ -1,0 +1,334 @@
+---
+/** Opens the images and diagrams of a page full screen, to zoom and drag. */
+const zh = Astro.locals.starlightRoute.locale === "zh";
+const text = zh
+  ? {
+      viewer: "放大查看",
+      image: "放大图片",
+      diagram: "放大图表",
+      out: "缩小",
+      reset: "还原",
+      in: "放大",
+      close: "关闭",
+    }
+  : {
+      viewer: "Zoom view",
+      image: "Enlarge image",
+      diagram: "Enlarge diagram",
+      out: "Zoom out",
+      reset: "Reset zoom",
+      in: "Zoom in",
+      close: "Close",
+    };
+const tools = [
+  ["out", "M4 10h12"],
+  ["reset", "M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"],
+  ["in", "M4 10h12M10 4v12"],
+  ["close", "M5 5l10 10M15 5L5 15"],
+] as const;
+---
+
+<zoom-viewer data-image={text.image}>
+  <dialog aria-label={text.viewer} tabindex="-1">
+    <div class="zoom-stage"><div class="canvas"></div></div>
+    <div class="toolbar">
+      {
+        tools.map(([action, path]) => (
+          <button
+            type="button"
+            data-action={action}
+            aria-label={text[action]}
+            title={text[action]}
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d={path} />
+            </svg>
+          </button>
+        ))
+      }
+    </div>
+  </dialog>
+  <template>
+    <button
+      type="button"
+      class="enlarge"
+      aria-label={text.diagram}
+      title={text.diagram}
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"></path>
+      </svg>
+    </button>
+  </template>
+</zoom-viewer>
+
+<script>
+  import Panzoom, { type PanzoomObject } from "@panzoom/panzoom";
+
+  class ZoomViewer extends HTMLElement {
+    dialog = this.querySelector("dialog")!;
+    stage = this.querySelector<HTMLElement>(".zoom-stage")!;
+    canvas = this.querySelector<HTMLElement>(".canvas")!;
+    panzoom?: PanzoomObject;
+
+    connectedCallback() {
+      for (const image of document.querySelectorAll<HTMLImageElement>(
+        ".sl-markdown-content img",
+      )) {
+        if (image.closest("a")) continue;
+        if (image.complete) this.enable(image);
+        else image.addEventListener("load", () => this.enable(image));
+      }
+
+      const template = this.querySelector("template")!;
+      for (const diagram of document.querySelectorAll("pre.mermaid")) {
+        const box = document.createElement("div");
+        box.className = "diagram";
+        diagram.replaceWith(box);
+        box.append(diagram, template.content.cloneNode(true));
+        box.addEventListener("click", () => {
+          // Mermaid draws it in the browser, and again when the theme changes
+          const drawing = diagram.querySelector("svg");
+          if (drawing) this.open(drawing.cloneNode(true) as SVGElement);
+        });
+      }
+
+      this.listen();
+    }
+
+    enable(image: HTMLImageElement) {
+      if (!image.naturalWidth) return; // failed to load
+      image.tabIndex = 0;
+      image.role = "button";
+      image.ariaLabel = `${this.dataset.image}: ${image.alt}`;
+      const open = () => {
+        const copy = new Image();
+        copy.src = image.currentSrc;
+        copy.alt = image.alt;
+        this.open(copy);
+      };
+      image.addEventListener("click", open);
+      image.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        open();
+      });
+    }
+
+    open(content: Element) {
+      this.canvas.replaceChildren(content);
+      this.dialog.showModal();
+      this.dialog.focus(); // rather than its first button
+      this.panzoom = Panzoom(this.canvas, {
+        canvas: true,
+        contain: "outside",
+        cursor: "",
+        minScale: 1,
+        maxScale: 12,
+        panOnlyWhenZoomed: true,
+      });
+    }
+
+    get zoomed() {
+      // Fitting the content to the window can leave a rounding error
+      return (this.panzoom?.getScale() ?? 1) > 1.01;
+    }
+
+    listen() {
+      const { dialog, stage, canvas } = this;
+      const actions: Record<string, () => void> = {
+        out: () => this.panzoom?.zoomOut(),
+        reset: () => this.panzoom?.reset(),
+        in: () => this.panzoom?.zoomIn(),
+        close: () => dialog.close(),
+      };
+      const keys: Record<string, () => void> = {
+        "-": actions.out,
+        "0": actions.reset,
+        "+": actions.in,
+        "=": actions.in,
+        ArrowLeft: () => this.pan(80, 0),
+        ArrowRight: () => this.pan(-80, 0),
+        ArrowUp: () => this.pan(0, 80),
+        ArrowDown: () => this.pan(0, -80),
+      };
+
+      dialog.addEventListener("close", () => {
+        this.panzoom?.destroy();
+        this.panzoom?.resetStyle();
+        canvas.replaceChildren();
+      });
+      dialog.addEventListener("keydown", (event) => {
+        const action = keys[event.key];
+        if (!action || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        action();
+      });
+      for (const button of dialog.querySelectorAll("button"))
+        button.addEventListener("click", actions[button.dataset.action!]);
+
+      stage.addEventListener(
+        "wheel",
+        (event) => this.panzoom?.zoomWithWheel(event),
+        { passive: false },
+      );
+      canvas.addEventListener("panzoomchange", () =>
+        stage.classList.toggle("zoomed", this.zoomed),
+      );
+
+      // A click zooms in on that point and back, unless it ends a drag. Next to
+      // the content it closes the viewer.
+      let start = { x: 0, y: 0 };
+      stage.addEventListener(
+        "pointerdown",
+        ({ clientX: x, clientY: y }) => (start = { x, y }),
+        { capture: true },
+      );
+      stage.addEventListener("click", (event) => {
+        const { clientX, clientY, detail, target } = event;
+        if (detail > 1 || !this.panzoom) return;
+        if (Math.hypot(clientX - start.x, clientY - start.y) > 5) return;
+        if (this.zoomed) this.panzoom.reset();
+        else if (target === canvas || target === stage) dialog.close();
+        else this.panzoom.zoomToPoint(3, event, { animate: true });
+      });
+    }
+
+    pan(x: number, y: number) {
+      const scale = this.panzoom?.getScale() ?? 1;
+      this.panzoom?.pan(x / scale, y / scale, { relative: true, animate: true });
+    }
+  }
+  customElements.define("zoom-viewer", ZoomViewer);
+</script>
+
+<style>
+  dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: var(--sl-color-black);
+    color: var(--sl-color-text);
+    overflow: hidden;
+    outline: 0;
+  }
+
+  dialog[open] {
+    animation: appear 0.15s ease-out;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open] {
+      animation: none;
+    }
+  }
+
+  .zoom-stage,
+  .canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .canvas {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    padding: 4rem 1rem 1.5rem;
+  }
+
+  .canvas > :global(*) {
+    cursor: zoom-in;
+  }
+
+  .canvas > :global(img) {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .canvas > :global(svg) {
+    width: 100%;
+    max-width: none !important;
+    height: 100%;
+  }
+
+  .zoomed,
+  .zoomed .canvas > :global(*) {
+    cursor: grab;
+  }
+
+  .zoomed:active,
+  .zoomed:active .canvas > :global(*) {
+    cursor: grabbing;
+  }
+
+  .toolbar {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    gap: 0.125rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: var(--radius);
+    padding: 0.1875rem;
+    background: var(--sl-color-black);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: var(--radius-small);
+    padding: 0;
+    background: none;
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--hover-bg);
+    color: var(--sl-color-white);
+  }
+
+  button svg {
+    width: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :global(.sl-markdown-content img[role="button"]),
+  :global(.diagram pre) {
+    cursor: zoom-in;
+  }
+
+  :global(.diagram) {
+    position: relative;
+  }
+
+  .enlarge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: var(--sl-color-black);
+  }
+
+  @media print {
+    .enlarge {
+      display: none;
+    }
+  }
+</style>

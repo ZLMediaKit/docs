@@ -387,20 +387,21 @@ pre.mermaid {
 }
 
 /* Mermaid brings its own colours in an id-scoped style sheet */
-pre.mermaid svg {
+:is(pre.mermaid, .zoom-stage) svg {
   font-family: var(--sl-font) !important;
 }
 
-pre.mermaid :is(.actor, .node rect, .node polygon, .node path, .cluster rect) {
+:is(pre.mermaid, .zoom-stage)
+  :is(.actor, .node rect, .node polygon, .node path, .cluster rect) {
   fill: var(--selected-bg) !important;
   stroke: var(--sl-color-gray-4) !important;
 }
 
-pre.mermaid .actor-line {
+:is(pre.mermaid, .zoom-stage) .actor-line {
   stroke: var(--sl-color-gray-5) !important;
 }
 
-pre.mermaid
+:is(pre.mermaid, .zoom-stage)
   :is(
     .messageText,
     .flowchartTitleText,
@@ -412,20 +413,22 @@ pre.mermaid
   fill: var(--sl-color-white) !important;
 }
 
-pre.mermaid :is(.nodeLabel, .edgeLabel, .edgeLabel p, .labelBkg) {
+:is(pre.mermaid, .zoom-stage)
+  :is(.nodeLabel, .edgeLabel, .edgeLabel p, .labelBkg) {
   background: var(--sl-color-black) !important;
   color: var(--sl-color-white) !important;
 }
 
-pre.mermaid .nodeLabel {
+:is(pre.mermaid, .zoom-stage) .nodeLabel {
   background: none !important;
 }
 
-pre.mermaid :is(.messageLine0, .messageLine1, .flowchart-link) {
+:is(pre.mermaid, .zoom-stage)
+  :is(.messageLine0, .messageLine1, .flowchart-link) {
   stroke: var(--sl-color-gray-3) !important;
 }
 
-pre.mermaid :is(marker path, .arrowheadPath, .marker) {
+:is(pre.mermaid, .zoom-stage) :is(marker path, .arrowheadPath, .marker) {
   fill: var(--sl-color-gray-3) !important;
   stroke: var(--sl-color-gray-3) !important;
 }
