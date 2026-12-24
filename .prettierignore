@@ -1,9 +1,4 @@
-# Node modules
-**/node_modules/**
-
-# Vuepress Cache
-**/.vuepress/.cache/**
-# Vuepress Temp
-**/.vuepress/.temp/**
-# Vuepress Output
-**/.vuepress/dist/
+dist/
+.astro/
+node_modules/
+pnpm-lock.yaml

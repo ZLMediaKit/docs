@@ -1,0 +1,54 @@
+---
+const { entry, id, lang } = Astro.locals.starlightRoute;
+
+// Discussions are found by the path the page had on the VuePress site, where
+// folder pages ended with a slash
+const isFolderPage = /(^|\/)index\.mdx?$/.test(entry.filePath ?? "");
+const term = isFolderPage ? `${id}/` : id;
+---
+
+<div class="comments" data-term={term} data-lang={lang}></div>
+
+<script>
+  const container = document.querySelector<HTMLElement>(".comments");
+  const theme = () =>
+    document.documentElement.dataset.theme === "light" ? "light" : "dark";
+
+  if (container) {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    Object.assign(script.dataset, {
+      repo: "ZLMediaKit/docs",
+      repoId: "R_kgDOKboWmQ",
+      category: "Announcements",
+      categoryId: "DIC_kwDOKboWmc4CZ_77",
+      mapping: "specific",
+      term: container.dataset.term,
+      strict: "1",
+      reactionsEnabled: "1",
+      emitMetadata: "0",
+      inputPosition: "top",
+      theme: theme(),
+      lang: container.dataset.lang,
+      loading: "lazy",
+    });
+    container.append(script);
+
+    new MutationObserver(() => {
+      container
+        .querySelector<HTMLIFrameElement>("iframe.giscus-frame")
+        ?.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: theme() } } },
+          "https://giscus.app",
+        );
+    }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  }
+</script>
+
+<style>
+  .comments {
+    margin-top: 3rem;
+  }
+</style>

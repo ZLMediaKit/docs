@@ -1,12 +1,9 @@
 # Node modules
 **/node_modules/**
 
-# Vuepress Cache
-**/.vuepress/.cache/**
-# Vuepress Temp
-**/.vuepress/.temp/**
-# Vuepress Output
-**/.vuepress/dist/
+# Astro output and generated types
+dist/
+.astro/
 
 # npm config
 .npmrc

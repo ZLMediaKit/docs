@@ -1,0 +1,101 @@
+---
+title: ZLMediaKit
+description: 一个基于 C++11 的高性能运营级流媒体服务框架
+template: splash
+head:
+  - tag: title
+    content: ZLMediaKit | 流媒体服务框架
+hero:
+  tagline: 一个基于 C++11 的高性能运营级流媒体服务框架
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: 快速开始
+      link: /zh/tutorial
+      variant: primary
+    - text: 阅读文档
+      link: /zh/guide
+      variant: secondary
+---
+
+import StreamUrls from "@components/StreamUrls.astro";
+
+## 推一路流，用任意协议播放
+
+推送一路流，例如使用 RTMP：
+
+```sh
+ffmpeg -re -i "/path/to/test.mp4" -vcodec h264 -acodec aac -f flv rtmp://127.0.0.1/live/test
+```
+
+ZLMediaKit 会实时转换协议，播放地址只有协议头和后缀不同：
+
+<StreamUrls protocol="协议" address="播放地址" />
+
+端口、虚拟主机和录像点播的写法见[播放 url 规则](/zh/guide/media_server/play_url_rules)。
+
+## 特性
+
+<div class="features">
+
+- **C++11 开发**
+
+  采用C++11开发,避免使用原始指针,提供稳定可靠的代码和卓越的性能。
+
+- **支持多种协议**
+
+  支持多种协议(RTSP/RTMP/HLS/HTTP-FLV/WebSocket-FLV/GB28181/HTTP-TS/WebSocket-TS/HTTP-fMP4/WebSocket-fMP4/MP4/WebRTC)与协议间互相转换。
+
+- **高并发与高性能**
+
+  采用多路复用/多线程/异步网络IO模型开发,提供卓越的并发性能,支持海量客户端连接。
+
+- **稳定可靠的生产环境使用**
+
+  代码经过广泛的稳定性和性能测试,在生产环境中得到广泛应用。
+
+- **跨平台兼容性**
+
+  支持包括Linux、macOS、iOS、Android和Windows在内的所有主要平台。
+
+- **多指令集平台支持**
+
+  支持多种指令集平台，如x86、arm、risc-v、mips、龙芯和申威。
+
+- **极速启动和低延迟**
+
+  提供极速启动,极低延迟(在500毫秒以内,甚至可以低至100毫秒),提供优异的用户体验。
+
+- **用于集成的C API**
+
+  提供全面的标准C API,可用作SDK或被其他语言调用。
+
+- **完整的媒体服务器解决方案**
+
+  提供完整的媒体服务器,可直接部署为商用服务器,无需额外开发。
+
+- **RESTful API和Web Hook**
+
+  提供完整的RESTful API和Web Hook,支持丰富的业务逻辑。
+
+- **视频监控桥接**
+
+  打通了视频监控协议栈与直播协议栈,对RTSP/RTMP支持都很完善。
+
+- **完善的编解码器支持**
+
+  全面支持H265/H264/AAC/G711/OPUS。
+
+- **高级功能**
+
+  功能完善,支持集群、按需转协议、按需推拉流、先播后推、断连续推等功能。
+
+- **极致性能和可扩展性**
+
+  极致性能,支持单台机器上的10W级播放器和100Gb/s级IO带宽能力。
+
+- **独家功能**
+
+  全面支持IPv6网络，并通过独家功能提供终极用户体验。
+
+</div>

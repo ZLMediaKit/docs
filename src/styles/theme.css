@@ -1,0 +1,31 @@
+/* Blues taken from the ZLMediaKit logo */
+:root {
+  --sl-color-accent-low: #0c2f45;
+  --sl-color-accent: #1b7bb5;
+  --sl-color-accent-high: #a6dcf0;
+  --sl-font:
+    system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
+    "Source Han Sans SC", sans-serif;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #d2eaf6;
+  --sl-color-accent: #1a6ca6;
+  --sl-color-accent-high: #0f3f63;
+}
+
+.features ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.75rem 3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  margin: 0;
+}
+
+.features li > * + * {
+  margin-top: 0.25rem;
+}

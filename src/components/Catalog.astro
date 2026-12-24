@@ -1,0 +1,33 @@
+---
+import { getCollection } from "astro:content";
+
+/** Lists the pages below the current folder, nested the way the folders are. */
+interface Props {
+  parent?: string;
+}
+
+const { parent = Astro.locals.starlightRoute.id } = Astro.props;
+const docs = await getCollection("docs", ({ id }) =>
+  id.startsWith(`${parent}/`),
+);
+const children = docs
+  .filter(({ id }) => !id.slice(parent.length + 1).includes("/"))
+  .sort(
+    (a, b) =>
+      (a.data.sidebar.order ?? Infinity) - (b.data.sidebar.order ?? Infinity) ||
+      a.id.localeCompare(b.id, "en"),
+  );
+---
+
+{
+  children.length > 0 && (
+    <ul>
+      {children.map(({ id, data }) => (
+        <li>
+          <a href={`/${id}`}>{data.title}</a>
+          <Astro.self parent={id} />
+        </li>
+      ))}
+    </ul>
+  )
+}

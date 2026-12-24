@@ -1,0 +1,18 @@
+---
+import StarlightFooter from "@astrojs/starlight/components/Footer.astro";
+import Comments from "./Comments.astro";
+
+const { template } = Astro.locals.starlightRoute.entry.data;
+---
+
+<StarlightFooter />
+{template !== "splash" && <Comments />}
+<p class="license">MIT Licensed, Copyright © 2019-present ZLMediaKit</p>
+
+<style>
+  .license {
+    margin-top: 3rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
