@@ -1,5 +1,7 @@
 ---
 title: 配置文件详解
+sidebar:
+  order: 2
 ---
 
 [配置文件范例以及注释](https://github.com/zlmediakit/ZLMediaKit/blob/master/conf/config.ini)

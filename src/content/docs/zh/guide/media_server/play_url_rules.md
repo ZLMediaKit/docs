@@ -1,5 +1,7 @@
 ---
 title: 播放url规则
+sidebar:
+  order: 5
 ---
 
 ## 1、url 的组成部分

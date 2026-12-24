@@ -1,5 +1,7 @@
 ---
 title: Push and Playback Testing
+sidebar:
+  order: 6
 ---
 
 ## Push Testing

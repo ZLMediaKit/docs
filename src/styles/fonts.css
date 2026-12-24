@@ -1,0 +1,19 @@
+/* Latin text and code only: punctuation shared with Chinese stays with the
+   Chinese font, which draws it full width. */
+@font-face {
+  font-family: "Public Sans";
+  src: url("@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0020-00B6, U+00B8-00FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0020-00B6, U+00B8-00FF;
+}

@@ -1,0 +1,490 @@
+/* ---------- Sidebar ---------- */
+
+.sidebar-content {
+  padding: 1.25rem 0.75rem 2rem;
+}
+
+.sidebar-content ul.top-level > li + li {
+  margin-top: 1.25rem;
+}
+
+.sidebar-content ul ul li {
+  margin-inline-start: 0;
+  border: 0;
+  padding-inline-start: 0;
+}
+
+/* Pages inside a folder sit on a guide line below its name */
+.sidebar-content ul ul ul {
+  margin: 0.125rem 0 0.375rem 0.625rem;
+  border-inline-start: 1px solid var(--sl-color-hairline);
+  padding-inline-start: 0.5rem;
+}
+
+.sidebar-content :is(a, summary) {
+  border-radius: var(--radius-small);
+  padding: 0.3125rem 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.sidebar-content summary .large {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+
+.sidebar-content summary {
+  color: var(--sl-color-gray-2);
+}
+
+.sidebar-content ul.top-level > li > details > summary,
+.sidebar-content ul.top-level > li > a {
+  font-weight: 650;
+  color: var(--sl-color-white);
+}
+
+.sidebar-content .caret {
+  width: 1rem;
+  height: 1rem;
+  color: var(--sl-color-gray-4);
+}
+
+.sidebar-content :is(a, summary):hover {
+  background: var(--hover-bg);
+  color: var(--sl-color-white);
+}
+
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:is(:hover, :focus) {
+  background: var(--selected-bg);
+  font-weight: 600;
+  color: var(--sl-color-text-accent);
+}
+
+/* Menu button on phones */
+button.sl-menu-button,
+[data-theme="light"] button.sl-menu-button {
+  border-radius: var(--radius-small);
+  background: none;
+  box-shadow: none;
+  color: var(--sl-color-white);
+}
+
+/* ---------- Language, theme and GitHub, in the header and the phone menu ---------- */
+
+:is(.tools, .mobile-preferences) :is(a, button) {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  border-radius: var(--radius-small);
+  padding: 0 0.5rem;
+  color: var(--sl-color-gray-3);
+}
+
+:is(.tools, .mobile-preferences) :is(a, button):hover {
+  background: var(--hover-bg);
+  color: var(--sl-color-white);
+}
+
+.mobile-preferences {
+  align-items: center;
+  column-gap: 0.25rem;
+}
+
+.mobile-preferences .social-icons {
+  padding: 0;
+}
+
+/* ---------- On this page ---------- */
+
+.right-sidebar {
+  border: 0;
+}
+
+.right-sidebar-panel {
+  padding-top: 2.5rem;
+}
+
+.right-sidebar-panel h2 {
+  margin-bottom: 0.625rem;
+  padding-inline-start: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--sl-color-white);
+}
+
+.right-sidebar-panel nav > ul {
+  border-inline-start: 1px solid var(--sl-color-hairline);
+}
+
+.right-sidebar-panel nav a {
+  --pad-inline: 0.75rem;
+  margin-inline-start: -1px;
+  border-inline-start: 1px solid transparent;
+  border-radius: 0;
+  padding-block: 0.25rem;
+  line-height: 1.45;
+}
+
+.right-sidebar-panel nav a[aria-current="true"] {
+  border-color: var(--sl-color-text-accent);
+  font-weight: 550;
+}
+
+/* The first entry is the page itself: hide it, and the whole list when there
+   is nothing else */
+starlight-toc nav a[href="#_top"],
+.right-sidebar-panel:not(:has(li + li)),
+mobile-starlight-toc:not(:has(li + li)) {
+  display: none;
+}
+
+:root:has(mobile-starlight-toc):not(:has(mobile-starlight-toc li + li)) {
+  --sl-mobile-toc-height: 0rem;
+}
+
+/* ---------- Page ---------- */
+
+.content-panel + .content-panel {
+  border: 0;
+  padding-top: 0;
+}
+
+.main-pane > main > .content-panel:first-child {
+  padding-top: 2.25rem;
+}
+
+/* ---------- Text ---------- */
+
+.sl-markdown-content {
+  line-height: 1.8;
+}
+
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.sl-markdown-content
+  :not(h1, h2, h3, h4, h5, h6, .sl-heading-wrapper)
+  + .sl-heading-wrapper:is(.level-h1, .level-h2) {
+  margin-top: 2.75rem;
+}
+
+.sl-markdown-content
+  :not(h1, h2, h3, h4, h5, h6, .sl-heading-wrapper)
+  + .sl-heading-wrapper:is(.level-h3, .level-h4, .level-h5, .level-h6) {
+  margin-top: 2rem;
+}
+
+.sl-markdown-content a:not(:where(.not-content *, .sl-anchor-link)) {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.25em;
+}
+
+.sl-markdown-content a:hover:not(:where(.not-content *)) {
+  color: var(--sl-color-text-accent);
+  text-decoration-color: currentColor;
+}
+
+.sl-markdown-content :is(ul, ol):not(:where(.not-content *)) {
+  padding-inline-start: 1.375rem;
+}
+
+.sl-markdown-content li::marker {
+  color: var(--sl-color-gray-4);
+}
+
+.sl-markdown-content li + li:not(:where(.not-content *)) {
+  margin-top: 0.375rem;
+}
+
+.sl-markdown-content code:not(:where(.not-content *, pre *)) {
+  border-radius: 0.3125rem;
+  padding: 0.15em 0.4em;
+  font-size: 0.86em;
+  color: var(--sl-color-white);
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content a code:not(:where(.not-content *)) {
+  color: inherit;
+}
+
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+  color: var(--sl-color-gray-3);
+}
+
+.sl-markdown-content img:not(:where(.not-content *)) {
+  border-radius: var(--radius);
+  outline: 1px solid var(--sl-color-hairline);
+  outline-offset: -1px;
+}
+
+/* Badges sit next to each other */
+.sl-markdown-content p > a > img:not(:where(.not-content *)) {
+  display: inline-block;
+  margin-inline-end: 0.375rem;
+  border-radius: 0;
+  outline: 0;
+  vertical-align: middle;
+}
+
+/* ---------- Code ---------- */
+
+.expressive-code pre > code,
+.sl-markdown-content code {
+  font-variant-ligatures: none;
+}
+
+.expressive-code .frame {
+  border-radius: var(--radius);
+}
+
+/* ---------- Tables ---------- */
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.sl-markdown-content .table-scroll table {
+  display: table;
+  width: 100%;
+  margin: 0;
+}
+
+.sl-markdown-content :is(td, th):not(:where(.not-content *)) {
+  overflow-wrap: normal;
+  border-color: var(--sl-color-hairline);
+  padding: 0.5625rem 1rem;
+  text-align: start !important;
+}
+
+.sl-markdown-content
+  :is(td, th):is(:first-child, :last-child):not(:where(.not-content *)) {
+  padding-inline: 1rem;
+}
+
+.sl-markdown-content th:not(:where(.not-content *)) {
+  background: var(--code-bg);
+  font-size: 0.8125rem;
+  color: var(--sl-color-gray-3);
+  white-space: nowrap;
+}
+
+/* Words stay whole; only links, which are often long addresses, may break */
+.sl-markdown-content td code:not(:where(.not-content *)) {
+  overflow-wrap: inherit;
+}
+
+.sl-markdown-content td a:not(:where(.not-content *)) {
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content td:has(> a:only-child) {
+  min-width: 9rem;
+}
+
+/* On phones the description comes last and would get only a few characters */
+@media (max-width: 49.99rem) {
+  .sl-markdown-content td:last-child {
+    min-width: 11rem;
+  }
+}
+
+.sl-markdown-content tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sl-markdown-content td:first-child {
+  color: var(--sl-color-white);
+}
+
+/* ---------- Notes ---------- */
+
+.starlight-aside {
+  --tone: #1c83bd;
+  --sl-color-asides-text-accent: color-mix(
+    in srgb,
+    var(--tone),
+    var(--sl-color-white) 30%
+  );
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
+  border-radius: var(--radius);
+  padding: 0.875rem 1.125rem 1rem;
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  font-size: 0.9375rem;
+  color: var(--sl-color-text);
+}
+
+.starlight-aside--tip {
+  --tone: #14916f;
+}
+
+.starlight-aside--caution {
+  --tone: #c07a10;
+}
+
+.starlight-aside--danger {
+  --tone: #cf3f4b;
+}
+
+.starlight-aside__title {
+  font-size: 0.9375rem;
+}
+
+.starlight-aside__icon {
+  font-size: 1.15em;
+}
+
+.starlight-aside__title + .starlight-aside__content {
+  margin-top: 0.25rem;
+}
+
+/* ---------- Tabs ---------- */
+
+starlight-tabs [role="tablist"] {
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+starlight-tabs .tab > [role="tab"] {
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  padding: 0.5rem 0.125rem;
+  box-shadow: none;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+starlight-tabs .tab + .tab {
+  margin-inline-start: 1.5rem;
+}
+
+starlight-tabs .tab > [role="tab"]:hover {
+  color: var(--sl-color-white);
+}
+
+starlight-tabs .tab > [role="tab"][aria-selected="true"] {
+  border-color: var(--sl-color-text-accent);
+}
+
+/* ---------- Diagrams ---------- */
+
+pre.mermaid {
+  border: 1px solid var(--sl-color-hairline) !important;
+  border-radius: var(--radius);
+  padding: 1.5rem !important;
+  background: transparent !important;
+}
+
+/* Mermaid brings its own colours in an id-scoped style sheet */
+pre.mermaid svg {
+  font-family: var(--sl-font) !important;
+}
+
+pre.mermaid :is(.actor, .node rect, .node polygon, .node path, .cluster rect) {
+  fill: var(--selected-bg) !important;
+  stroke: var(--sl-color-gray-4) !important;
+}
+
+pre.mermaid .actor-line {
+  stroke: var(--sl-color-gray-5) !important;
+}
+
+pre.mermaid
+  :is(
+    .messageText,
+    .flowchartTitleText,
+    .titleText,
+    text.actor,
+    text.actor > tspan
+  ) {
+  stroke: none !important;
+  fill: var(--sl-color-white) !important;
+}
+
+pre.mermaid :is(.nodeLabel, .edgeLabel, .edgeLabel p, .labelBkg) {
+  background: var(--sl-color-black) !important;
+  color: var(--sl-color-white) !important;
+}
+
+pre.mermaid .nodeLabel {
+  background: none !important;
+}
+
+pre.mermaid :is(.messageLine0, .messageLine1, .flowchart-link) {
+  stroke: var(--sl-color-gray-3) !important;
+}
+
+pre.mermaid :is(marker path, .arrowheadPath, .marker) {
+  fill: var(--sl-color-gray-3) !important;
+  stroke: var(--sl-color-gray-3) !important;
+}
+
+/* ---------- Previous and next ---------- */
+
+.pagination-links a {
+  border-color: var(--sl-color-hairline);
+  border-radius: var(--radius);
+  padding: 0.875rem 1.125rem;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--sl-color-gray-3);
+  transition: border-color 0.15s;
+}
+
+.pagination-links a:hover {
+  border-color: var(--sl-color-text-accent);
+}
+
+.pagination-links .link-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.pagination-links svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ---------- Search ---------- */
+
+site-search button[data-open-modal] {
+  height: 2.25rem;
+}
+
+@media (min-width: 50rem) {
+  site-search button[data-open-modal] {
+    width: 15rem;
+    border-color: var(--sl-color-hairline);
+    border-radius: 0.5rem;
+    background: var(--code-bg);
+    font-size: 0.8125rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  site-search button[data-open-modal]:hover {
+    border-color: var(--sl-color-gray-4);
+  }
+
+  site-search button > kbd {
+    background: none;
+    font-size: 0.75rem;
+  }
+
+  site-search dialog {
+    border-radius: 0.875rem;
+    border-color: var(--sl-color-hairline);
+    background: var(--sl-color-black);
+  }
+}

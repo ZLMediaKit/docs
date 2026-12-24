@@ -2,100 +2,122 @@
 title: ZLMediaKit
 description: A high-performance, carrier-grade streaming media server framework based on C++11.
 template: splash
+tableOfContents: false
+editUrl: false
 head:
   - tag: title
     content: ZLMediaKit | Streaming media server framework
 hero:
-  tagline: A high-performance, carrier-grade streaming media server framework based on C++11.
-  image:
-    file: ../../assets/logo.svg
+  title: Push one stream, play it over any protocol
+  tagline: ZLMediaKit is a high-performance, carrier-grade streaming media server framework based on C++11. It converts between RTSP, RTMP, HLS, WebRTC, GB28181, SRT and more.
   actions:
     - text: Get started
       link: /tutorial
       variant: primary
-    - text: Read the docs
-      link: /guide
+    - text: RESTful API
+      link: /guide/media_server/restful_api
       variant: secondary
 ---
 
-import StreamUrls from "@components/StreamUrls.astro";
+## Documentation
 
-## Push one stream, play it over any protocol
+<div class="entries">
+<section>
 
-Push a single stream, for example over RTMP:
+### Deploy
 
-```sh
-ffmpeg -re -i "/path/to/test.mp4" -vcodec h264 -acodec aac -f flv rtmp://127.0.0.1/live/test
-```
+- [Tutorial](/tutorial)
+- [Build on Windows](/guide/install/compilation_instructions_for_windows_version)
+- [Install with vcpkg](/guide/install/install_zlmediakit_using_vcpkg)
+- [Start and stop the server](/guide/media_server/start_server)
+- [Configuration file](/guide/media_server/config_file)
+- [Enable HTTPS](/guide/media_server/how_to_enable_https_related_functions)
 
-ZLMediaKit converts it on the fly. Only the scheme and the suffix change:
+</section>
+<section>
 
-<StreamUrls protocol="Protocol" address="Address" />
+### Push and play
 
-See the [playing URL rules](/guide/media_server/play_url_rules) for ports, virtual hosts and recorded files.
+- [Push and playback testing](/guide/media_server/push_test)
+- [Play URL rules](/guide/media_server/play_url_rules)
+- [On-demand push](/guide/media_server/on-demand_push_streaming)
+- [On-demand pull](/guide/media_server/on-demand_streaming)
+- [GB28181](/guide/protocol/gb28181/push_streaming)
+- [WebRTC](/guide/protocol/webrtc/webrtc_compilation_and_use)
+
+</section>
+<section>
+
+### Integrate
+
+- [RESTful API](/guide/media_server/restful_api)
+- [Web Hook](/guide/media_server/web_hook_api)
+- [Playback authentication](/guide/media_server/playback_authentication)
+- [Push authentication](/guide/media_server/push_authentication)
+- [Sequence diagrams](/guide/media_server/sequence_diagram)
+- [Create a live stream with the SDK](/guide/sdk/how_to_create_a_live_steam)
+
+</section>
+</div>
 
 ## Features
 
-<div class="features">
-
-- **Modern C++**
-
-  Developed with C++11, avoiding the use of raw pointers, providing stable and reliable code with superior performance.
-
-- **Supports multiple protocols**
-
-  Supports multiple protocols(RTSP/RTMP/HLS/HTTP-FLV/WebSocket-FLV/GB28181/HTTP-TS/WebSocket-TS/HTTP-fMP4/WebSocket-fMP4/MP4/WebRTC), and protocol conversion.
-
-- **High Concurrency and Performance**
-
-  Developed with multiplexing/multithreading/asynchronous network IO models, providing excellent concurrency performance and supporting massive client connections.
-
-- **Proven Stability and Production Usage**
-
-  The code has undergone extensive stability and performance testing, and has been extensively used in production environments.
-
-- **Cross-Platform Compatibility**
-
-  Supports all major platforms, including linux, macos, ios, android, and windows.
-
-- **Multiple Instruction Set Platforms**
-
-  Supports multiple instruction set platforms, such as x86, arm, risc-v, mips, Loongson, and Shenwei.
-
-- **Ultra-Fast Startup and Low Latency**
-
-  Provides ultra-fast startup, extremely low latency (within 500 milliseconds, and can be as low as 100 milliseconds), and excellent user experience.
-
-- **C API for Integration**
-
-  Provides a comprehensive standard C API that can be used as an SDK or called by other languages.
-
-- **Complete MediaServer Solution**
-
-  Provides a complete MediaServer server, which can be deployed directly as a commercial server without additional development.
-
-- **RESTful API and Web Hook**
-
-  Provides a complete restful api and web hook, supporting rich business logic.
-
-- **Bridging Video Surveillance**
-
-  Bridges the video surveillance protocol stack and the live streaming protocol stack, and provides comprehensive support for RTSP/RTMP.
-
-- **Full Support for Codecs**
-
-  Fully supports H265/H264/AAC/G711/OPUS.
-
-- **Advanced Functionality**
-
-  Provides complete functions, including clustering, on-demand protocol conversion, on-demand push/pull streams, playback before publishing, and continuous publishing after disconnection.
-
-- **Ultimate Performance and Scalability**
-
-  Provides ultimate performance, supporting 100,000 players on a single machine and 100 Gb/s of IO bandwidth capability.
-
-- **Exclusive Features**
-
-  Fully supports IPv6 networks and provides ultimate user experience with exclusive features.
-
-</div>
+<dl class="specs">
+  <div>
+    <dt>Protocols</dt>
+    <dd>
+      RTSP, RTMP, HLS, HTTP-FLV, WebSocket-FLV, GB28181, HTTP-TS, WebSocket-TS,
+      HTTP-fMP4, WebSocket-fMP4, MP4 and WebRTC, with conversion between them
+    </dd>
+  </div>
+  <div>
+    <dt>Codecs</dt>
+    <dd>H265, H264, AAC, G711, OPUS</dd>
+  </div>
+  <div>
+    <dt>Performance</dt>
+    <dd>
+      Multiplexed, multithreaded, asynchronous network IO. One machine supports
+      100,000 players and 100 Gb/s of IO bandwidth
+    </dd>
+  </div>
+  <div>
+    <dt>Latency</dt>
+    <dd>
+      Within 500 milliseconds, as low as 100 milliseconds, with fast startup
+    </dd>
+  </div>
+  <div>
+    <dt>Platforms</dt>
+    <dd>Linux, macOS, iOS, Android, Windows</dd>
+  </div>
+  <div>
+    <dt>Instruction sets</dt>
+    <dd>x86, arm, risc-v, mips, Loongson, Shenwei</dd>
+  </div>
+  <div>
+    <dt>Integration</dt>
+    <dd>
+      A MediaServer ready to deploy, a RESTful API, Web Hook, and a C API that
+      other languages can call
+    </dd>
+  </div>
+  <div>
+    <dt>Stream management</dt>
+    <dd>
+      Clustering, on-demand protocol conversion, on-demand push and pull, play
+      before publish, continue after a dropped push
+    </dd>
+  </div>
+  <div>
+    <dt>Code</dt>
+    <dd>
+      Written in C++11 without raw pointers, tested at length for stability and
+      performance, widely used in production
+    </dd>
+  </div>
+  <div>
+    <dt>Network</dt>
+    <dd>Full IPv6 support</dd>
+  </div>
+</dl>

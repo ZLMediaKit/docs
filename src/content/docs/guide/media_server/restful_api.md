@@ -1,5 +1,7 @@
 ---
 title: RESTful API
+sidebar:
+  order: 3
 ---
 
 ## Download postman configuration file (to test RESTful API)

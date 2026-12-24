@@ -12,7 +12,9 @@ const term = isFolderPage ? `${id}/` : id;
 <script>
   const container = document.querySelector<HTMLElement>(".comments");
   const theme = () =>
-    document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme === "light"
+      ? "light"
+      : "transparent_dark";
 
   if (container) {
     const script = document.createElement("script");

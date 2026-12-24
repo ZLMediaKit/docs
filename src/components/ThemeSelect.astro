@@ -1,0 +1,49 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+
+const label =
+  Astro.locals.starlightRoute.locale === "zh"
+    ? "切换深浅色主题"
+    : "Switch between light and dark theme";
+---
+
+<theme-toggle>
+  <button type="button" aria-label={label} title={label}>
+    <Icon name="moon" class="dark:sl-hidden" size="1.125rem" />
+    <Icon name="sun" class="light:sl-hidden" size="1.125rem" />
+  </button>
+</theme-toggle>
+
+<style>
+  button {
+    border: 0;
+    padding: 0.5rem;
+    background: none;
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  // Follows the system until the visitor picks a theme. Starlight applies the
+  // stored choice before the page is drawn.
+  const key = "starlight-theme";
+  const root = document.documentElement;
+  const system = matchMedia("(prefers-color-scheme: light)");
+  const systemTheme = () => (system.matches ? "light" : "dark");
+
+  system.addEventListener("change", () => {
+    if (!localStorage.getItem(key)) root.dataset.theme = systemTheme();
+  });
+
+  class ThemeToggle extends HTMLElement {
+    connectedCallback() {
+      this.querySelector("button")?.addEventListener("click", () => {
+        const theme = root.dataset.theme === "light" ? "dark" : "light";
+        root.dataset.theme = theme;
+        localStorage.setItem(key, theme === systemTheme() ? "" : theme);
+      });
+    }
+  }
+  customElements.define("theme-toggle", ThemeToggle);
+</script>

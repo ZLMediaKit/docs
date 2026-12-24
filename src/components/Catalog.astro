@@ -21,7 +21,7 @@ const children = docs
 
 {
   children.length > 0 && (
-    <ul>
+    <ul class="catalog">
       {children.map(({ id, data }) => (
         <li>
           <a href={`/${id}`}>{data.title}</a>
@@ -31,3 +31,59 @@ const children = docs
     </ul>
   )
 }
+
+<style>
+  .catalog {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .catalog li {
+    margin: 0;
+  }
+
+  .catalog a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    text-decoration-color: transparent;
+  }
+
+  .catalog a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* A folder: its name, then its pages in columns */
+  .catalog > li:has(> .catalog) {
+    margin-top: 1.75rem;
+  }
+
+  .catalog > li:has(> .catalog) > a {
+    font-weight: 650;
+    color: var(--sl-color-white);
+  }
+
+  .catalog .catalog {
+    columns: 18rem;
+    column-gap: 2.5rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    padding-top: 0.5rem;
+  }
+
+  .catalog .catalog li {
+    break-inside: avoid;
+  }
+
+  .catalog .catalog .catalog {
+    columns: auto;
+    margin-inline-start: 0.375rem;
+    border: 0;
+    border-inline-start: 1px solid var(--sl-color-hairline);
+    padding: 0 0 0 1rem;
+  }
+
+  .catalog .catalog > li:has(> .catalog) {
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+  }
+</style>

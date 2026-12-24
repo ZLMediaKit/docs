@@ -1,0 +1,110 @@
+/* The homepage has no sidebar and shows a full-width band behind its hero. */
+[data-has-hero] {
+  --sl-content-width: 74rem;
+}
+
+[data-has-hero] .main-frame {
+  overflow-x: clip;
+}
+
+[data-has-hero] .page > header {
+  border-color: transparent;
+  background: var(--sea);
+}
+
+/* Not on the header itself: the search dialog inside it keeps the theme */
+[data-has-hero]
+  .page
+  > header
+  :is(.brand, .links, .tools, button[data-open-modal]) {
+  --sl-color-white: #fff;
+  --sl-color-gray-1: #fff;
+  --sl-color-gray-2: #dcebf4;
+  --sl-color-gray-3: var(--sea-text);
+  --sl-color-gray-4: var(--sea-text);
+  --sl-color-text-accent: var(--sea-bright);
+  --sl-color-hairline: var(--sea-line);
+  --code-bg: var(--sea-raised);
+  --hover-bg: var(--sea-raised);
+}
+
+[data-has-hero] .main-pane > main > .content-panel:first-child {
+  position: relative;
+  z-index: 0;
+  padding-top: 1.5rem;
+}
+
+[data-has-hero] .sl-markdown-content :is(.level-h2, h2) {
+  font-size: 1.625rem;
+}
+
+[data-has-hero] .sl-markdown-content * + .level-h2 {
+  margin-top: 4.5rem;
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2.5rem 4rem;
+  margin-top: 1.5rem;
+}
+
+.sl-markdown-content .entries > section {
+  margin: 0;
+}
+
+.entries .sl-heading-wrapper {
+  border-bottom: 1px solid var(--sl-color-hairline);
+  padding-bottom: 0.625rem;
+}
+
+.entries .sl-anchor-link {
+  display: none;
+}
+
+.sl-markdown-content .entries ul {
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .entries li + li {
+  margin-top: 0;
+}
+
+.sl-markdown-content .entries li a {
+  display: block;
+  padding-block: 0.3125rem;
+  text-decoration-color: transparent;
+}
+
+.sl-markdown-content .specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0 4rem;
+  margin-top: 1rem;
+}
+
+.sl-markdown-content .specs > div {
+  margin: 0;
+  border-top: 1px solid var(--sl-color-hairline);
+  padding-block: 1rem 1.25rem;
+}
+
+.sl-markdown-content .specs :is(dt, dd) {
+  margin: 0;
+  padding: 0;
+}
+
+.sl-markdown-content .specs dt {
+  font-weight: 650;
+  color: var(--sl-color-white);
+}
+
+[data-has-hero] .sl-container > .sl-markdown-content {
+  margin-top: 4rem;
+}
+
+[data-has-hero] footer {
+  margin-top: 1rem;
+}

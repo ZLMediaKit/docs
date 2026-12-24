@@ -1,5 +1,7 @@
 ---
 title: 推流播放测试
+sidebar:
+  order: 6
 ---
 
 ## 推流测试

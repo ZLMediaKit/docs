@@ -1,5 +1,7 @@
 ---
 title: RESTful 接口
+sidebar:
+  order: 3
 ---
 
 ## 下载 postman 配置文件(可以在线测试 restful api)

@@ -1,5 +1,7 @@
 ---
 title: Configuration File Explanation
+sidebar:
+  order: 2
 ---
 
 ```ini

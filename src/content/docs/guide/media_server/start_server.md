@@ -1,5 +1,7 @@
 ---
 title: Starting and Stopping the Server
+sidebar:
+  order: 1
 ---
 
 ## Program Path

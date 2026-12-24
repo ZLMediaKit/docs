@@ -3,6 +3,7 @@ import starlight from "@astrojs/starlight";
 import mermaid from "astro-mermaid";
 import { defineConfig } from "astro/config";
 import { headingIds } from "./src/plugins/heading-ids.ts";
+import { tableScroll } from "./src/plugins/table-scroll.ts";
 
 /** A sidebar group listing every page of a folder. */
 const folder = (label: string, zh: string, directory: string) => ({
@@ -21,7 +22,7 @@ export default defineConfig({
 
   markdown: {
     processor: satteri({
-      hastPlugins: [headingIds],
+      hastPlugins: [headingIds, tableScroll],
       features: { smartPunctuation: false },
     }),
   },
@@ -30,7 +31,6 @@ export default defineConfig({
     mermaid({ enableLog: false }),
     starlight({
       title: "ZLMediaKit",
-      logo: { src: "./src/assets/logo.svg" },
       favicon: "/favicon.ico",
       head: [
         {
@@ -46,10 +46,39 @@ export default defineConfig({
         },
       ],
       editLink: { baseUrl: "https://github.com/ZLMediaKit/docs/edit/main/" },
-      customCss: ["./src/styles/theme.css"],
-      components: { Footer: "./src/components/Footer.astro" },
+      customCss: [
+        "./src/styles/fonts.css",
+        "./src/styles/theme.css",
+        "./src/styles/docs.css",
+        "./src/styles/home.css",
+      ],
+      components: {
+        Footer: "./src/components/Footer.astro",
+        Head: "./src/components/Head.astro",
+        Header: "./src/components/Header.astro",
+        Hero: "./src/components/Hero.astro",
+        LanguageSelect: "./src/components/LanguageSelect.astro",
+        PageTitle: "./src/components/PageTitle.astro",
+        ThemeSelect: "./src/components/ThemeSelect.astro",
+      },
       routeMiddleware: "./src/plugins/clean-urls.ts",
-      expressiveCode: { shiki: { langAlias: { patch: "diff" } } },
+      expressiveCode: {
+        themes: ["github-dark-default", "github-light-default"],
+        defaultProps: { frame: "none" },
+        frames: { extractFileNameFromCode: false },
+        shiki: { langAlias: { patch: "diff" } },
+        styleOverrides: {
+          borderColor: "var(--sl-color-hairline)",
+          borderRadius: "var(--radius)",
+          codeBackground: "var(--code-bg)",
+          codeFontFamily: "var(--__sl-font-mono)",
+          codeFontSize: "var(--sl-text-code)",
+          codeLineHeight: "1.7",
+          codePaddingBlock: "0.9375rem",
+          codePaddingInline: "1.125rem",
+          frames: { shadowColor: "transparent" },
+        },
+      },
 
       defaultLocale: "root",
       locales: {
@@ -63,7 +92,11 @@ export default defineConfig({
           label: "Guide",
           translations: { "zh-CN": "指南" },
           items: [
-            "guide",
+            {
+              slug: "guide",
+              label: "Overview",
+              translations: { "zh-CN": "概述" },
+            },
             folder("Install", "安装", "guide/install"),
             folder("Media Server", "Media Server", "guide/media_server"),
             {

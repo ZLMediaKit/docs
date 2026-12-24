@@ -1,0 +1,21 @@
+---
+import latinFont from "@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url";
+import chineseFont from "@fontsource-variable/noto-sans-sc/wght.css?url&no-inline";
+import StarlightHead from "@astrojs/starlight/components/Head.astro";
+---
+
+<StarlightHead />
+<link rel="preload" as="font" type="font/woff2" href={latinFont} crossorigin />
+{/* Linux desktops often have no bold Chinese font; other systems bring one */}
+{
+  Astro.locals.starlightRoute.locale === "zh" && (
+    <script is:inline define:vars={{ chineseFont }}>
+      if (/Linux|CrOS/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = chineseFont;
+        document.head.append(link);
+      }
+    </script>
+  )
+}
