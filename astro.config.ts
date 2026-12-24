@@ -48,6 +48,7 @@ export default defineConfig({
       editLink: { baseUrl: "https://github.com/ZLMediaKit/docs/edit/main/" },
       customCss: ["./src/styles/theme.css"],
       components: { Footer: "./src/components/Footer.astro" },
+      routeMiddleware: "./src/plugins/clean-urls.ts",
       expressiveCode: { shiki: { langAlias: { patch: "diff" } } },
 
       defaultLocale: "root",
