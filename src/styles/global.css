@@ -1,0 +1,8 @@
+/* Cascade order: utilities win over this site's rules, which win over Starlight */
+@layer base, starlight, theme, docs, components, utilities;
+
+@import "@astrojs/starlight-tailwind";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./docs.css" layer(docs);
+@import "./home.css" layer(docs);

@@ -1,5 +1,6 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import starlight from "@astrojs/starlight";
+import tailwindcss from "@tailwindcss/vite";
 import mermaid from "astro-mermaid";
 import { defineConfig } from "astro/config";
 import { headingIds } from "./src/plugins/heading-ids.ts";
@@ -27,6 +28,8 @@ export default defineConfig({
     }),
   },
 
+  vite: { plugins: [tailwindcss()] },
+
   integrations: [
     mermaid({ enableLog: false }),
     starlight({
@@ -47,10 +50,9 @@ export default defineConfig({
       ],
       editLink: { baseUrl: "https://github.com/ZLMediaKit/docs/edit/main/" },
       customCss: [
+        "./src/styles/global.css",
         "./src/styles/fonts.css",
         "./src/styles/theme.css",
-        "./src/styles/docs.css",
-        "./src/styles/home.css",
       ],
       components: {
         Footer: "./src/components/Footer.astro",
