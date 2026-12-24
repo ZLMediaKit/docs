@@ -60,7 +60,7 @@ body {
 /* ---------- Sidebar ---------- */
 
 /* Scroll bars beside the text show only while they are of use */
-:is(.sidebar-pane, .right-sidebar):not(:hover) {
+:is(.sidebar-pane, .right-sidebar):not(:hover, :focus-within) {
   scrollbar-color: transparent transparent;
 }
 

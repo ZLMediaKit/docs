@@ -11,6 +11,7 @@ const { parent = Astro.locals.starlightRoute.id, depth = 0 } = Astro.props;
 const docs = await getCollection("docs", ({ id }) =>
   id.startsWith(`${parent}/`),
 );
+const isFolder = (id: string) => docs.some((doc) => doc.id.startsWith(`${id}/`));
 const children = docs
   .filter(({ id }) => !id.slice(parent.length + 1).includes("/"))
   .sort(
@@ -18,6 +19,8 @@ const children = docs
       (a.data.sidebar.order ?? Infinity) - (b.data.sidebar.order ?? Infinity) ||
       a.id.localeCompare(b.id, "en"),
   );
+// With folders at the top, every entry beside them is a section of its own
+const sections = depth === 0 && children.some(({ id }) => isFolder(id));
 ---
 
 {
@@ -33,13 +36,14 @@ const children = docs
         <li
           class:list={[
             "m-0 break-inside-avoid",
-            depth === 0 && "has-[ul]:mt-8 has-[ul]:first:mt-0",
+            sections && "mt-8 first:mt-0",
           ]}
         >
           <a
             class:list={[
               "inline-block py-1 no-underline transition-colors hover:text-link",
-              depth === 0 ? "text-lg font-semibold text-ink" : "text-body",
+              sections || isFolder(id) ? "font-semibold text-ink" : "text-body",
+              sections && "text-lg",
             ]}
             href={`/${id}`}
           >
