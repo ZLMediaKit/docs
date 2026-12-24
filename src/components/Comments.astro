@@ -7,7 +7,7 @@ const isFolderPage = /(^|\/)index\.mdx?$/.test(entry.filePath ?? "");
 const term = isFolderPage ? `${id}/` : id;
 ---
 
-<div class="comments" data-term={term} data-lang={lang}></div>
+<div class="comments mt-12" data-term={term} data-lang={lang}></div>
 
 <script>
   const container = document.querySelector<HTMLElement>(".comments");
@@ -48,9 +48,3 @@ const term = isFolderPage ? `${id}/` : id;
     }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   }
 </script>
-
-<style>
-  .comments {
-    margin-top: 3rem;
-  }
-</style>

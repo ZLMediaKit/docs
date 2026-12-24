@@ -4,9 +4,10 @@ import { getCollection } from "astro:content";
 /** Lists the pages below the current folder, nested the way the folders are. */
 interface Props {
   parent?: string;
+  depth?: number;
 }
 
-const { parent = Astro.locals.starlightRoute.id } = Astro.props;
+const { parent = Astro.locals.starlightRoute.id, depth = 0 } = Astro.props;
 const docs = await getCollection("docs", ({ id }) =>
   id.startsWith(`${parent}/`),
 );
@@ -21,69 +22,32 @@ const children = docs
 
 {
   children.length > 0 && (
-    <ul class="catalog">
+    <ul
+      class:list={[
+        "not-content m-0 list-none p-0",
+        depth === 1 && "mt-1 gap-x-10 border-t border-line pt-2 sm:columns-2",
+        depth > 1 && "ms-1.5 border-s border-line ps-4 pb-2",
+      ]}
+    >
       {children.map(({ id, data }) => (
-        <li>
-          <a href={`/${id}`}>{data.title}</a>
-          <Astro.self parent={id} />
+        <li
+          class:list={[
+            "m-0 break-inside-avoid",
+            depth === 0 && "has-[ul]:mt-8 has-[ul]:first:mt-0",
+          ]}
+        >
+          <a
+            class:list={[
+              "inline-block py-1 no-underline transition-colors hover:text-link",
+              depth === 0 ? "text-lg font-semibold text-ink" : "text-body",
+            ]}
+            href={`/${id}`}
+          >
+            {data.title}
+          </a>
+          <Astro.self parent={id} depth={depth + 1} />
         </li>
       ))}
     </ul>
   )
 }
-
-<style>
-  .catalog {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .catalog li {
-    margin: 0;
-  }
-
-  .catalog a {
-    display: inline-block;
-    padding-block: 0.25rem;
-    text-decoration-color: transparent;
-  }
-
-  .catalog a:hover {
-    text-decoration-color: currentColor;
-  }
-
-  /* A folder: its name, then its pages in columns */
-  .catalog > li:has(> .catalog) {
-    margin-top: 1.75rem;
-  }
-
-  .catalog > li:has(> .catalog) > a {
-    font-weight: 650;
-    color: var(--sl-color-white);
-  }
-
-  .catalog .catalog {
-    columns: 18rem;
-    column-gap: 2.5rem;
-    border-top: 1px solid var(--sl-color-hairline);
-    padding-top: 0.5rem;
-  }
-
-  .catalog .catalog li {
-    break-inside: avoid;
-  }
-
-  .catalog .catalog .catalog {
-    columns: auto;
-    margin-inline-start: 0.375rem;
-    border: 0;
-    border-inline-start: 1px solid var(--sl-color-hairline);
-    padding: 0 0 0 1rem;
-  }
-
-  .catalog .catalog > li:has(> .catalog) {
-    margin-top: 0;
-    padding-bottom: 0.5rem;
-  }
-</style>

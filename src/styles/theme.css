@@ -1,51 +1,28 @@
-/* Colours are built around the blues of the ZLMediaKit logo. */
+/* Sizes and colours Starlight reads. Not in a layer, because Starlight sets
+   some of these outside of one. */
+
+html {
+  /* Everything is sized in rem and grows with windows wider than 1920px */
+  font-size: clamp(100%, 62.5% + 0.3125vw, 125%);
+}
+
 :root {
-  /* Dark */
-  --sl-color-white: #f3f8fb;
-  --sl-color-gray-1: #dfe8ee;
-  --sl-color-gray-2: #b9c7d1;
-  --sl-color-gray-3: #8b9dab;
-  --sl-color-gray-4: #4d6070;
-  --sl-color-gray-5: #263643;
-  --sl-color-gray-6: #16222c;
-  --sl-color-black: #0d161d;
+  --subtle: oklch(0.212 0.009 240);
+  --hover: oklch(0.235 0.01 240);
 
-  --sl-color-accent-low: #0f3247;
-  --sl-color-accent: #2a93c9;
-  --sl-color-accent-high: #74cbeb;
-
-  --sl-color-text: #c3d0d9;
-  --sl-color-text-accent: var(--sl-color-accent-high);
-  --sl-color-text-invert: #06202f;
-  --sl-color-bg-nav: var(--sl-color-black);
-  --sl-color-bg-sidebar: var(--sl-color-black);
-  --sl-color-bg-inline-code: #1c2b37;
-  --sl-color-hairline-light: #1f2e3a;
-  --sl-color-hairline: #1f2e3a;
-  --sl-color-hairline-shade: #1f2e3a;
-  --sl-color-backdrop-overlay: rgb(3 9 13 / 0.7);
-
-  --code-bg: #111c25;
-  --selected-bg: #11293a;
-  --hover-bg: #15222d;
-
-  /* The band behind the homepage hero, the same family in both themes */
-  --sea: #07273c;
-  --sea-raised: #0b3350;
-  --sea-line: #1c4a69;
-  --sea-text: #a9cbdf;
-  --sea-bright: #7fd6f3;
-
-  --sl-font:
-    "Public Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC Variable",
-    "Noto Sans CJK SC", sans-serif;
-  --sl-font-mono:
-    "JetBrains Mono", "PingFang SC", "Microsoft YaHei", "Noto Sans SC Variable",
-    "Noto Sans CJK SC", monospace;
+  --sl-color-text-accent: var(--color-accent-400);
+  --sl-color-text-invert: var(--color-gray-950);
+  --sl-color-bg-nav: var(--sl-color-bg);
+  --sl-color-bg-sidebar: var(--sl-color-bg);
+  --sl-color-bg-inline-code: oklch(0.255 0.011 240);
+  --sl-color-hairline-light: oklch(0.27 0.01 240);
+  --sl-color-hairline: oklch(0.27 0.01 240);
+  --sl-color-hairline-shade: oklch(0.27 0.01 240);
+  --sl-color-backdrop-overlay: rgb(0 0 0 / 0.6);
 
   --sl-text-h1: 1.625rem;
-  --sl-text-h2: 1.375rem;
-  --sl-text-h3: 1.125rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.1875rem;
   --sl-text-h4: 1rem;
   --sl-text-h5: 1rem;
   --sl-text-h6: 1rem;
@@ -53,74 +30,38 @@
   --sl-line-height-headings: 1.35;
 
   --sl-nav-height: 3.5rem;
-  --sl-sidebar-width: 17.5rem;
-  --sl-content-width: 46rem;
   --sl-content-gap-y: 1.125rem;
+  --sl-content-pad-x: clamp(1rem, 3.5vw, 3rem);
+  --sl-content-width: 54rem;
+  --sl-sidebar-width: clamp(15.5rem, 20vw, 18rem);
+  --toc-width: clamp(14rem, 19vw, 17rem);
 
-  --radius: 0.625rem;
-  --radius-small: 0.375rem;
+  /* Sidebar, page and table of contents stay together in the middle of the
+     window instead of drifting to its edges */
+  --frame: 95rem;
+  --gutter: max(0px, (100vw - var(--frame)) / 2);
 }
 
 :root[data-theme="light"] {
-  --sl-color-white: #0c2130;
-  --sl-color-gray-1: #1c3242;
-  --sl-color-gray-2: #35495a;
-  --sl-color-gray-3: #566b7b;
-  --sl-color-gray-4: #8799a6;
-  --sl-color-gray-5: #cfd9e0;
-  --sl-color-gray-6: #e9eff3;
-  --sl-color-gray-7: #f5f8fa;
-  --sl-color-black: #fff;
+  --subtle: var(--color-gray-50);
+  --hover: var(--color-gray-100);
 
-  --sl-color-accent-low: #dcf0f9;
-  --sl-color-accent: #0f6ca3;
-  --sl-color-accent-high: #0a4a72;
-
-  --sl-color-text: #2b3f4e;
-  --sl-color-text-accent: var(--sl-color-accent);
+  --sl-color-text-accent: var(--color-accent-600);
   --sl-color-text-invert: #fff;
-  --sl-color-bg-nav: #fff;
-  --sl-color-bg-sidebar: #fff;
-  --sl-color-bg-inline-code: #edf3f6;
-  --sl-color-hairline-light: #e3eaef;
-  --sl-color-hairline: #e3eaef;
-  --sl-color-hairline-shade: #e3eaef;
-  --sl-color-backdrop-overlay: rgb(12 33 48 / 0.45);
-
-  --code-bg: #f6f9fb;
-  --selected-bg: #e6f3fa;
-  --hover-bg: #f1f6f9;
-
-  --sea: #0a3857;
-  --sea-raised: #0e4569;
-  --sea-line: #2b6488;
-  --sea-text: #b9d8e9;
+  --sl-color-bg-inline-code: var(--color-gray-100);
+  --sl-color-hairline-light: var(--color-gray-200);
+  --sl-color-hairline: var(--color-gray-200);
+  --sl-color-hairline-shade: var(--color-gray-200);
+  --sl-color-backdrop-overlay: rgb(10 14 18 / 0.35);
 }
 
 @media (min-width: 50rem) {
   :root {
-    --sl-text-h1: 1.625rem;
-    --sl-text-h2: 1.375rem;
-    --sl-text-h3: 1.125rem;
-    --sl-text-h4: 1rem;
+    --sl-nav-height: 4rem;
   }
 }
 
-body {
-  -webkit-font-smoothing: antialiased;
-}
-
-::selection {
-  background: color-mix(in srgb, var(--sl-color-accent) 28%, transparent);
-}
-
-:focus-visible {
-  outline: 2px solid var(--sl-color-text-accent);
-  outline-offset: 2px;
-  border-radius: 0.25rem;
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--sl-color-gray-5) transparent;
+/* The homepage has no sidebar and uses the whole frame */
+html[data-has-hero]:not([data-has-sidebar]) {
+  --sl-content-width: 100%;
 }

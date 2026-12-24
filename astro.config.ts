@@ -71,8 +71,8 @@ export default defineConfig({
         shiki: { langAlias: { patch: "diff" } },
         styleOverrides: {
           borderColor: "var(--sl-color-hairline)",
-          borderRadius: "var(--radius)",
-          codeBackground: "var(--code-bg)",
+          borderRadius: "0.75rem",
+          codeBackground: "var(--subtle)",
           codeFontFamily: "var(--__sl-font-mono)",
           codeFontSize: "var(--sl-text-code)",
           codeLineHeight: "1.7",

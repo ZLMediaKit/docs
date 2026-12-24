@@ -26,21 +26,35 @@ const tools = [
   ["in", "M4 10h12M10 4v12"],
   ["close", "M5 5l10 10M15 5L5 15"],
 ] as const;
+const button =
+  "grid size-9 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-ink";
+const icon =
+  "size-4.5 fill-none stroke-current stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]";
 ---
 
 <zoom-viewer data-image={text.image}>
-  <dialog aria-label={text.viewer} tabindex="-1">
-    <div class="zoom-stage"><div class="canvas"></div></div>
-    <div class="toolbar">
+  <dialog
+    class="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-canvas p-0 text-body outline-0 transition-opacity duration-150 motion-reduce:transition-none starting:open:opacity-0"
+    aria-label={text.viewer}
+    tabindex="-1"
+  >
+    <div class="zoom-stage group size-full data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing">
+      <div
+        class="canvas grid size-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center px-4 pt-16 pb-6 *:cursor-zoom-in group-data-zoomed:*:cursor-[inherit] [&>img]:max-h-full [&>img]:max-w-full [&>svg]:size-full [&>svg]:max-w-none!"
+      >
+      </div>
+    </div>
+    <div class="absolute end-3 top-3 flex gap-0.5 rounded-xl bg-canvas p-0.5 ring-1 ring-line">
       {
         tools.map(([action, path]) => (
           <button
             type="button"
+            class={`${button} bg-transparent`}
             data-action={action}
             aria-label={text[action]}
             title={text[action]}
           >
-            <svg viewBox="0 0 20 20" aria-hidden="true">
+            <svg class={icon} viewBox="0 0 20 20" aria-hidden="true">
               <path d={path} />
             </svg>
           </button>
@@ -51,11 +65,11 @@ const tools = [
   <template>
     <button
       type="button"
-      class="enlarge"
+      class={`${button} enlarge absolute end-2 top-2 bg-canvas print:hidden`}
       aria-label={text.diagram}
       title={text.diagram}
     >
-      <svg viewBox="0 0 20 20" aria-hidden="true">
+      <svg class={icon} viewBox="0 0 20 20" aria-hidden="true">
         <path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"></path>
       </svg>
     </button>
@@ -173,7 +187,7 @@ const tools = [
         { passive: false },
       );
       canvas.addEventListener("panzoomchange", () =>
-        stage.classList.toggle("zoomed", this.zoomed),
+        stage.toggleAttribute("data-zoomed", this.zoomed),
       );
 
       // A click zooms in on that point and back, unless it ends a drag. Next to
@@ -201,134 +215,3 @@ const tools = [
   }
   customElements.define("zoom-viewer", ZoomViewer);
 </script>
-
-<style>
-  dialog {
-    width: 100vw;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    margin: 0;
-    border: 0;
-    padding: 0;
-    background: var(--sl-color-black);
-    color: var(--sl-color-text);
-    overflow: hidden;
-    outline: 0;
-  }
-
-  dialog[open] {
-    animation: appear 0.15s ease-out;
-  }
-
-  @keyframes appear {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    dialog[open] {
-      animation: none;
-    }
-  }
-
-  .zoom-stage,
-  .canvas {
-    width: 100%;
-    height: 100%;
-  }
-
-  .canvas {
-    display: grid;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    place-items: center;
-    padding: 4rem 1rem 1.5rem;
-  }
-
-  .canvas > :global(*) {
-    cursor: zoom-in;
-  }
-
-  .canvas > :global(img) {
-    max-width: 100%;
-    max-height: 100%;
-  }
-
-  .canvas > :global(svg) {
-    width: 100%;
-    max-width: none !important;
-    height: 100%;
-  }
-
-  .zoomed,
-  .zoomed .canvas > :global(*) {
-    cursor: grab;
-  }
-
-  .zoomed:active,
-  .zoomed:active .canvas > :global(*) {
-    cursor: grabbing;
-  }
-
-  .toolbar {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    display: flex;
-    gap: 0.125rem;
-    border: 1px solid var(--sl-color-hairline);
-    border-radius: var(--radius);
-    padding: 0.1875rem;
-    background: var(--sl-color-black);
-  }
-
-  button {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 0;
-    border-radius: var(--radius-small);
-    padding: 0;
-    background: none;
-    color: var(--sl-color-gray-2);
-    cursor: pointer;
-  }
-
-  button:hover {
-    background: var(--hover-bg);
-    color: var(--sl-color-white);
-  }
-
-  button svg {
-    width: 1.125rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  :global(.sl-markdown-content img[role="button"]),
-  :global(.diagram pre) {
-    cursor: zoom-in;
-  }
-
-  :global(.diagram) {
-    position: relative;
-  }
-
-  .enlarge {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    background: var(--sl-color-black);
-  }
-
-  @media print {
-    .enlarge {
-      display: none;
-    }
-  }
-</style>

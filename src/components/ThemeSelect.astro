@@ -8,21 +8,16 @@ const label =
 ---
 
 <theme-toggle>
-  <button type="button" aria-label={label} title={label}>
+  <button
+    type="button"
+    class="cursor-pointer bg-transparent"
+    aria-label={label}
+    title={label}
+  >
     <Icon name="moon" class="dark:sl-hidden" size="1.125rem" />
     <Icon name="sun" class="light:sl-hidden" size="1.125rem" />
   </button>
 </theme-toggle>
-
-<style>
-  button {
-    border: 0;
-    padding: 0.5rem;
-    background: none;
-    color: var(--sl-color-gray-2);
-    cursor: pointer;
-  }
-</style>
 
 <script>
   // Follows the system until the visitor picks a theme. Starlight applies the

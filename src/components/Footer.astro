@@ -15,18 +15,6 @@ const { template } = Astro.locals.starlightRoute.entry.data;
     </>
   )
 }
-<p class:list={["license", { splash: template === "splash" }]}>MIT Licensed, Copyright © 2019-present ZLMediaKit</p>
-
-<style>
-  .license {
-    margin-top: 3rem;
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-3);
-  }
-
-  .splash {
-    margin: 0;
-    border-top: 1px solid var(--sl-color-hairline);
-    padding-top: 1.5rem;
-  }
-</style>
+<p class:list={["mt-12 text-xs text-muted", { "border-t border-line pt-6": template === "splash" }]}>
+  MIT Licensed, Copyright © 2019-present ZLMediaKit
+</p>

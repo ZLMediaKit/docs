@@ -1,32 +1,44 @@
 ---
-/** Turns the name of a stream into its push address and every play address. */
+import logo from "../assets/logo.svg";
+
+/**
+ * A stream on its way through the server: pushed in over one protocol, played
+ * over all of them. Shows the real address for each step.
+ */
 const zh = Astro.locals.starlightRoute.locale === "zh";
 const text = zh
   ? {
-      title: "播放地址",
-      host: "服务器 IP 或域名",
+      title: "推流与播放地址",
+      host: "服务器",
       app: "应用名",
       stream: "流 ID",
       push: "推流",
       play: "播放",
-      copy: "复制",
+      copy: "复制地址：",
       copied: "已复制",
       rules: "端口、虚拟主机和录像点播的写法",
     }
   : {
-      title: "Play addresses",
-      host: "Server IP or domain",
+      title: "Push and play addresses",
+      host: "Server",
       app: "App",
       stream: "Stream ID",
       push: "Push",
       play: "Play",
-      copy: "Copy",
+      copy: "Copy address: ",
       copied: "Copied",
       rules: "Ports, virtual hosts and recorded files",
     };
 
 const fields = { host: "127.0.0.1", app: "live", stream: "test" };
-const push = ["RTMP", "rtmp://{host}/{app}/{stream}"];
+const webrtc = "http://{host}/index/api/webrtc?app={app}&stream={stream}&type=";
+const srt = "srt://{host}:9000?streamid=#!::r={app}/{stream}";
+const push = [
+  ["RTMP", "rtmp://{host}/{app}/{stream}"],
+  ["RTSP", "rtsp://{host}/{app}/{stream}"],
+  ["SRT", `${srt},m=publish`],
+  ["WebRTC", `${webrtc}push`],
+];
 const play = [
   ["RTSP", "rtsp://{host}/{app}/{stream}"],
   ["RTMP", "rtmp://{host}/{app}/{stream}"],
@@ -36,8 +48,8 @@ const play = [
   ["HLS fMP4", "http://{host}/{app}/{stream}/hls.fmp4.m3u8"],
   ["HTTP-TS", "http://{host}/{app}/{stream}.live.ts"],
   ["HTTP-fMP4", "http://{host}/{app}/{stream}.live.mp4"],
-  ["SRT", "srt://{host}:9000?streamid=#!::r={app}/{stream}"],
-  ["WebRTC POST", "http://{host}/index/api/webrtc?app={app}&stream={stream}&type=play"],
+  ["SRT", srt],
+  ["WebRTC", `${webrtc}play`],
 ];
 
 /** Splits an address into fixed text and the parts the visitor can change. */
@@ -46,16 +58,38 @@ const parts = (address: string) =>
     const name = part.match(/^\{(\w+)\}$/)?.[1] as keyof typeof fields;
     return { name, value: name ? fields[name] : part };
   });
+
+// Rows are 40 units high and the server sits in the middle of the ten outputs
+const row = 40;
+const middle = (play.length * row) / 2;
+const curve = (from: number, to: number, width: number) =>
+  `M0 ${from}C${width * 0.55} ${from} ${width * 0.45} ${to} ${width} ${to}`;
+const inputCurve = (index: number) =>
+  curve(row / 2, (push.length / 2 - index) * row, 96);
+const outputCurve = (index: number) =>
+  curve(middle - index * row, row / 2, 128);
+const delay = (index: number) => `animation-delay:${-((index * 1.1) % 3)}s`;
+const flow =
+  "stroke-accent-300 [stroke-dasharray:16_84] animate-flow motion-reduce:animate-none motion-reduce:opacity-60 motion-reduce:[stroke-dasharray:none]";
 ---
 
-<play-urls data-copied={text.copied}>
-  <section aria-label={text.title}>
-    <div class="fields">
+<play-urls class="mt-10 block lg:mt-14" data-copied={text.copied}>
+  <section
+    class="relative isolate overflow-hidden rounded-2xl bg-deep text-white ring-1 ring-white/10 ring-inset [&_:focus-visible]:outline-accent-300"
+    aria-label={text.title}
+  >
+    <div
+      class="grid grid-cols-2 gap-3 border-b border-deep-line/70 p-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:px-6"
+    >
       {
         Object.entries(fields).map(([name, value]) => (
-          <label class={name}>
+          <label class="flex min-w-0 flex-col gap-1.5 text-[0.8125rem] text-deep-muted first:col-span-2 sm:flex-row sm:items-center sm:gap-2.5">
             {text[name as keyof typeof fields]}
             <input
+              class:list={[
+                "h-9 w-full rounded-lg bg-deep-raised px-3 font-mono text-[0.8125rem] text-white ring-1 ring-deep-line transition-shadow ring-inset hover:ring-deep-muted/60",
+                name === "host" ? "sm:w-48" : "sm:w-28",
+              ]}
               name={name}
               value={value}
               autocomplete="off"
@@ -65,42 +99,117 @@ const parts = (address: string) =>
           </label>
         ))
       }
+      <a
+        class="col-span-2 text-[0.8125rem] text-deep-muted underline decoration-deep-line underline-offset-4 transition-colors hover:text-white lg:ms-auto"
+        href={`${zh ? "/zh" : ""}/guide/media_server/play_url_rules`}
+      >
+        {text.rules}
+      </a>
     </div>
-    {
-      [
-        { label: text.push, rows: [push] },
-        { label: text.play, rows: play },
-      ].map(({ label, rows }) => (
-        <div class="group">
-          <h2>{label}</h2>
-          <ul>
-            {rows.map(([name, address]) => (
-              <li>
-                <span>{name}</span>
-                <code dir="ltr">
-                  {parts(address).map(({ name, value }) =>
-                    name ? <b data-part={name}>{value}</b> : value,
-                  )}
-                </code>
-                <button type="button" aria-label={`${text.copy} ${name}`}>
-                  {text.copy}
-                </button>
-              </li>
-            ))}
-          </ul>
+
+    <div
+      class="grid gap-y-8 p-4 text-[0.8125rem] sm:p-6 xl:grid-cols-[clamp(16.5rem,19vw,20rem)_6rem_7rem_8rem_minmax(0,1fr)] xl:gap-y-0 xl:pt-5 xl:pb-7"
+    >
+      <fieldset class="contents">
+        <legend class="sr-only">{text.push}</legend>
+        <div class="min-w-0 xl:col-start-1 xl:row-start-1">
+          <p class="mb-2 font-medium text-deep-muted xl:h-8" aria-hidden="true">
+            {text.push}
+          </p>
+          <div class="relative xl:h-[25rem]">
+            <div class="flex flex-wrap gap-1.5 xl:absolute xl:inset-x-0 xl:top-[7.5rem] xl:block">
+              {push.map(([name], index) => (
+                <label class="group relative flex cursor-pointer items-center gap-2.5 rounded-lg bg-deep-raised px-3 py-2 text-deep-muted transition-colors hover:text-white has-checked:font-medium has-checked:text-white max-xl:has-checked:ring-1 max-xl:has-checked:ring-accent-400 xl:h-10 xl:bg-transparent xl:p-0 xl:text-sm">
+                  <input
+                    class="appearance-none max-xl:sr-only xl:relative xl:z-1 xl:size-3 xl:cursor-pointer xl:rounded-full xl:bg-deep xl:ring-[1.5px] xl:ring-deep-muted/60 xl:ring-inset xl:checked:bg-accent-300 xl:checked:ring-accent-300"
+                    type="radio"
+                    name="push"
+                    value={name}
+                    checked={index === 0}
+                  />
+                  {name}
+                  <span class="hidden h-[1.5px] grow bg-deep-line group-has-checked:bg-accent-600 xl:block" />
+                  <svg class="pointer-events-none absolute top-0 left-full hidden h-10 w-24 overflow-visible fill-none stroke-[1.5] xl:block" viewBox="0 0 96 40" aria-hidden="true">
+                    <path class="stroke-deep-line group-has-checked:stroke-accent-600" d={inputCurve(index)} />
+                    <path class:list={[flow, "invisible group-has-checked:visible"]} pathLength="100" stroke-linecap="round" d={inputCurve(index)} />
+                  </svg>
+                </label>
+              ))}
+            </div>
+            <div class="mt-3 xl:mt-0">
+              {push.map(([name, address], index) => (
+                <div class="flex min-h-10 items-center gap-2 rounded-lg bg-deep-raised py-1 ps-3 pe-1 [&[hidden]]:hidden" data-push={name} hidden={index > 0}>
+                  <code class="min-w-0 grow text-[0.78125rem] leading-normal [font-variant-ligatures:none] wrap-anywhere" dir="ltr">
+                    {parts(address).map(({ name, value }) =>
+                      name ? <span class="text-accent-300" data-part={name}>{value}</span> : value,
+                    )}
+                  </code>
+                  <button
+                type="button"
+                class="group/copy grid size-8 shrink-0 cursor-pointer place-items-center rounded-md bg-transparent text-deep-muted transition-colors hover:bg-deep-line hover:text-white data-copied:text-accent-300"
+                aria-label={`${text.copy}${name}`}
+              >
+                <svg class="size-4 fill-none stroke-current stroke-[1.5]" viewBox="0 0 16 16" aria-hidden="true">
+                  <path class="group-data-copied/copy:hidden" d="M5.5 5.5h7v7h-7zM10.5 5.5v-2h-7v7h2" stroke-linejoin="round" />
+                  <path class="hidden group-data-copied/copy:block" d="m3.5 8.5 3 3 6-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      ))
-    }
-    <a href={`${zh ? "/zh" : ""}/guide/media_server/play_url_rules`}>
-      {text.rules}
-    </a>
+      </fieldset>
+
+      <div class="hidden h-[25rem] place-items-center self-end xl:col-start-3 xl:row-start-1 xl:grid" aria-hidden="true">
+        <div class="relative grid size-28 place-items-center rounded-full bg-deep-raised shadow-[0_0_6rem_1rem] ring-1 shadow-accent-600/35 ring-deep-line">
+          <img src={logo.src} alt="" width="188" height="146" class="h-auto w-[4.5rem]" />
+        </div>
+      </div>
+
+      <div class="min-w-0 xl:col-start-5 xl:row-start-1">
+        <h2 class="mb-2 text-[length:inherit] leading-[inherit] font-medium text-deep-muted xl:h-8">
+          {text.play}
+        </h2>
+        <ul class="list-none p-0">
+          {play.map(([name, address], index) => (
+            <li class="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 border-deep-line/60 max-md:border-t max-md:py-2 md:flex md:min-h-10">
+              <svg class="pointer-events-none absolute top-0 right-full hidden h-10 w-32 overflow-visible fill-none stroke-[1.5] xl:block" viewBox="0 0 128 40" aria-hidden="true">
+                <path class="stroke-deep-line transition-colors group-hover:stroke-accent-400" d={outputCurve(index)} />
+                <path class={flow} style={delay(index)} pathLength="100" stroke-linecap="round" d={outputCurve(index)} />
+              </svg>
+              <span class="hidden size-1.5 shrink-0 rounded-full bg-accent-300 xl:block" />
+              <span class="text-deep-muted transition-colors group-hover:text-white md:w-[5.75rem] md:shrink-0 xl:ps-1.5">{name}</span>
+              <code class="min-w-0 text-[0.78125rem] leading-normal [font-variant-ligatures:none] wrap-anywhere max-md:row-start-2 md:grow xl:line-clamp-2 xl:leading-[1.35]" dir="ltr">
+                {parts(address).map(({ name, value }) =>
+                  name ? <span class="text-accent-300" data-part={name}>{value}</span> : value,
+                )}
+              </code>
+              <button
+                type="button"
+                class="group/copy grid size-8 shrink-0 cursor-pointer place-items-center rounded-md bg-transparent text-deep-muted transition-colors hover:bg-deep-line hover:text-white data-copied:text-accent-300"
+                aria-label={`${text.copy}${name}`}
+              >
+                <svg class="size-4 fill-none stroke-current stroke-[1.5]" viewBox="0 0 16 16" aria-hidden="true">
+                  <path class="group-data-copied/copy:hidden" d="M5.5 5.5h7v7h-7zM10.5 5.5v-2h-7v7h2" stroke-linejoin="round" />
+                  <path class="hidden group-data-copied/copy:block" d="m3.5 8.5 3 3 6-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <p class="sr-only" role="status"></p>
   </section>
 </play-urls>
 
 <script>
   class PlayUrls extends HTMLElement {
     connectedCallback() {
-      for (const input of this.querySelectorAll("input")) {
+      for (const input of this.querySelectorAll<HTMLInputElement>(
+        "input:not([type=radio])",
+      )) {
         const update = () => {
           let value = input.value.trim();
           // Each protocol has its own port, so one typed here fits none
@@ -116,167 +225,33 @@ const parts = (address: string) =>
         update(); // the browser may have restored an earlier value
       }
 
+      for (const radio of this.querySelectorAll<HTMLInputElement>(
+        "input[type=radio]",
+      )) {
+        const update = () => {
+          for (const address of this.querySelectorAll<HTMLElement>(
+            "[data-push]",
+          ))
+            if (radio.checked) address.hidden = address.dataset.push !== radio.value;
+        };
+        radio.addEventListener("change", update);
+        update();
+      }
+
+      const status = this.querySelector<HTMLElement>("[role=status]")!;
       for (const button of this.querySelectorAll("button")) {
-        const label = button.textContent;
         button.addEventListener("click", async () => {
           const address = button.parentElement!.querySelector("code")!;
           await navigator.clipboard.writeText(address.textContent!.trim());
-          button.textContent = this.dataset.copied!;
-          setTimeout(() => (button.textContent = label), 1500);
+          button.dataset.copied = "";
+          status.textContent = this.dataset.copied!;
+          setTimeout(() => {
+            delete button.dataset.copied;
+            status.textContent = "";
+          }, 1500);
         });
       }
     }
   }
   customElements.define("play-urls", PlayUrls);
 </script>
-
-<style>
-  play-urls {
-    display: block;
-    min-width: 0;
-  }
-
-  section {
-    border: 1px solid var(--sea-line);
-    border-radius: 0.875rem;
-    background: var(--sea-raised);
-    font-size: 0.8125rem;
-  }
-
-  .fields {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 0.75rem;
-    padding: 1.125rem 1.25rem;
-  }
-
-  label {
-    min-width: 0;
-    color: var(--sea-text);
-  }
-
-  input {
-    display: block;
-    width: 100%;
-    margin-top: 0.375rem;
-    border: 1px solid var(--sea-line);
-    border-radius: 0.5rem;
-    padding: 0.4375rem 0.75rem;
-    background: var(--sea);
-    font-family: var(--__sl-font-mono);
-    font-size: 0.8125rem;
-    color: #fff;
-  }
-
-  input:hover {
-    border-color: var(--sea-text);
-  }
-
-  .group {
-    display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    border-top: 1px solid var(--sea-line);
-    padding: 0.625rem 0.625rem 0.625rem 1.25rem;
-  }
-
-  h2 {
-    padding-top: 0.3125rem;
-    font-size: inherit;
-    font-weight: 600;
-    line-height: 1.6;
-    color: #fff;
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-  }
-
-  li {
-    display: grid;
-    grid-template-columns: 5.75rem minmax(0, 1fr) auto;
-    align-items: baseline;
-    border-radius: 0.375rem;
-    padding: 0.25rem 0.375rem 0.25rem 0.625rem;
-    line-height: 1.6;
-  }
-
-  li:hover,
-  li:focus-within {
-    background: var(--sea);
-  }
-
-  li span {
-    color: var(--sea-text);
-    white-space: nowrap;
-  }
-
-  code {
-    font-family: var(--__sl-font-mono);
-    font-size: 0.78125rem;
-    font-variant-ligatures: none;
-    color: #fff;
-    overflow-wrap: anywhere;
-  }
-
-  b {
-    font-weight: inherit;
-    color: var(--sea-bright);
-  }
-
-  button {
-    margin-inline-start: 0.5rem;
-    border: 0;
-    border-radius: 0.25rem;
-    padding: 0 0.375rem;
-    background: none;
-    font: inherit;
-    color: var(--sea-bright);
-    cursor: pointer;
-  }
-
-  @media (hover: hover) {
-    button {
-      opacity: 0;
-    }
-
-    li:hover button,
-    button:focus-visible {
-      opacity: 1;
-    }
-  }
-
-  a {
-    display: block;
-    border-top: 1px solid var(--sea-line);
-    padding: 0.8125rem 1.25rem;
-    color: var(--sea-text);
-    text-underline-offset: 0.25em;
-    text-decoration-color: var(--sea-line);
-  }
-
-  a:hover {
-    color: #fff;
-    text-decoration-color: currentColor;
-  }
-
-  @media (max-width: 40rem) {
-    .group {
-      grid-template-columns: minmax(0, 1fr);
-      padding-inline: 0.625rem;
-    }
-
-    h2 {
-      padding: 0 0.625rem 0.25rem;
-    }
-
-    li {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    li code {
-      grid-row: 2;
-      grid-column: 1 / -1;
-    }
-  }
-</style>

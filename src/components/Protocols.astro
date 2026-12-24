@@ -1,0 +1,65 @@
+---
+/**
+ * What the server can do with each protocol: createPlayer, createPusher and the
+ * RTP server calls in ZLMediaKit are where to look when this changes.
+ */
+const zh = Astro.locals.starlightRoute.locale === "zh";
+const columns = zh
+  ? ["推流接入", "拉流接入", "播放", "转推"]
+  : ["Push in", "Pull in", "Play", "Push out"];
+const heading = zh ? "协议" : "Protocol";
+const [yes, no] = zh ? ["支持", "不支持"] : ["Yes", "No"];
+
+const protocols: [name: string, ...support: (0 | 1)[]][] = [
+  ["RTMP", 1, 1, 1, 1],
+  ["RTSP", 1, 1, 1, 1],
+  ["WebRTC", 1, 1, 1, 1],
+  ["SRT", 1, 1, 1, 1],
+  ["GB28181", 1, 1, 0, 1],
+  ["EHOME", 1, 0, 0, 0],
+  ["HLS", 0, 1, 1, 0],
+  ["HTTP-FLV", 0, 1, 1, 0],
+  ["HTTP-TS", 0, 1, 1, 0],
+  ["HTTP-fMP4", 0, 0, 1, 0],
+  ["WebSocket-FLV / TS / fMP4", 0, 0, 1, 0],
+];
+---
+
+<div class="not-content mt-6">
+<table class="w-full table-fixed border-collapse text-[0.9375rem]">
+  <thead>
+    <tr class="border-b border-line text-[0.8125rem] text-muted">
+      <th scope="col" class="py-2.5 pe-3 text-start font-medium">{heading}</th>
+      {
+        columns.map((name) => (
+          <th scope="col" class="w-[17%] py-2.5 text-center font-medium">
+            {name}
+          </th>
+        ))
+      }
+    </tr>
+  </thead>
+  <tbody>
+    {
+      protocols.map(([name, ...support]) => (
+        <tr class="border-b border-line/70 transition-colors last:border-0 hover:bg-subtle">
+          <th scope="row" class="py-2 pe-3 text-start font-medium text-ink">
+            {name}
+          </th>
+          {support.map((supported) => (
+            <td class="px-1 py-2 text-center">
+              <span
+                class:list={[
+                  "inline-block rounded-full align-middle",
+                  supported ? "size-2.5 bg-accent-500" : "h-px w-2.5 bg-gray-400",
+                ]}
+              />
+              <span class="sr-only">{supported ? yes : no}</span>
+            </td>
+          ))}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+</div>

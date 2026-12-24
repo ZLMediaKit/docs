@@ -1,0 +1,24 @@
+---
+/** A step on the homepage: what it is, its pages, and a command to start with. */
+interface Props {
+  title: string;
+  text: string;
+}
+
+const { title, text } = Astro.props;
+---
+
+<section
+  class="not-content mt-14 grid gap-x-16 gap-y-7 first-of-type:mt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-20"
+>
+  <div>
+    <h3 class="text-xl font-semibold tracking-tight text-ink">{title}</h3>
+    <p class="mt-2 text-pretty text-muted">{text}</p>
+    <div
+      class="-mx-2.5 mt-4 [&_a]:block [&_a]:rounded-lg [&_a]:px-2.5 [&_a]:py-1.5 [&_a]:text-[0.9375rem] [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline [&_a]:transition-colors [&_a:hover]:bg-hover [&_a:hover]:text-link [&_ul]:grid [&_ul]:list-none [&_ul]:p-0 sm:[&_ul]:grid-cols-2"
+    >
+      <slot />
+    </div>
+  </div>
+  <div class="flex min-w-0 flex-col gap-3"><slot name="code" /></div>
+</section>

@@ -5,4 +5,70 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./docs.css" layer(docs);
-@import "./home.css" layer(docs);
+
+/* Starlight takes its fonts, grays and accent from here as well */
+@theme {
+  /* The widths at which Starlight shows its sidebar and table of contents */
+  --breakpoint-md: 50rem;
+  --breakpoint-lg: 72rem;
+
+  --font-sans:
+    "Public Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC Variable",
+    "Noto Sans CJK SC", sans-serif;
+  --font-mono:
+    "JetBrains Mono", "PingFang SC", "Microsoft YaHei", "Noto Sans SC Variable",
+    "Noto Sans CJK SC", monospace;
+
+  --color-gray-50: oklch(0.984 0.002 240);
+  --color-gray-100: oklch(0.965 0.003 240);
+  --color-gray-200: oklch(0.923 0.004 240);
+  --color-gray-300: oklch(0.868 0.006 240);
+  --color-gray-400: oklch(0.71 0.01 240);
+  --color-gray-500: oklch(0.525 0.013 240);
+  --color-gray-600: oklch(0.44 0.013 240);
+  --color-gray-700: oklch(0.36 0.012 240);
+  --color-gray-800: oklch(0.262 0.01 240);
+  --color-gray-900: oklch(0.178 0.008 240);
+  --color-gray-950: oklch(0.14 0.007 240);
+
+  /* The blues of the logo */
+  --color-accent-50: oklch(0.972 0.014 235);
+  --color-accent-100: oklch(0.94 0.032 235);
+  --color-accent-200: oklch(0.885 0.063 232);
+  --color-accent-300: oklch(0.83 0.098 226);
+  --color-accent-400: oklch(0.755 0.126 226);
+  --color-accent-500: oklch(0.655 0.145 238);
+  --color-accent-600: oklch(0.54 0.146 246);
+  --color-accent-700: oklch(0.47 0.13 248);
+  --color-accent-800: oklch(0.4 0.105 248);
+  --color-accent-900: oklch(0.34 0.082 248);
+  --color-accent-950: oklch(0.25 0.055 248);
+
+  /* The stream panel on the homepage, dark in both themes */
+  --color-deep: oklch(0.2 0.03 248);
+  --color-deep-raised: oklch(0.265 0.038 248);
+  --color-deep-line: oklch(0.37 0.042 248);
+  --color-deep-muted: oklch(0.76 0.032 240);
+
+  --animate-flow: flow 3s linear infinite;
+  @keyframes flow {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* Colours that follow the light or dark theme */
+@theme inline {
+  --color-canvas: var(--sl-color-bg);
+  --color-ink: var(--sl-color-white);
+  --color-body: var(--sl-color-text);
+  --color-muted: var(--sl-color-gray-3);
+  --color-line: var(--sl-color-hairline);
+  --color-subtle: var(--subtle);
+  --color-hover: var(--hover);
+  --color-link: var(--sl-color-text-accent);
+}

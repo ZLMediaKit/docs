@@ -1,123 +1,53 @@
 ---
-import logo from "../assets/logo.svg";
 import PlayUrls from "./PlayUrls.astro";
 
 const { entry, id } = Astro.locals.starlightRoute;
 const { title, tagline, actions = [] } = entry.data.hero!;
+const notFound = id.endsWith("404");
 ---
 
-<div class="hero">
-  <div class="intro">
-    <img src={logo.src} alt="" width="188" height="146" />
-    <h1 id="_top">
-      {title?.split(/(?<=，|, )/).map((phrase) => <span>{phrase}</span>)}
-    </h1>
-    <p>{tagline}</p>
-    <div class="actions">
+<div class="pt-6 pb-16 lg:pt-12 lg:pb-24">
+  <h1
+    id="_top"
+    class="text-[clamp(2.375rem,1.25rem+4.5vw,4.5rem)] leading-[1.12] font-semibold tracking-[-0.03em] text-balance text-ink"
+  >
+    {/* Break the line between phrases, not inside one */}
+    {
+      title
+        ?.split(/(?<=，|, )/)
+        .map((phrase) => (
+          <span class:list={["inline-block", { "me-[0.25em]": phrase.endsWith(" ") }]}>
+            {phrase}
+          </span>
+        ))
+    }
+  </h1>
+  <div
+    class:list={[
+      "mt-5 flex flex-col gap-7 lg:mt-6",
+      { "lg:flex-row lg:items-end lg:justify-between": !notFound },
+    ]}
+  >
+    <p class="max-w-[42rem] text-lg leading-relaxed text-pretty text-muted">
+      {tagline}
+    </p>
+    <div class="flex shrink-0 flex-wrap gap-3">
       {
         actions.map(({ text, link, variant }) => (
-          <a href={link} class={variant}>
+          <a
+            href={link}
+            class:list={[
+              "rounded-lg px-5 py-2.5 text-[0.9375rem] font-medium no-underline transition-colors",
+              variant === "primary"
+                ? "bg-ink text-canvas hover:bg-gray-700 dark:hover:bg-gray-300"
+                : "bg-hover text-ink hover:bg-gray-200 dark:hover:bg-gray-800",
+            ]}
+          >
             {text}
           </a>
         ))
       }
     </div>
   </div>
-  {!id.endsWith("404") && <PlayUrls />}
+  {!notFound && <PlayUrls />}
 </div>
-
-<style>
-  .hero {
-    position: relative;
-    display: grid;
-    gap: 3rem;
-    align-items: center;
-    padding-block: 2.5rem 3.5rem;
-    color: #fff;
-  }
-
-  /* Full-width band; the page frame clips what reaches past the window */
-  .hero::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -1.5rem -100vw 0;
-    background: var(--sea);
-  }
-
-  img {
-    width: clamp(8rem, 5rem + 8vw, 11.75rem);
-    height: auto;
-  }
-
-  h1 {
-    margin-top: 1.75rem;
-    font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
-    font-weight: 750;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  /* Break the line between phrases, not inside one */
-  h1 span {
-    display: inline-block;
-    margin-inline-end: 0.25em;
-  }
-
-  p {
-    max-width: 34rem;
-    margin-top: 1.125rem;
-    font-size: 1.0625rem;
-    line-height: 1.75;
-    color: var(--sea-text);
-    text-wrap: pretty;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
-
-  .actions a {
-    border: 1px solid var(--sea-line);
-    border-radius: 0.5rem;
-    padding: 0.625rem 1.25rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #fff;
-    text-decoration: none;
-    transition:
-      background-color 0.15s,
-      border-color 0.15s;
-  }
-
-  .actions a:hover {
-    border-color: var(--sea-bright);
-  }
-
-  .actions a.primary {
-    border-color: #fff;
-    background: #fff;
-    color: #0a3857;
-  }
-
-  .actions a.primary:hover {
-    border-color: var(--sea-bright);
-    background: var(--sea-bright);
-  }
-
-  .hero :global(:focus-visible) {
-    outline-color: var(--sea-bright);
-  }
-
-  @media (min-width: 64rem) {
-    .hero {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: 4.5rem;
-      padding-block: 3.5rem 5rem;
-    }
-  }
-</style>

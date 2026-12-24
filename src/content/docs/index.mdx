@@ -19,12 +19,12 @@ hero:
       variant: secondary
 ---
 
-## Documentation
+import Protocols from "../../components/Protocols.astro";
+import Stage from "../../components/Stage.astro";
 
-<div class="entries">
-<section>
+## From deployment to integration
 
-### Deploy
+<Stage title="Deploy" text="Start the official image, or build the server yourself.">
 
 - [Tutorial](/tutorial)
 - [Build on Windows](/guide/install/compilation_instructions_for_windows_version)
@@ -33,10 +33,19 @@ hero:
 - [Configuration file](/guide/media_server/config_file)
 - [Enable HTTPS](/guide/media_server/how_to_enable_https_related_functions)
 
-</section>
-<section>
+<Fragment slot="code">
 
-### Push and play
+```bash
+docker run -id \
+  -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 \
+  -p 10000:10000 -p 10000:10000/udp -p 8000:8000/udp -p 9000:9000/udp \
+  zlmediakit/zlmediakit:master
+```
+
+</Fragment>
+</Stage>
+
+<Stage title="Push and play" text="Push one stream, and its play addresses work in every protocol.">
 
 - [Push and playback testing](/guide/media_server/push_test)
 - [Play URL rules](/guide/media_server/play_url_rules)
@@ -45,10 +54,21 @@ hero:
 - [GB28181](/guide/protocol/gb28181/push_streaming)
 - [WebRTC](/guide/protocol/webrtc/webrtc_compilation_and_use)
 
-</section>
-<section>
+<Fragment slot="code">
 
-### Integrate
+```bash
+# Push a stream
+ffmpeg -re -i "/path/to/test.mp4" -vcodec h264 -acodec aac \
+  -f flv rtmp://127.0.0.1/live/test
+
+# Play it
+ffplay rtmp://127.0.0.1/live/test
+```
+
+</Fragment>
+</Stage>
+
+<Stage title="Integrate" text="Manage streams through the RESTful API. Receive events and authenticate through Web Hook.">
 
 - [RESTful API](/guide/media_server/restful_api)
 - [Web Hook](/guide/media_server/web_hook_api)
@@ -57,19 +77,37 @@ hero:
 - [Sequence diagrams](/guide/media_server/sequence_diagram)
 - [Create a live stream with the SDK](/guide/sdk/how_to_create_a_live_steam)
 
-</section>
+<Fragment slot="code">
+
+```bash
+# List all current streams
+curl "http://127.0.0.1:8080/index/api/getMediaList?secret=<api.secret>"
+```
+
+```ini
+# Ask your own server before each play and push
+[hook]
+enable=1
+on_play=https://127.0.0.1/index/hook/on_play
+on_publish=https://127.0.0.1/index/hook/on_publish
+```
+
+</Fragment>
+</Stage>
+
+<div class="mt-24 grid gap-x-20 gap-y-16 *:mt-0 lg:grid-cols-2">
+<div>
+
+## Protocols
+
+<Protocols />
+
 </div>
+<div>
 
 ## Features
 
-<dl class="specs">
-  <div>
-    <dt>Protocols</dt>
-    <dd>
-      RTSP, RTMP, HLS, HTTP-FLV, WebSocket-FLV, GB28181, HTTP-TS, WebSocket-TS,
-      HTTP-fMP4, WebSocket-fMP4, MP4 and WebRTC, with conversion between them
-    </dd>
-  </div>
+<dl class="not-content mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2 [&_dd]:mt-1 [&_dd]:text-[0.9375rem] [&_dd]:leading-relaxed [&_dd]:text-muted [&_dt]:font-medium [&_dt]:text-ink">
   <div>
     <dt>Codecs</dt>
     <dd>H265, H264, AAC, G711, OPUS</dd>
@@ -121,3 +159,6 @@ hero:
     <dd>Full IPv6 support</dd>
   </div>
 </dl>
+
+</div>
+</div>
