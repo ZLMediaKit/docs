@@ -33,15 +33,18 @@ An optional company name []:zlm
 
 ## 3、自签名，生成公钥（10 年有效期）
 
+现在的浏览器按证书的 SAN(Subject Alternative Name)校验域名，因此需要同时写入 SAN，其中的域名与上一步的 Common Name 保持一致：
+
 ```bash
-openssl x509 -req -days 3650 -in server.csr -signkey server.key -out server.crt
+echo "subjectAltName=DNS:zlm.com" > san.ext
+openssl x509 -req -days 3650 -in server.csr -signkey server.key -out server.crt -extfile san.ext
 ```
 
 执行该命令会打印以下信息：
 
 ```bash
 Signature ok
-subject=/C=cn/ST=gd/L=sz/O=company/OU=section/CN=zlm.com/emailAddress=xiachu@qq.com
+subject=C = cn, ST = gd, L = sz, O = company, OU = section, CN = zlm.com, emailAddress = xiachu@qq.com
 Getting Private key
 ```
 

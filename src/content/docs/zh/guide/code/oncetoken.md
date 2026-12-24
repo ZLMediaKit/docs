@@ -12,68 +12,52 @@ onceToken 主要使用 C/C++的 RAII 思想，确保在变量构造和析构时�
 namespace Hls {
 #define HLS_FIELD "hls."
 //HLS切片时长,单位秒
-const string kSegmentDuration = HLS_FIELD"segDur";
+const string kSegmentDuration = HLS_FIELD "segDur";
 //HLS切片个数
-const string kSegmentNum = HLS_FIELD"segNum";
+const string kSegmentNum = HLS_FIELD "segNum";
 //HLS切片从m3u8文件中移除后，继续保留在磁盘上的个数
-const string kSegmentRetain = HLS_FIELD"segRetain";
+const string kSegmentRetain = HLS_FIELD "segRetain";
 //HLS文件写缓存大小
-const string kFileBufSize = HLS_FIELD"fileBufSize";
-//录制文件路径
-const string kFilePath = HLS_FIELD"filePath";
+const string kFileBufSize = HLS_FIELD "fileBufSize";
 
-onceToken token([](){
+static onceToken token([]() {
   mINI::Instance()[kSegmentDuration] = 2;
   mINI::Instance()[kSegmentNum] = 3;
   mINI::Instance()[kSegmentRetain] = 5;
   mINI::Instance()[kFileBufSize] = 64 * 1024;
-  mINI::Instance()[kFilePath] = "./www";
-},nullptr);
+});
 } //namespace Hls
 ```
 
 - 2、作为 static 变量，确保代码只执行一次：
 
 ```cpp
-int64_t HttpSession::onRecvHeader(const char *header,uint64_t len) {
-  typedef void (HttpSession::*HttpCMDHandle)(int64_t &);
-  static unordered_map<string, HttpCMDHandle> s_func_map;
+ssize_t HttpSession::onRecvHeader(const char *header, size_t len) {
+  using func_type = void (HttpSession::*)();
+  static unordered_map<string, func_type> s_func_map;
   static onceToken token([]() {
-    s_func_map.emplace("GET",&HttpSession::Handle_Req_GET);
-    s_func_map.emplace("POST",&HttpSession::Handle_Req_POST);
-  }, nullptr);
+    s_func_map.emplace("GET", &HttpSession::onHttpRequest_GET);
+    s_func_map.emplace("POST", &HttpSession::onHttpRequest_POST);
+  });
 
   //后续代码省略
 }
 ```
 
-- 3、作为局部变量，确保函数退出前做一些清理工作，例如释放锁：
+- 3、作为局部变量，确保函数退出前做一些清理或收尾工作，例如无论从哪个分支返回都触发事件：
 
 ```cpp
-    template<typename ...ArgsType>
-    bool emitEvent(const string &strEvent,ArgsType &&...args){
-    onceToken token([&] {
-      //上锁，记录锁定线程id
-      _mtxListener.lock();
-      if(_lock_depth++ == 0){
-        _lock_thread = this_thread::get_id();
-      }
-    }, [&]() {
-      //释放锁，取消锁定线程id
-      if(--_lock_depth == 0){
-        _lock_thread = thread::id();
-        if(_map_moved){
-          //还原_mapListener
-          _map_moved = false;
-          _mapListener = std::move(_mapListenerTemp);
-        }
-      }
-      _mtxListener.unlock();
-    });
-
-    //后续代码省略
+bool MultiMediaSourceMuxer::setupRecord(MediaSource &sender, Recorder::type type, bool start, const string &custom_path, size_t max_second) {
+  //构造时无操作，函数返回时执行第二个回调
+  onceToken token(nullptr, [&]() {
+    if (_option.mp4_as_player && type == Recorder::type_mp4) {
+      // 开启关闭mp4录制，触发观看人数变化相关事件
+      onReaderChanged(sender, totalReaderCount());
     }
+  });
 
+  //后续代码省略
+}
 ```
 
 - 4、这个对象取名源自 pthread_once 以及 ios 下的 dispatch_once。

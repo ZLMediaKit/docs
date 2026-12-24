@@ -20,7 +20,7 @@ title: 指南
 ## 项目特点
 
 - 基于 C++11 开发，避免使用裸指针，代码稳定可靠，性能优越。
-- 支持多种协议(RTSP/RTMP/HLS/HTTP-FLV/WebSocket-FLV/GB28181/HTTP-TS/WebSocket-TS/HTTP-fMP4/WebSocket-fMP4/MP4/WebRTC),支持协议互转。
+- 支持多种协议(RTSP/RTMP/HLS/HTTP-FLV/WebSocket-FLV/GB28181/HTTP-TS/WebSocket-TS/HTTP-fMP4/WebSocket-fMP4/MP4/WebRTC/SRT/DASH),支持协议互转。
 - 使用多路复用/多线程/异步网络 IO 模式开发，并发性能优越，支持海量客户端连接。
 - 代码经过长期大量的稳定性、性能测试，已经在线上商用验证已久。
 - 支持 linux、macos、ios、android、windows 全平台。
@@ -30,7 +30,7 @@ title: 指南
 - 提供完整的[MediaServer](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/server)服务器，可以免开发直接部署为商用服务器。
 - 提供完善的[restful api](/zh/guide/media_server/restful_api)以及[web hook](/zh/guide/media_server/web_hook_api)，支持丰富的业务逻辑。
 - 打通了视频监控协议栈与直播协议栈，对 RTSP/RTMP 支持都很完善。
-- 全面支持 H265/H264/AAC/G711/OPUS。
+- 全面支持 H265/H264/AAC/G711/OPUS，并支持 MP3/VP8/VP9/AV1 等编码。
 - 功能完善，支持集群、按需转协议、按需推拉流、先播后推、断连续推等功能。
 - 极致性能，单机 10W 级别播放器，100Gb/s 级别 io 带宽能力。
 - 极致体验，[独家特性](/zh/reference/documents/exclusive_features)
@@ -55,10 +55,10 @@ flowchart TD
     A[RTMP] -->|PUSH OR PULL| B(Incoming streaming protocol)
     AA[RTSP] -->|PUSH OR PULL| B
     AAA[HTTP-TS/HTTP-FLV/HLS] -->|PULL| B
-    AAAA[HTTP-MP4] -->|PULL| B
+    AAAA[MP4 file] -->|LOAD| B
     GB28181[GB28181] -->|PUSH| B
-    WEBRTC[WEBRTC] -->|PUSH| B
-    SRT[SRT] -->|PUSH| B
+    WEBRTC[WEBRTC] -->|PUSH OR PULL| B
+    SRT[SRT] -->|PUSH OR PULL| B
     EHOME[EHOME] -->|PUSH| B
     INPUT_OTHER[Other protocol] -->|PULL VIA FFMPEG| B
     B --> C{ZLMediaKit}
@@ -74,9 +74,12 @@ flowchart TD
     LIVESTREAM-->HLS_LIVE(HLS-TS/HLS-FMP4 Live)
     LIVESTREAM-->TS_LIVE(TS Live)
     LIVESTREAM-->FMP4_LIVE(FMP4 Live)
+    LIVESTREAM-->DASH_LIVE(DASH Live)
     PUSHSTREAM-->RTSP_PUSH(RTSP)
     PUSHSTREAM-->RTMP_PUSH(RTMP)
     PUSHSTREAM-->GB28181_PUSH(GB28181)
+    PUSHSTREAM-->SRT_PUSH(SRT)
+    PUSHSTREAM-->WEBRTC_PUSH(WEBRTC)
     FLV_LIVE-->RTMP_P(RTMP)
     FLV_LIVE-->HTTP_FLV_P(HTTP-FLV)
     FLV_LIVE-->WEBSOCKET_FLV_P(WEBSOCKET-FLV)
@@ -95,7 +98,7 @@ flowchart TD
   - 服务器/客户端完整支持 Basic/Digest 方式的登录鉴权，全异步可配置化的鉴权接口
   - 支持 H265 编码
   - 服务器支持 RTSP 推流(包括`rtp over udp` `rtp over tcp`方式)
-  - 支持 H264/H265/AAC/G711/OPUS/MJPEG 编码，其他编码能转发但不能转协议
+  - 支持 H264/H265/AAC/G711/OPUS/MJPEG/MP3/VP8/VP9/AV1/MP2 编码，其他编码能转发但不能转协议
 
 - RTMP\[S]
 
@@ -106,25 +109,29 @@ flowchart TD
   - 支持 http\[S] -flv 直播服务器
   - 支持 http\[S] -flv 直播播放器
   - 支持 websocket-flv 直播
-  - 支持 H264/H265/AAC/G711/OPUS 编码，其他编码能转发但不能转协议
+  - 支持 H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1 编码，其他编码能转发但不能转协议
   - 支持[RTMP-H265](https://github.com/ksvc/FFmpeg/wiki)
   - 支持[RTMP-OPUS](/zh/reference/resources/rtmp_support_for_h265_and_opus)
-  - 支持[enhanced-rtmp(H265)](https://github.com/veovera/enhanced-rtmp)
+  - 支持[enhanced-rtmp(H265/VP8/VP9/AV1/OPUS)](https://github.com/veovera/enhanced-rtmp)
 
 - HLS
   - 支持 HLS 文件(mpegts/fmp4)生成，自带 HTTP 文件服务器
   - 通过 cookie 追踪技术，可以模拟 HLS 播放为长连接，可以实现 HLS 按需拉流、播放统计等业务
   - 支持 HLS 播发器，支持拉流 HLS 转 rtsp/rtmp/mp4
-  - 支持 H264/H265/AAC/G711/OPUS 编码
+  - 支持基于 fmp4 切片输出 DASH 直播(`dash.mpd`，需开启`enable_hls_fmp4`)
+  - 支持 H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1/MP2 编码
+  - 支持多轨道模式(见下方“其他”)
 - TS
   - 支持 http\[S] -ts 直播
   - 支持 ws\[S] -ts 直播
-  - 支持 H264/H265/AAC/G711/OPUS 编码
+  - 支持 H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1/MP2 编码
+  - 支持多轨道模式(见下方“其他”)
 - fMP4
 
   - 支持 http\[S] -fmp4 直播
   - 支持 ws\[S] -fmp4 直播
-  - 支持 H264/H265/AAC/G711/OPUS/MJPEG 编码
+  - 支持 H264/H265/AAC/G711/OPUS/MJPEG/MP3/VP8/VP9/AV1/MP2 编码
+  - 支持多轨道模式(见下方“其他”)
 
 - HTTP\[S] 与 WebSocket
 
@@ -140,7 +147,7 @@ flowchart TD
 
   - 支持 UDP/TCP RTP(PS/TS/ES)推流服务器，可以转换成 RTSP/RTMP/HLS 等协议
   - 支持 RTSP/RTMP/HLS 等协议转 rtp 推流客户端，支持 TCP/UDP 模式，提供相应 restful api，支持主动被动方式
-  - 支持 H264/H265/AAC/G711/OPUS 编码
+  - 支持 H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1 编码
   - 支持 es/ps/ts/ehome rtp 推流
   - 支持 es/ps rtp 转推
   - 支持 GB28181 主动拉流模式
@@ -149,7 +156,9 @@ flowchart TD
 - MP4 点播与录制
   - 支持录制为 FLV/HLS/MP4
   - RTSP/RTMP/HTTP-FLV/WS-FLV 支持 MP4 文件点播，支持 seek
-  - 支持 H264/H265/AAC/G711/OPUS 编码
+  - HTTP-TS/HTTP-fMP4/WebRTC 也可点播 MP4 文件
+  - 支持 H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1 编码
+  - 支持多轨道模式(见下方“其他”)
 - WebRTC
   - 支持 WebRTC 推流，支持转其他协议
   - 支持 WebRTC 播放，支持其他协议转 WebRTC
@@ -165,11 +174,18 @@ flowchart TD
   - 支持 webrtc over tcp 模式
   - 优秀的 nack、jitter buffer 算法, 抗丢包能力卓越
   - 支持 whip/whep 协议
+  - 编码协商优先级可通过`rtc.preferredCodecA`、`rtc.preferredCodecV`配置(默认 PCMA/PCMU/OPUS/AAC 与 H264/H265/AV1/VP9/VP8)
+  - [支持 ice-full，支持作为 webrtc 客户端拉流、推流以及 p2p 模式](https://github.com/ZLMediaKit/ZLMediaKit/blob/master/webrtc/USAGE.md)
 - [SRT 支持](/zh/guide/protocol/srt)
+
+  - 支持 SRT 推流、播放服务器(ts 封装)
+  - 支持作为 SRT 客户端拉流、推流
+
 - 其他
   - 支持丰富的 restful api 以及 web hook 事件
-  - 支持简单的 telnet 调试
-  - 支持配置文件热加载
+  - 多轨道：每个流默认最多 2 个 track(`max_track`，可在`on_publish` hook 中调整)；mp4 点播以及拉取 HLS/TS 流时最多 16 个
+  - 支持简单的 telnet 调试(默认关闭，通过`shell.port`开启)
+  - 支持配置文件、ssl 证书热加载(非 Windows 平台发送`SIGHUP`信号)
   - 支持流量统计、推拉流鉴权等事件
   - 支持虚拟主机,可以隔离不同域名
   - 支持按需拉流，无人观看自动关断拉流
@@ -178,7 +194,7 @@ flowchart TD
   - 支持 FFmpeg 拉流代理任意格式的流
   - 支持 http api 生成并返回实时截图
   - 支持按需解复用、转协议，当有人观看时才开启转协议，降低 cpu 占用率
-  - 支持溯源模式的集群部署，溯源方式支持 rtsp/rtmp/hls/http-ts, 边沿站支持 hls, 源站支持多个(采用 round robin 方式溯源)
+  - 支持溯源模式的集群部署，溯源方式支持 rtsp/rtmp/hls/http-ts/http-flv, 边沿站支持 hls, 源站支持多个(采用 round robin 方式溯源)
   - rtsp/rtmp/webrtc 推流异常断开后，可以在超时时间内重连推流，播放器无感知
 
 ## 编译以及测试
@@ -199,11 +215,11 @@ flowchart TD
 
 ```bash
 #此镜像为github持续集成自动编译推送，跟代码(master分支)保持最新状态
-docker run -id -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 -p 10000:10000 -p 10000:10000/udp -p 8000:8000/udp -p 9000:9000/udp zlmediakit/zlmediakit:master
+docker run -id -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 -p 10000:10000 -p 10000:10000/udp -p 8000:8000 -p 8000:8000/udp -p 9000:9000/udp zlmediakit/zlmediakit:master
 ```
 
 你也可以根据 Dockerfile 编译镜像：
 
 ```bash
-bash build_docker_images.sh
+bash build_docker_images.sh -t build -m Release
 ```

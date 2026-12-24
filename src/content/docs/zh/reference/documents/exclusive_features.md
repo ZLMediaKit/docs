@@ -36,7 +36,13 @@ title: ZLMediakit独家特性介绍
   enable=1
   #无人观看流事件，通过该事件，可以选择是否关闭无人观看的流。配合general.streamNoneReaderDelayMS选项一起使用
   on_stream_none_reader=https://127.0.0.1/index/hook/on_stream_none_reader
+
+  [general]
+  #某个流无人观看超过该时间(毫秒)后，触发on_stream_none_reader事件
+  streamNoneReaderDelayMS=20000
   ```
+
+  如果不需要业务服务器决定，也可以开启`protocol.auto_close`，无人观看时直接关闭流。
 
   > 提示: hook 介绍[地址](/zh/guide/media_server/web_hook_api#_13、on-stream-none-reader)
 
@@ -71,7 +77,7 @@ title: ZLMediakit独家特性介绍
   zlmediakit 现在针对这种场景，新增支持断连续推功能，解决了推流重连导致播放器断开的问题，也解决了资源无法及时回收的弊端，做法是，在推流器断开时，延时销毁媒体源资源对象(同时延时断开播放器)，当推流器再次推流时，复用该资源对象，播放器可以接着观看视频；如果超时后，推流器未上线，那么再断开播放器并回收所有资源。超时延时配置文件为：
 
   ```ini
-  [general]
+  [protocol]
   #推流断开后可以在超时时间内重新连接上继续推流，这样播放器会接着播放。
   #置0关闭此特性(推流断开会导致立即断开播放器)
   #此参数不应大于播放器超时时间
@@ -84,20 +90,20 @@ title: ZLMediakit独家特性介绍
   void RtmpSession::onError(const SockException& err) {
       //省略无关代码
 
-      GET_CONFIG(uint32_t, continue_push_ms, General::kContinuePushMS);
-      if (_push_src && continue_push_ms) {
+      //如果是主动关闭的，那么不延迟注销
+      if (_push_src && _continue_push_ms && err.getErrCode() != Err_shutdown) {
           //取消推流对象所有权
           _push_src_ownership = nullptr;
           auto push_src = std::move(_push_src);
           //延时若干秒再销毁对象(注销流, 同时触发断开所有播放器操作)
-          getPoller()->doDelayTask(continue_push_ms, [push_src]() { return 0; });
+          getPoller()->doDelayTask(_continue_push_ms, [push_src]() { return 0; });
       }
   }
 
   void RtmpSession::onCmd_publish(AMFDecoder &dec) {
     //省略大量无关代码
-    auto src = MediaSource::find(RTMP_SCHEMA, _media_info._vhost, _media_info._app, _media_info._streamid);
-
+    auto src = MediaSource::find(RTMP_SCHEMA, _media_info.vhost, _media_info.app, _media_info.stream);
+    auto push_failed = (bool)src;
     while (src) {
       //尝试断连后继续推流
       auto rtmp_src = dynamic_pointer_cast<RtmpMediaSourceImp>(src);
@@ -114,13 +120,14 @@ title: ZLMediakit独家特性介绍
       _push_src = std::move(rtmp_src);
       //持有对象所有权
       _push_src_ownership = std::move(ownership);
+      push_failed = false;
       break;
     }
     //省略大量无关代码
   }
   ```
 
-  > 提示：断连续推功能支持 rtsp/rtmp/webrtc 推流。
+  > 提示：断连续推功能支持 rtsp/rtmp/webrtc 推流；rtsp/rtmp 推流若是被服务器主动关闭(例如`close_streams`接口)，会立即注销。`continue_push_ms`也可以在`on_publish` hook 中对单个流设置。
 
 ## 5、集群部署
 
@@ -133,17 +140,21 @@ title: ZLMediakit独家特性介绍
   ```ini
   [cluster]
   #设置源站拉流url模板, 格式跟printf类似，第一个%s指定app,第二个%s指定stream_id,
-  #开启集群模式后，on_stream_not_found和on_stream_none_reader hook将无效.
+  #开启集群模式后，流未找到时直接溯源，不再触发on_stream_not_found hook；
+  #拉流产生的流无人观看时直接关闭，不再触发on_stream_none_reader hook.
   #溯源模式支持以下类型:
   #rtmp方式: rtmp://127.0.0.1:1935/%s/%s
   #rtsp方式: rtsp://127.0.0.1:554/%s/%s
   #hls方式: http://127.0.0.1:80/%s/%s/hls.m3u8
   #http-ts方式: http://127.0.0.1:80/%s/%s.live.ts
+  #http-flv方式: http://127.0.0.1:80/%s/%s.live.flv
   #支持多个源站，不同源站通过分号(;)分隔
   origin_url=
   #溯源总超时时长，单位秒，float型；假如源站有3个，那么单次溯源超时时间为timeout_sec除以3
   #单次溯源超时时间不要超过general.maxStreamWaitMS配置
   timeout_sec=15
+  #溯源失败尝试次数，-1时永久尝试
+  retry_count=3
   ```
 
   zlmediakit 的溯源方式支持 rtsp/rtmp/hls/http-ts/http-flv， 方式多样丰富，同时源站不分主备，采用 round robin 方式来实现源站的负载均衡。需要指出的是，由于 zlmediakit 很早就支持 hls 的按需拉流功能，所以 zlmediakit 的边沿站也支持 hls 协议(其实支持 zlmediakit 任意支持的协议)，这点是 srs 不具备的。

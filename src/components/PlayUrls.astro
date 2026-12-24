@@ -46,6 +46,7 @@ const play = [
   ["WS-FLV", "ws://{host}/{app}/{stream}.live.flv"],
   ["HLS", "http://{host}/{app}/{stream}/hls.m3u8"],
   ["HLS fMP4", "http://{host}/{app}/{stream}/hls.fmp4.m3u8"],
+  ["DASH", "http://{host}/{app}/{stream}/dash.mpd"],
   ["HTTP-TS", "http://{host}/{app}/{stream}.live.ts"],
   ["HTTP-fMP4", "http://{host}/{app}/{stream}.live.mp4"],
   ["SRT", srt],
@@ -59,7 +60,7 @@ const parts = (address: string) =>
     return { name, value: name ? fields[name] : part };
   });
 
-// Rows are 40 units high and the server sits in the middle of the ten outputs
+// Rows are 40 units high and the server sits in the middle of the outputs
 const row = 40;
 const middle = (play.length * row) / 2;
 const curve = (from: number, to: number, width: number) =>
@@ -116,8 +117,8 @@ const flow =
           <p class="mb-2 font-medium text-deep-muted xl:h-8" aria-hidden="true">
             {text.push}
           </p>
-          <div class="relative xl:h-[25rem]">
-            <div class="flex flex-wrap gap-1.5 xl:absolute xl:inset-x-0 xl:top-[7.5rem] xl:block">
+          <div class="relative xl:h-[27.5rem]">
+            <div class="flex flex-wrap gap-1.5 xl:absolute xl:inset-x-0 xl:top-[8.75rem] xl:block">
               {push.map(([name], index) => (
                 <label class="group relative flex cursor-pointer items-center gap-2.5 rounded-lg bg-deep-raised px-3 py-2 text-deep-muted transition-colors hover:text-white has-checked:font-medium has-checked:text-white max-xl:has-checked:ring-1 max-xl:has-checked:ring-accent-400 max-xl:has-focus-visible:outline-2 max-xl:has-focus-visible:outline-offset-2 max-xl:has-focus-visible:outline-accent-300 xl:h-10 xl:bg-transparent xl:p-0 xl:text-sm">
                   <input
@@ -161,7 +162,7 @@ const flow =
         </div>
       </fieldset>
 
-      <div class="hidden h-[25rem] place-items-center self-end xl:col-start-3 xl:row-start-1 xl:grid" aria-hidden="true">
+      <div class="hidden h-[27.5rem] place-items-center self-end xl:col-start-3 xl:row-start-1 xl:grid" aria-hidden="true">
         <div class="relative grid size-28 place-items-center rounded-full bg-deep-raised shadow-[0_0_6rem_1rem] ring-1 shadow-accent-600/35 ring-deep-line">
           <img src={logo.src} alt="" width="188" height="146" class="h-auto w-[4.5rem]" />
         </div>

@@ -57,7 +57,7 @@ title: Windows 版编译说明
 
 ### 下载配置 vcpkg 并使用 vcpkg 安装依赖库
 
-以下是为了安装相关依赖库, 具体包括: `openssl` 以及 `libsrtp`, 其他可选依赖(如: `ffmpeg`)也应可安装, 暂未测试.
+以下是为了安装相关依赖库, 具体包括: `openssl`、`libsrtp` 以及 `usrsctp`(可选, 用于 WebRTC DataChannel), 其他可选依赖(如: `ffmpeg`)也应可安装, 暂未测试.
 
 `vcpkg` 具体使用可参考[官方说明](https://github.com/microsoft/vcpkg), [官方说明中文版](https://github.com/microsoft/vcpkg/blob/master/README_zh_CN.md).
 
@@ -79,26 +79,21 @@ title: Windows 版编译说明
    .\vcpkg\vcpkg.exe install --triplet=x64-windows-static openssl
    ```
 
-1. 编译 `libsrtp`, 需要 `ENABLE_OPENSSL`, 可编辑 `C:\work\develop\vcpkg\ports\libsrtp\portfile.cmake`, 修改 `vcpkg_configure_cmake` 为如下:
-
-   ```cmake
-   vcpkg_configure_cmake(
-     SOURCE_PATH ${SOURCE_PATH}
-     PREFER_NINJA
-     OPTIONS
-       -DENABLE_OPENSSL:BOOL=ON
-   )
-   ```
-
-   然后进行编译:
+1. 编译 `libsrtp`, 需要启用它的 `openssl` 特性:
 
    ```sh
-   .\vcpkg\vcpkg.exe install --triplet=x64-windows-static libsrtp
+   .\vcpkg\vcpkg.exe install --triplet=x64-windows-static "libsrtp[openssl]"
+   ```
+
+1. 编译 `usrsctp`(可选):
+
+   ```sh
+   .\vcpkg\vcpkg.exe install --triplet=x64-windows-static usrsctp
    ```
 
 ## 编译
 
-从开始菜单中打开 vs2015/2017/2019 的开发者命令行模式, 默认未找到基于 `powershell` 的 x64 位版本, 可先使用 `cmd` 版本, 然后执行 `powershell` 切换到 `powershell`.
+请先在源码目录执行 `git submodule update --init` 拉取子模块. 然后从开始菜单中打开 vs2019/2022 的开发者命令行模式, 默认未找到基于 `powershell` 的 x64 位版本, 可先使用 `cmd` 版本, 然后执行 `powershell` 切换到 `powershell`.
 
 1. 编译 ZLMediaKit
 
@@ -109,18 +104,28 @@ title: Windows 版编译说明
    $VCPKG_INSTALL_PATH = 'C:\work\develop\vcpkg\installed\x64-windows-static'
 
    $CMAKE_OPTIONS = @(
-       "-GCodeBlocks - Ninja"
+       "-GNinja"
        "-DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo"
        "-DCMAKE_C_COMPILER:STRING=cl.exe"
        "-DCMAKE_CXX_COMPILER:STRING=cl.exe"
        "-DCMAKE_TOOLCHAIN_FILE:FILEPATH=$VCPKG_CMAKE"
        "-DCMAKE_PREFIX_PATH:FILEPATH=$VCPKG_INSTALL_PATH"
-       "-DVCPKG_TARGET_TRIPLET:STRING=x86-windows-static"
-       "-DENABLE_WEBRTC:BOOL=ON"
+       "-DVCPKG_TARGET_TRIPLET:STRING=x64-windows-static"
    )
    cmake .. @CMAKE_OPTIONS
    cmake --build . --target all
    ```
+
+生成的程序位于 `release/windows/RelWithDebInfo` 目录.
+
+不使用 Ninja 时, 也可以用默认的 Visual Studio 生成器编译 (在源码目录执行):
+
+```powershell
+cmake -B build -DCMAKE_TOOLCHAIN_FILE=C:\work\develop\vcpkg\scripts\buildsystems\vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
+此时可执行文件位于 `release/windows/Release/Release`, `config.ini`、`default.pem`、`www` 位于上一层 `release/windows/Release`, 需要复制到可执行文件旁.
 
 编译 64 位程序在链接 `openssl` 时还需要链接 `Crypt32.lib` 和 `ws2_32.lib`, 正常在执行 `cmake .. @CMAKE_OPTIONS` 时有类似输出:
 
@@ -128,8 +133,4 @@ title: Windows 版编译说明
 found library:C:/work/develop/vcpkg/installed/x64-windows-static/lib/libssl.lib;C:/work/develop/vcpkg/installed/x64-windows-static/lib/libcrypto.lib;Crypt32.lib;ws2_32.lib,ENABLE_OPENSSL defined
 ```
 
-如果没有 `Crypt32.lib;ws2_32.lib`, 可手动修改 `CMakeLists.txt` 进行解决(可搜索 `OPENSSL_LIBRARIES` 找到对应位置).
-
-```cmake
-list(APPEND LINK_LIB_LIST ${OPENSSL_LIBRARIES} Crypt32.lib ws2_32.lib)
-```
+如果链接时缺少 `Crypt32` 相关符号, 可在执行 `cmake` 时增加 `-DOPENSSL_USE_STATIC_LIBS=ON`, 无需修改 `CMakeLists.txt`.

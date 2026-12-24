@@ -4,7 +4,7 @@ title: 怎么开启https相关功能
 
 ## 一、编译时开启 openssl 特性
 
-zlmediakit 的 https(另外还包括 rtmps/rtsps/webrtc/wss)功能依赖 openssl 库，在编译 zlmediakit 时，应该先在系统默认环境安装 openssl 库，ubuntu 下通过以下命令安装：
+zlmediakit 的 https(另外还包括 rtmps/rtsps/webrtc/wss)功能依赖 openssl 库(编译选项 `ENABLE_OPENSSL`，默认开启)，在编译 zlmediakit 时，应该先在系统默认环境安装 openssl 库，ubuntu 下通过以下命令安装：
 
 ```bash
 sudo apt-get install libssl-dev
@@ -22,7 +22,7 @@ make -j$(nproc)
 
 ## 二、创建证书
 
-- 如果你还没购买域名，可以使用[自签名证书](/zh/guide/media_server/generate_ssl_self-signed_certificate_and_test)或 zlmediakit 自带默认证书`default.pem`测试。
+- 如果你还没购买域名，可以使用[自签名证书](/zh/guide/media_server/generate_ssl_self-signed_certificate_and_test)或 zlmediakit 自带默认证书`default.pem`测试。注意自带证书(域名 `default.zlmediakit.com`)已于 2024 年 9 月过期，客户端会提示证书无效，只适合忽略证书校验的连通性测试。
 
 - **如果你已经购买域名，以阿里云为例，你可以选择为您的域名申请免费证书：**
 
@@ -71,6 +71,19 @@ cp ~/Downloads/8516590_test.zlmediakit.com_nginx/default.pem ./
 #启动进程
 ./MediaServer -s default.pem
 ```
+
+- 不指定 `-s` 时，默认加载程序所在目录下的 `default.pem`。
+- `-s` 也可以指定一个文件夹，加载其中所有证书；客户端请求的域名按证书的 Common Name 匹配，匹配不到时使用默认证书。
+- 更换证书文件后，向进程发送 SIGHUP 信号即可重新加载(见 [服务器的启动与关闭](/zh/guide/media_server/start_server))。
+
+各 TLS 端口在配置文件中设置，默认只开启了 https：
+
+| 配置项                 | config.ini 中的值 | 用途                   |
+| ---------------------- | :---------------: | ---------------------- |
+| `http.sslport`         |        443        | https、wss             |
+| `rtsp.sslport`         |      0(关闭)      | rtsps，例如 322        |
+| `rtmp.sslport`         |      0(关闭)      | rtmps，例如 19350      |
+| `rtc.signalingSslPort` |      0(关闭)      | WebRTC 信令的 wss 端口 |
 
 ![图片](/images/how_to_enable_https_related_functions_zh_6.png)
 

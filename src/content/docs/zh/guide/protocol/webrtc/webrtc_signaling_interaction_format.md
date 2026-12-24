@@ -4,17 +4,35 @@ title: webrtc信令交互格式
 
 ## 前言
 
-zlmediakit webrtc 信令格式新增支持 whip/whep 标准，测试地址如下：
+zlmediakit webrtc 信令格式支持 whip/whep 标准，地址如下：
 
-推流：https://zlmediakit.com/index/api/whip?app=live&stream=test
+推流：`http://127.0.0.1/index/api/whip?app=live&stream=test`，公网测试地址 https://zlmediakit.com/index/api/whip?app=live&stream=test
 
-拉流：https://zlmediakit.com/index/api/whep?app=live&stream=test
+拉流：`http://127.0.0.1/index/api/whep?app=live&stream=test`，公网测试地址 https://zlmediakit.com/index/api/whep?app=live&stream=test
+
+whip/whep 的请求方式如下：
+
+- 请求方式: http post，`Content-Type: application/sdp`，body 为 webrtc offer sdp
+- 成功回复: 状态码`201`，body 为 answer sdp，`Content-Type: application/sdp`，`Location`头为删除连接的地址
+- 协商失败: 状态码`406`，body 为纯文本错误信息(缺少 body 或`app`/`stream`参数时返回 200 和 json 错误信息)
+- 删除连接: 对`Location`地址发送 http `DELETE`请求，成功返回 200
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/sdp
+Location: http://127.0.0.1/index/api/delete_webrtc?id=rBIAAU%2B4T7g%2F1&token=mA0r1UFFunAW1A1mVc9jKBf7DHHyZ928
+
+v=0
+o=...
+```
+
+以上接口不校验 secret，推流和播放分别由`on_publish`、`on_play` hook 鉴权，参数见[RESTful API](/zh/guide/media_server/restful_api)。
 
 本文后续篇幅为私有信令格式。
 
 ## 一、webrtc sdp 交换请求基本格式
 
-- 请求地址: /index/api/webrtc?app=live&stream=test&type=[push/play/echo]
+- 请求地址: /index/api/webrtc?app=live&stream=test&type=[push/play/talk/echo]
 - 请求方式: http post
 - 请求 body: webrtc offer sdp
 - 回复 body:
@@ -22,9 +40,18 @@ zlmediakit webrtc 信令格式新增支持 whip/whep 标准，测试地址如下
 ```json
 {
   "code": 0,
-  "id": "zlm_1",
-  "sdp": "v=0\r\no=mozilla...THIS_IS_SDPARTA-99.0 6880954646154322397 0 IN IP4 172.18.190.185\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1\r\na=msid-semantic: WMS *\r\na=ice-lite\r\nm=audio 8000 UDP/TLS/RTP/SAVPF 0\r\nc=IN IP4 172.18.190.185\r\na=rtcp:8000 IN IP4 172.18.190.185\r\na=ice-ufrag:rBK+uR9AAAA=_2\r\na=ice-pwd:H4rtFC1xhef0ynU2lk8z22ha\r\na=fingerprint:sha-256 6E:EF:E7:75:56:2A:66:DF:6C:9D:72:B6:A5:21:35:73:19:66:D8:00:F4:BC:36:59:61:1B:5D:35:13:99:14:AE\r\na=setup:passive\r\na=mid:0\r\na=ice-lite\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2/sendonly urn:ietf:params:rtp-hdrext:csrc-audio-level\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:0 PCMU/8000/1\r\na=candidate:udpcandidate 1 udp 120 172.18.190.185 8000 typ host\r\nm=video 8000 UDP/TLS/RTP/SAVPF 126 127\r\nc=IN IP4 172.18.190.185\r\na=rtcp:8000 IN IP4 172.18.190.185\r\na=ice-ufrag:rBK+uR9AAAA=_2\r\na=ice-pwd:H4rtFC1xhef0ynU2lk8z22ha\r\na=fingerprint:sha-256 6E:EF:E7:75:56:2A:66:DF:6C:9D:72:B6:A5:21:35:73:19:66:D8:00:F4:BC:36:59:61:1B:5D:35:13:99:14:AE\r\na=setup:passive\r\na=mid:1\r\na=ice-lite\r\na=extmap:4 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:5 urn:ietf:params:rtp-hdrext:toffset\r\na=extmap:6/sendonly http://www.webrtc.org/experiments/rtp-hdrext/playout-delay\r\na=extmap:7 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:126 H264/90000\r\na=rtcp-fb:126 ccm fir\r\na=rtcp-fb:126 goog-remb\r\na=rtcp-fb:126 nack\r\na=rtcp-fb:126 nack pli\r\na=rtcp-fb:126 transport-cc\r\na=fmtp:126 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f;x-google-max-bitrate=8000;x-google-min-bitrate=4000;x-google-start-bitrate=6000\r\na=rtpmap:127 rtx/90000\r\na=fmtp:127 apt=126\r\na=candidate:udpcandidate 1 udp 120 172.18.190.185 8000 typ host\r\n",
+  "id": "rBIAAU+4T7g/1",
+  "sdp": "v=0\r\no=mozilla...THIS_IS_SDPARTA-99.0 6880954646154322397 0 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS *\r\na=ice-lite\r\nm=audio 8000 UDP/TLS/RTP/SAVPF 8\r\nc=IN IP4 127.0.0.1\r\na=rtcp:8000 IN IP4 127.0.0.1\r\na=ice-ufrag:rBIAAU+4T7g/1\r\na=ice-pwd:2NaJls51BT2gYpTqmVBbFL85\r\na=fingerprint:sha-256 5D:43:0F:2C:BD:82:BB:C5:B4:77:42:D3:8C:2B:D5:1A:32:59:39:1D:78:7A:BB:88:E2:EF:2A:60:37:AD:6E:A3\r\na=setup:passive\r\na=mid:0\r\na=ice-lite\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2/sendonly urn:ietf:params:rtp-hdrext:csrc-audio-level\r\na=extmap:3 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:8 PCMA/8000/1\r\na=candidate:a5a82204 1 udp 110 127.0.0.1 8000 typ host\r\na=candidate:30f55f5a 1 tcp 105 127.0.0.1 8000 typ host tcptype passive\r\nm=video 8000 UDP/TLS/RTP/SAVPF 126 127\r\nc=IN IP4 127.0.0.1\r\na=rtcp:8000 IN IP4 127.0.0.1\r\na=ice-ufrag:rBIAAU+4T7g/1\r\na=ice-pwd:2NaJls51BT2gYpTqmVBbFL85\r\na=fingerprint:sha-256 5D:43:0F:2C:BD:82:BB:C5:B4:77:42:D3:8C:2B:D5:1A:32:59:39:1D:78:7A:BB:88:E2:EF:2A:60:37:AD:6E:A3\r\na=setup:passive\r\na=mid:1\r\na=ice-lite\r\na=extmap:3 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=extmap:4 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:5 urn:ietf:params:rtp-hdrext:toffset\r\na=extmap:6/sendonly http://www.webrtc.org/experiments/rtp-hdrext/playout-delay\r\na=extmap:7 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:126 H264/90000\r\na=rtcp-fb:126 ccm fir\r\na=rtcp-fb:126 goog-remb\r\na=rtcp-fb:126 nack\r\na=rtcp-fb:126 nack pli\r\na=rtcp-fb:126 transport-cc\r\na=fmtp:126 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f\r\na=rtpmap:127 rtx/90000\r\na=fmtp:127 apt=126\r\na=candidate:a5a82204 1 udp 110 127.0.0.1 8000 typ host\r\na=candidate:30f55f5a 1 tcp 105 127.0.0.1 8000 typ host tcptype passive\r\n",
   "type": "answer"
+}
+```
+
+`id`为本次连接的唯一标识，`type`固定为`answer`。失败时 http 状态码仍为 200，回复中`code`非 0 并带有`msg`，例如：
+
+```json
+{
+  "code": -400,
+  "msg": "already publishing"
 }
 ```
 
@@ -32,7 +59,8 @@ zlmediakit webrtc 信令格式新增支持 whip/whep 标准，测试地址如下
 
 - push: webrtc 推流
 - play: webrtc 播放
-- echo: webrtc 镜像回显(仅用于 webrtc 双向测试)
+- talk: 语音对讲，播放指定的流，同时把客户端发送的音频沿该流的推流链路回传(仅支持通过 RTP 推流接收的流，如 GB28181)，url 参数见[RESTful API](/zh/guide/media_server/restful_api)
+- echo: webrtc 镜像回显(仅用于 webrtc 双向测试，仅 Debug 编译版本支持)
 - 用户可以二次开发注册更多类型插件。
 
 ## 三、范例
@@ -144,20 +172,15 @@ a=ssrc-group:FID 3676200744 3937745592
 
 ```http
 HTTP/1.1 200 OK
-Access-Control-Allow-Credentials: true
-Access-Control-Allow-Origin: *
 Connection: keep-alive
-Content-Length: 1923
-Content-Type: application/json
-Date: Wed, Mar 29 2023 12:43:08 GMT
+Content-Length: 2069
+Content-Type: application/json; charset=utf-8
 Keep-Alive: timeout=30, max=100
-Server: ZLMediaKit(git hash:500d2c6a/2023-03-14T17:33:46+08:00,branch:master,build time:2023-03-15T15:03:55)
 
 {
    "code" : 0,
-   "id" : "zlm_1",
-   "sdp" : "v=0\r\no=mozilla...THIS_IS_SDPARTA-99.0 6880954646154322397 0 IN IP4 172.18.190.185\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1\r\na=msid-semantic: WMS *\r\na=ice-lite\r\nm=audio 8000 UDP/TLS/RTP/SAVPF 0\r\nc=IN IP4 172.18.190.185\r\na=rtcp:8000 IN IP4 172.18.190.185\r\na=ice-ufrag:rBK+uR9AAAA=_2\r\na=ice-pwd:H4rtFC1xhef0ynU2lk8z22ha\r\na=fingerprint:sha-256 6E:EF:E7:75:56:2A:66:DF:6C:9D:72:B6:A5:21:35:73:19:66:D8:00:F4:BC:36:59:61:1B:5D:35:13:99:14:AE\r\na=setup:passive\r\na=mid:0\r\na=ice-lite\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2/sendonly urn:ietf:params:rtp-hdrext:csrc-audio-level\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:0 PCMU/8000/1\r\na=candidate:udpcandidate 1 udp 120 172.18.190.185 8000 typ host\r\nm=video 8000 UDP/TLS/RTP/SAVPF 126 127\r\nc=IN IP4 172.18.190.185\r\na=rtcp:8000 IN IP4 172.18.190.185\r\na=ice-ufrag:rBK+uR9AAAA=_2\r\na=ice-pwd:H4rtFC1xhef0ynU2lk8z22ha\r\na=fingerprint:sha-256 6E:EF:E7:75:56:2A:66:DF:6C:9D:72:B6:A5:21:35:73:19:66:D8:00:F4:BC:36:59:61:1B:5D:35:13:99:14:AE\r\na=setup:passive\r\na=mid:1\r\na=ice-lite\r\na=extmap:4 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:5 urn:ietf:params:rtp-hdrext:toffset\r\na=extmap:6/sendonly http://www.webrtc.org/experiments/rtp-hdrext/playout-delay\r\na=extmap:7 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:126 H264/90000\r\na=rtcp-fb:126 ccm fir\r\na=rtcp-fb:126 goog-remb\r\na=rtcp-fb:126 nack\r\na=rtcp-fb:126 nack pli\r\na=rtcp-fb:126 transport-cc\r\na=fmtp:126 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f;x-google-max-bitrate=8000;x-google-min-bitrate=4000;x-google-start-bitrate=6000\r\na=rtpmap:127 rtx/90000\r\na=fmtp:127 apt=126\r\na=candidate:udpcandidate 1 udp 120 172.18.190.185 8000 typ host\r\n",
+   "id" : "rBIAAU+4T7g/1",
+   "sdp" : "v=0\r\no=mozilla...THIS_IS_SDPARTA-99.0 6880954646154322397 0 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS *\r\na=ice-lite\r\nm=audio 8000 UDP/TLS/RTP/SAVPF 8\r\nc=IN IP4 127.0.0.1\r\na=rtcp:8000 IN IP4 127.0.0.1\r\na=ice-ufrag:rBIAAU+4T7g/1\r\na=ice-pwd:2NaJls51BT2gYpTqmVBbFL85\r\na=fingerprint:sha-256 5D:43:0F:2C:BD:82:BB:C5:B4:77:42:D3:8C:2B:D5:1A:32:59:39:1D:78:7A:BB:88:E2:EF:2A:60:37:AD:6E:A3\r\na=setup:passive\r\na=mid:0\r\na=ice-lite\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2/sendonly urn:ietf:params:rtp-hdrext:csrc-audio-level\r\na=extmap:3 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:8 PCMA/8000/1\r\na=candidate:a5a82204 1 udp 110 127.0.0.1 8000 typ host\r\na=candidate:30f55f5a 1 tcp 105 127.0.0.1 8000 typ host tcptype passive\r\nm=video 8000 UDP/TLS/RTP/SAVPF 126 127\r\nc=IN IP4 127.0.0.1\r\na=rtcp:8000 IN IP4 127.0.0.1\r\na=ice-ufrag:rBIAAU+4T7g/1\r\na=ice-pwd:2NaJls51BT2gYpTqmVBbFL85\r\na=fingerprint:sha-256 5D:43:0F:2C:BD:82:BB:C5:B4:77:42:D3:8C:2B:D5:1A:32:59:39:1D:78:7A:BB:88:E2:EF:2A:60:37:AD:6E:A3\r\na=setup:passive\r\na=mid:1\r\na=ice-lite\r\na=extmap:3 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=extmap:4 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:5 urn:ietf:params:rtp-hdrext:toffset\r\na=extmap:6/sendonly http://www.webrtc.org/experiments/rtp-hdrext/playout-delay\r\na=extmap:7 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:126 H264/90000\r\na=rtcp-fb:126 ccm fir\r\na=rtcp-fb:126 goog-remb\r\na=rtcp-fb:126 nack\r\na=rtcp-fb:126 nack pli\r\na=rtcp-fb:126 transport-cc\r\na=fmtp:126 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f\r\na=rtpmap:127 rtx/90000\r\na=fmtp:127 apt=126\r\na=candidate:a5a82204 1 udp 110 127.0.0.1 8000 typ host\r\na=candidate:30f55f5a 1 tcp 105 127.0.0.1 8000 typ host tcptype passive\r\n",
    "type" : "answer"
 }
-
 ```

@@ -14,7 +14,7 @@ sequenceDiagram
 
     播放器 ->> ZLMediaKit : rtsp/rtmp/http-flv/ws-flv播放器请求
     ZLMediaKit ->> ZLMediaKit:查找该流是否存在
-    ZLMediaKit ->> 你的业务服务器: 流不存在，触发web hook(stream_not_found)事件
+    ZLMediaKit ->> 你的业务服务器: 流不存在，触发web hook(on_stream_not_found)事件
     你的业务服务器 ->> ZLMediaKit:调用restful api(addStreamProxy),开始拉流
     ZLMediaKit ->> 摄像头:开始拉流(支持rtsp/rtmp)
     摄像头 -->> ZLMediaKit:拉流成功,流注册成功
@@ -23,7 +23,7 @@ sequenceDiagram
     播放器 ->> 播放器:播放中...
     播放器 ->> 播放器:用户关闭播放器...
     播放器 ->> ZLMediaKit:播放结束
-    ZLMediaKit ->> 你的业务服务器:无人观看流，触发web hook（stream_none_reader)事件
+    ZLMediaKit ->> 你的业务服务器:无人观看流，触发web hook（on_stream_none_reader)事件
     你的业务服务器 -->>ZLMediaKit:可以关闭拉流
     ZLMediaKit ->> 摄像头:关闭拉流
 ```
@@ -40,7 +40,7 @@ sequenceDiagram
 
     播放器 ->> ZLMediaKit : rtsp/rtmp/http-flv/ws-flv播放器请求
     ZLMediaKit ->> ZLMediaKit:查找该流是否存在
-    ZLMediaKit ->> 你的业务服务器: 流不存在，触发web hook(stream_not_found)事件
+    ZLMediaKit ->> 你的业务服务器: 流不存在，触发web hook(on_stream_not_found)事件
     你的业务服务器 ->> 推流摄像头:请开始推流(通过你的私有协议控制摄像头)
     推流摄像头 ->> ZLMediaKit:开始推流(支持rtsp/rtmp),流注册成功
     ZLMediaKit ->> 播放器:播放成功
@@ -48,7 +48,7 @@ sequenceDiagram
     播放器 ->> 播放器:播放中...
     播放器 ->> 播放器:用户关闭播放器...
     播放器 ->> ZLMediaKit:播放结束
-    ZLMediaKit ->> 你的业务服务器:无人观看流，触发web hook（stream_none_reader)事件
+    ZLMediaKit ->> 你的业务服务器:无人观看流，触发web hook（on_stream_none_reader)事件
     你的业务服务器 -->>ZLMediaKit:可以关闭推流
     ZLMediaKit ->> 推流摄像头:掐断推流
 ```

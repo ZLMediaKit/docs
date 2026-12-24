@@ -15,7 +15,18 @@ title: GB28181怎么用设备ID作为流ID
 
 如果指定了该端口绑定的流 ID，那么该端口只能接收一路流。
 
-以下是关键代码：
+现在通过 [restful api](/zh/guide/media_server/restful_api) 的 `openRtpServer` 接口即可做到，用 `stream_id` 参数传入设备 ID：
+
+```bash
+curl "http://127.0.0.1/index/api/openRtpServer?secret=035c73f7-bb6b-4889-a715-d9eb2d1925cc&port=0&tcp_mode=1&stream_id=34020000001320000001"
+# 响应: {"code": 0, "port": 30000}
+```
+
+把返回的端口通过 SIP 告知设备，推上来的流即为 `rtp/34020000001320000001`。
+
+如果只能使用单端口，流 ID 仍是十六进制的 ssrc，可以在 `on_publish` hook 中返回 `stream_replace` 字段把它替换为设备 ID（SIP 服务器需要自己维护 ssrc 与设备 ID 的对应关系）。
+
+以下是关键代码（早期版本的截图，仅说明原理，与当前源码不完全一致）：
 
 ![image](/images/how_to_use_device_id_as_stream_id_1.png)
 

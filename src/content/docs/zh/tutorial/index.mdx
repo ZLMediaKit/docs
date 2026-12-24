@@ -24,9 +24,9 @@ ZLMediaKit 已上架 vcpkg，便捷安装请参考 [vcpkg 安装 ZLMediaKit](/zh
 
 ZLMediaKit 采用了 C++11 的语法和库，要求编译器支持完整的 C++11 标准：
 
-- Linux: gcc >= 4.8 (4.7 应该也能支持)
-- macOS: Clang >= ??? (我也不知道，估计大部分不会遇到这个问题)
-- Windows: Visual Studio >= 2015 (vs2013 某些版本也能编译通过，如果怕麻烦建议直接 vs2017)
+- Linux: gcc >= 4.8
+- macOS: Xcode 自带的 Clang
+- Windows: 建议使用 Visual Studio 2022
 
 <Tabs>
 
@@ -47,7 +47,7 @@ sudo yum -y install gcc-c++
 </TabItem>
 <TabItem label="CentOS 6.x">
 
-需要手动切换到高版本 gcc。
+CentOS 6 已停止维护，官方软件源已下线，需要自行配置可用的软件源。编译时需要手动切换到高版本 gcc。
 
 ```bash
 sudo yum install centos-release-scl -y
@@ -71,7 +71,7 @@ scl enable devtoolset-4 bash
 
 ### CMake
 
-ZLMediaKit 采用 CMake 来构建项目，所以编译需要 CMake。
+ZLMediaKit 采用 CMake 来构建项目，所以编译需要 CMake（版本不低于 3.1.3）。
 
 <Tabs>
 
@@ -83,6 +83,8 @@ sudo apt install cmake
 
 </TabItem>
 <TabItem label="CentOS7+">
+
+CentOS 7 软件源中的 `cmake` 版本为 2.8，低于要求，请从源码编译安装（方法同 CentOS 6.x 标签页）。CentOS 8 及以上可直接安装：
 
 ```sh
 sudo yum -y install cmake
@@ -114,7 +116,7 @@ brew install cmake
 
 - 若使用 vs2017+，vs 已包含 cmake，你只需在安装时勾选。
 
-- 否则你需要 [下载并安装 cmake-gui](https://github.com/Kitware/CMake/releases/download/)。
+- 否则你需要 [下载并安装 cmake-gui](https://cmake.org/download/)。
 
 </TabItem>
 </Tabs>
@@ -146,15 +148,19 @@ ZLMediaKit 依赖一些可选的第三方库。构建时，CMake 将在 path 中
   你需要在编译前安装 openssl 库以使用相关功能。
 
   - flash player 播放 rtmp
-  - https/rtsps/webrtc 相关功能。
+  - https/rtsps/rtmps/wss/webrtc 相关功能。
+
+- libsrtp、usrsctp
+
+  WebRTC 需要 libsrtp 2.x；WebRTC DataChannel 还需要 usrsctp。缺少时对应功能不会编译。
 
 - ffmpeg
 
-  ZLMediaKit 可以通过 fork ffmpeg 进程的方式实现多种协议的拉流，编译时不需要安装 FFmpeg。
+  ZLMediaKit 可以通过 fork ffmpeg 进程的方式实现多种协议的拉流，编译时不需要安装 FFmpeg。只有开启 `ENABLE_FFMPEG`（默认关闭）时才需要 FFmpeg 开发库。
 
 - sdl、avcodec、avutil
 
-  这 3 个库供 ZLMediaKit 的 test_player 测试程序使用，你通常不需要安装这 3 个库。
+  这些库供 ZLMediaKit 的 test_player 测试程序使用（需要 SDL2，并开启 `ENABLE_FFMPEG`），你通常不需要安装。
 
 <Tabs>
 
@@ -164,9 +170,13 @@ ZLMediaKit 依赖一些可选的第三方库。构建时，CMake 将在 path 中
 
 ```sh
 sudo apt install libssl-dev
-sudo apt install libsdl-dev
-sudo apt install libavcodec-dev
-sudo apt install libavutil-dev
+# WebRTC 需要 libsrtp 2.x，DataChannel 还需要 usrsctp
+sudo apt install libsrtp2-dev libusrsctp-dev
+# 可选: 开启 ENABLE_FFMPEG 时需要
+sudo apt install libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libavfilter-dev
+# 可选: test_player 需要 (同时需要开启 ENABLE_FFMPEG)
+sudo apt install libsdl2-dev
+# 可选: 运行时通过 ffmpeg 进程拉流、截图
 sudo apt install ffmpeg
 ```
 
@@ -174,12 +184,23 @@ sudo apt install ffmpeg
 <TabItem label="CentOS7+">
 
 ```sh
-sudo yum install libssl-dev
-sudo yum install libsdl-dev
-sudo yum install libavcodec-dev
-sudo yum install libavutil-dev
-sudo yum install ffmpeg
+sudo yum install openssl-devel
+# 可选, 需要先启用 EPEL / RPM Fusion 等第三方软件源
+sudo yum install SDL2-devel ffmpeg ffmpeg-devel
 ```
+
+WebRTC 所需的 libsrtp 建议从源码编译安装：
+
+```sh
+wget https://github.com/cisco/libsrtp/archive/v2.3.0.tar.gz -O libsrtp-2.3.0.tar.gz
+tar -xf libsrtp-2.3.0.tar.gz
+cd libsrtp-2.3.0
+CFLAGS="-fcommon" ./configure --enable-openssl
+make -j4
+sudo make install
+```
+
+CentOS 7 软件源中的 OpenSSL 版本较老，使用 WebRTC 时建议改用 OpenSSL 1.1.1 或更高版本，并通过 `-DOPENSSL_ROOT_DIR` 指定路径。
 
 </TabItem>
 <TabItem label="CentOS 6.x">
@@ -189,18 +210,26 @@ sudo yum install ffmpeg
 </TabItem>
 <TabItem label="macOS">
 
+不要使用 `sudo` 运行 Homebrew。
+
 ```sh
-sudo brew install libssl-dev
-sudo brew install libsdl-dev
-sudo brew install libavcodec-dev
-sudo brew install libavutil-dev
-sudo brew install ffmpeg
+brew install openssl@3 srtp
+# 可选
+brew install ffmpeg sdl2
 ```
+
+如需 DataChannel，请自行编译安装 usrsctp。
 
 </TabItem>
 <TabItem label="Windows">
 
 [下载并安装 openssl](https://slproweb.com/products/Win32OpenSSL.html)。
+
+也可以使用 vcpkg 安装全部依赖（官方 CI 采用此方式）：
+
+```powershell
+.\vcpkg\vcpkg.exe install --triplet=x64-windows-static openssl "libsrtp[openssl]" usrsctp
+```
 
 </TabItem>
 </Tabs>
@@ -209,9 +238,11 @@ sudo brew install ffmpeg
 
 :::note[webrtc]
 
-由于功能复杂，默认情况下不开启编译 webrtc，可参考 [编译与使用 webrtc](/zh/guide/protocol/webrtc/webrtc_compilation_and_use)
+WebRTC 默认开启编译（`ENABLE_WEBRTC=ON`），但需要 OpenSSL 和 libsrtp，缺少时 CMake 会给出警告并关闭该功能。使用方法请参考 [编译与使用 webrtc](/zh/guide/protocol/webrtc/webrtc_compilation_and_use)。
 
 :::
+
+默认编译类型为 `Debug`，生产环境请使用 `cmake .. -DCMAKE_BUILD_TYPE=Release`。全部编译选项见 [快速开始](/zh/guide/install/start) 中的编译选项表。
 
 <Tabs>
 
@@ -233,7 +264,7 @@ cd ZLMediaKit
 mkdir build
 cd build
 # 将 DOPENSSL_ROOT_DIR 指向你的 openssl 路径
-cmake .. -DOPENSSL_ROOT_DIR=/usr/local/Cellar/openssl/1.0.2j/
+cmake .. -DOPENSSL_ROOT_DIR=$(brew --prefix openssl@3)
 make -j4
 ```
 
@@ -256,7 +287,14 @@ make -j4
 </TabItem>
 <TabItem label="Android">
 
-在 Android Studio 中打开 Android 目录。
+在 Android Studio 中打开 Android 目录（需要先拉取子模块并安装 NDK）。也可以在命令行编译（JDK 11）：
+
+```sh
+cd ZLMediaKit/Android
+./gradlew build
+```
+
+默认只编译 `arm64-v8a`，且不包含 OpenSSL，因此没有 https、WebRTC 等功能。
 
 </TabItem>
 <TabItem label="iOS">
@@ -267,7 +305,7 @@ make -j4
 cd ZLMediaKit
 mkdir -p build
 cd build
-# 生成 XCode 工程，工程文件在 build 目录下
+# 生成 XCode 工程，工程文件在 build 目录下 (OS64COMBINED 需要 CMake 3.14 及以上)
 cmake .. -G Xcode -DCMAKE_TOOLCHAIN_FILE=../cmake/ios.toolchain.cmake  -DPLATFORM=OS64COMBINED
 ```
 
@@ -276,7 +314,13 @@ cmake .. -G Xcode -DCMAKE_TOOLCHAIN_FILE=../cmake/ios.toolchain.cmake  -DPLATFOR
 
 ## 运行 ZLMediaKit
 
-ZLMediaKit 工程主要生成 3 种二进制目标文件，他们的生成的路径在 release 目录下。
+ZLMediaKit 工程主要生成 3 种二进制目标文件，他们的生成的路径在 `release/<系统>/<编译类型>` 目录下，系统名为 `linux`、`darwin`（macOS）或 `windows`。
+
+:::note
+
+使用 Visual Studio、Xcode 这类多配置生成器时，可执行文件会位于再下一层以配置名命名的子目录中（例如 `release/windows/Debug/Release`），而 `config.ini`、`default.pem`、`www` 仍在上一层，需要复制到可执行文件旁，或用 `-c`、`-s` 指定。
+
+:::
 
 ### MediaServer 进程
 
@@ -292,19 +336,19 @@ ZLMediaKit 工程主要生成 3 种二进制目标文件，他们的生成的路
 cd ZLMediaKit/release/linux/Debug
 # 通过 -h 可以了解启动参数
 ./MediaServer -h
-# 以守护进程模式启动
-./MediaServer -d &
+# 以守护进程模式在后台启动
+nohup ./MediaServer -d &
 ```
 
 </TabItem>
 <TabItem label="macOS">
 
 ```sh
-cd ZLMediaKit/release/mac/Debug
+cd ZLMediaKit/release/darwin/Debug
 # 通过 -h 可以了解启动参数
 ./MediaServer -h
-# 以守护进程模式启动
-./MediaServer -d &
+# 以守护进程模式在后台启动
+nohup ./MediaServer -d &
 ```
 
 </TabItem>
@@ -314,12 +358,14 @@ cd ZLMediaKit/release/mac/Debug
 cd ZLMediaKit/release/windows/Debug
 # 通过 -h 可以了解启动参数
 .\MediaServer.exe -h
-# 以守护进程模式启动
-.\MediaServer.exe -d &
+# 启动 (Windows 不支持 -d 守护进程模式)
+.\MediaServer.exe
 ```
 
 </TabItem>
 </Tabs>
+
+默认端口 80、443、554 小于 1024，Linux 下普通用户需要 `sudo` 或修改 `config.ini` 中的端口。首次启动时，如果 `api.secret` 仍是默认值，会被替换为随机字符串并写回 `config.ini`。启动参数、重载配置与关闭方法见 [服务器的启动与关闭](/zh/guide/media_server/start_server)。
 
 ### C 接口的 SDK
 
@@ -341,7 +387,7 @@ ZLMediaKit/release/linux/Debug/libmk_api.so
 <TabItem label="macOS">
 
 ```sh
-ZLMediaKit/release/linux/mac/libmk_api.dylib
+ZLMediaKit/release/darwin/Debug/libmk_api.dylib
 ```
 
 </TabItem>
@@ -358,6 +404,33 @@ ZLMediaKit/release/windows/Debug/mk_api.lib
 ### 以 `test_` 开头的测试程序
 
 相关代码在 `ZLMediaKit/tests` 目录下，你可以对照代码启动测试进程。
+
+## 使用 Docker 运行
+
+不想自行编译时，可以直接使用 Docker Hub 上的镜像 [zlmediakit/zlmediakit](https://hub.docker.com/r/zlmediakit/zlmediakit/tags)。镜像由持续集成根据 master 分支自动构建，支持 `linux/amd64` 与 `linux/arm64`：
+
+- `master`：由源码根目录的 `dockerfile` 构建。
+- `master_py`：由 `dockerfile_py` 构建，额外开启了 FFmpeg，并默认配置了 Python 插件与管理界面 [pymkui](https://github.com/ZLMediaKit/pymkui)。
+
+```bash
+docker run -id -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 -p 10000:10000 -p 10000:10000/udp -p 8000:8000 -p 8000:8000/udp -p 9000:9000/udp zlmediakit/zlmediakit:master
+```
+
+端口映射（宿主机 → 容器）：
+
+|       宿主机        | 容器  | 用途                |
+| :-----------------: | :---: | :------------------ |
+|        1935         | 1935  | RTMP                |
+|        8080         |  80   | HTTP（含 HTTP API） |
+|        8443         |  443  | HTTPS               |
+|        8554         |  554  | RTSP                |
+| 10000（TCP 和 UDP） | 10000 | RTP 推流（GB28181） |
+| 8000（TCP 和 UDP）  | 8000  | WebRTC              |
+|     9000（UDP）     | 9000  | SRT                 |
+
+- 容器内的配置文件为 `/opt/media/conf/config.ini`。首次启动时默认的 `api.secret` 会被替换为随机字符串，可以这样查看：`docker exec <容器ID> grep ^secret= /opt/media/conf/config.ini`。
+- 使用 WebRTC 时，一般需要把配置项 `rtc.externIP` 设置为客户端可访问的宿主机 IP。
+- 如需根据源码自行构建镜像，拉取子模块后在源码根目录执行 `bash build_docker_images.sh -t build -m Release`。
 
 ## 推流测试
 
