@@ -36,7 +36,7 @@ MediaServer 是 ZLMediaKit 的主进程，提供以下 http api，地址均以 `
 | 接口                                                                                | 说明                     |
 | :---------------------------------------------------------------------------------- | :----------------------- |
 | [`getMediaList`](#_6、-index-api-getmedialist)                                      | 获取流列表               |
-| [`getMediaInfo`](#_17、-index-api-getmediainfo-已过期-请使用getmedialist接口替代)   | 获取单个流的信息         |
+| [`getMediaInfo`](#_17、-index-api-getmediainfo-已过期-请使用getmedialist接口替代)   | 获取单个流的信息(已过期) |
 | [`isMediaOnline`](#_16、-index-api-ismediaonline-已过期-请使用getmedialist接口替代) | 判断流是否在线(已过期)   |
 | [`getMediaPlayerList`](#_33、-index-api-getmediaplayerlist)                         | 获取流的播放器列表       |
 | [`close_streams`](#_8、-index-api-close-streams)                                    | 关闭流                   |
@@ -439,7 +439,7 @@ typedef enum {
   }
   ```
 
-  没有匹配的流时，响应中没有 `data` 字段。匹配到多个流时，部分项的 `tracks` 中没有 `loss` 字段；需要丢包率时请筛选到单个流，或使用 getMediaInfo 接口。
+  没有匹配的流时，响应中没有 `data` 字段。匹配到多个流时，部分项的 `tracks` 中没有 `loss` 字段；需要丢包率时请筛选到单个流。
 
 ### 7、`/index/api/close_stream`(已过期，请使用 close_streams 接口替换)
 
@@ -690,7 +690,7 @@ typedef enum {
   | :------------: | :------: | :----------------------------------------------------------------------------------------------------------------: |
   |     secret     |    Y     |                                             api 操作密钥(配置文件配置)                                             |
   |    src_url     |    Y     |                              FFmpeg 拉流地址,支持任意协议或格式(只要 FFmpeg 支持即可)                              |
-  |    dst_url     |    Y     | FFmpeg 推流地址，一般都是推给自己，例如 `rtmp://127.0.0.1/live/stream_form_ffmpeg`。推给本机时只支持 rtmp/rtsp/srt |
+  |    dst_url     |    Y     | FFmpeg 推流地址，一般都是推给自己，例如 `rtmp://127.0.0.1/live/stream_from_ffmpeg`。推给本机时只支持 rtmp/rtsp/srt |
   |   timeout_ms   |    Y     |                                         FFmpeg 推流成功超时时间，单位毫秒                                          |
   |   enable_hls   |    N     |                                             是否开启 hls 录制，默认 0                                              |
   |   enable_mp4   |    N     |                                             是否开启 mp4 录制，默认 0                                              |
@@ -1971,7 +1971,7 @@ typedef enum {
   - 端口不会因超时被自动回收，不再使用时必须调用 `closeRtpServer`。
   - 不支持 `re_use_port`、`ssrc` 参数，不支持 TCP 主动模式。
 
-- 范例：[http://127.0.0.1/index/api/openRtpServerMultiplex?secret=035c73f7-bb6b-4889-a715-d9eb2d1925cc&port=0&tcp_mode=1&stream_id=mux](http://127.0.0.1/index/api/openRtpServerMultiplex?secret=035c73f7-bb6b-4889-a715-d9eb2d1925cc&port=0&tcp_mode=1&stream_id=mux)
+- 范例：[http://127.0.0.1/index/api/openRtpServerMultiplex?secret=035c73f7-bb6b-4889-a715-d9eb2d1925cc&port=0&tcp_mode=0&stream_id=mux](http://127.0.0.1/index/api/openRtpServerMultiplex?secret=035c73f7-bb6b-4889-a715-d9eb2d1925cc&port=0&tcp_mode=0&stream_id=mux)
 
 - 参数：
 
@@ -2652,47 +2652,64 @@ typedef enum {
     "id": "stack_test",
     "width": 1920,
     "height": 1080,
-    "row": 3,
-    "col": 3,
+    "row": 4,
+    "col": 4,
     "gapv": 0.002,
     "gaph": 0.001,
     "url": [
       [
         "rtsp://127.0.0.1/live/c1",
         "rtsp://127.0.0.1/live/c2",
-        "rtsp://127.0.0.1/live/c3"
+        "rtsp://127.0.0.1/live/c3",
+        "rtsp://127.0.0.1/live/c4"
       ],
       [
-        "rtsp://127.0.0.1/live/c4",
         "rtsp://127.0.0.1/live/c5",
-        "rtsp://127.0.0.1/live/c6"
+        "rtsp://127.0.0.1/live/c6",
+        "rtsp://127.0.0.1/live/c7",
+        "rtsp://127.0.0.1/live/c8"
       ],
       [
-        "rtsp://127.0.0.1/live/c7",
-        "rtsp://127.0.0.1/live/c8",
-        "rtsp://127.0.0.1/live/c9"
+        "rtsp://127.0.0.1/live/c9",
+        "rtsp://127.0.0.1/live/c10",
+        "rtsp://127.0.0.1/live/c11",
+        "rtsp://127.0.0.1/live/c12"
+      ],
+      [
+        "rtsp://127.0.0.1/live/c13",
+        "rtsp://127.0.0.1/live/c14",
+        "rtsp://127.0.0.1/live/c15",
+        "rtsp://127.0.0.1/live/c16"
       ]
     ],
     "span": [
       [
         [0, 0],
         [1, 1]
+      ],
+      [
+        [3, 2],
+        [3, 3]
       ]
     ]
   }
   ```
+
+  该示例的拼接效果如下图的下半部分；不传 `span` 时各格子均分，如上半部分：
+
+  ![多屏拼接示意图](/images/videostack.webp)
 
 - 参数：
 
   |  参数  | 参数类型 | 是否必选 |                                               释意                                               |
   | :----: | :------: | :------: | :----------------------------------------------------------------------------------------------: |
   | secret | `string` |    Y     |                                    api 操作密钥(配置文件配置)                                    |
-  |   id   | `string` |    Y     |                                     拼接 ID，同时是输出流 ID                                     |
+  |   id   | `string` |    Y     |   拼接 ID，同时是输出流 ID，例如 `stack_test` 的播放地址为 `rtsp://127.0.0.1/live/stack_test`    |
   | width  |  `int`   |    Y     |                                           输出画面宽度                                           |
   | height |  `int`   |    Y     |                                           输出画面高度                                           |
   |  row   |  `int`   |    Y     |                                             网格行数                                             |
   |  col   |  `int`   |    Y     |                                             网格列数                                             |
-  |  url   | `array`  |    Y     |                               `row` 行 `col` 列的拉流地址二维数组                                |
+  |  url   | `array`  |    Y     |                `row` 行 `col` 列的拉流地址二维数组；某个格子不需要流时填空字符串                 |
   |  gaph  | `float`  |    N     |                              格子水平间距，占画面宽度的比例，默认 0                              |
   |  gapv  | `float`  |    N     |                              格子垂直间距，占画面高度的比例，默认 0                              |
   |  span  | `array`  |    N     | 合并格子（焦点屏）。每项为 `[[起始行, 起始列], [结束行, 结束列]]`，下标从 0 开始，各区域不能重叠 |
@@ -2708,9 +2725,16 @@ typedef enum {
 
   缺少 `id`、`width`、`height`、`row`、`col` 或 `span` 不合法时返回 `code` 为 `-1`，`msg` 为原因。
 
+  :::note
+
+  - 使用该功能时请关闭 CPU 亲和性，即启动参数加上 `--affinity 0`。
+  - 格子没有流或断流时显示默认图片，它是 MediaServer 启动时从工作目录读取的 `novideo.yuv`(编译时自动拷贝到可执行文件所在目录)。
+
+  :::
+
 ### 72、`/index/api/stack/reset`
 
-- 功能：修改已创建的多屏拼接的画面布局和各格子的流。编译要求同 `stack/start`。请求方式为 POST，body 为 JSON（`Content-Type` 必须是 `application/json`）。
+- 功能：修改已创建的多屏拼接的画面布局和各格子的流，输出流不会中断，可以实现切屏的效果。编译要求同 `stack/start`。请求方式为 POST，body 为 JSON（`Content-Type` 必须是 `application/json`）。
 
 - 范例：`POST http://127.0.0.1/index/api/stack/reset?secret=035c73f7-bb6b-4889-a715-d9eb2d1925cc`
 

@@ -4,57 +4,61 @@ title: Exclusive Features of ZLMediakit
 
 ## 1. Play before Publishing
 
-- Pain point: Unable to play before successful publishing.
+- Pain point: You cannot start playback before the push succeeds.
 
 - Scenario:
 
-  In some real-time streaming scenarios, there is a need for simultaneous streaming and playback, typically in a one-to-one setting. For example, in a car recorder based on RTMP streaming, when a user requests to view the live video from the onboard camera and sends a publishing command to the device, the playback of the video starts simultaneously. If the playback request arrives at the media server before the publishing, the server usually returns an error indicating that the stream is not found. To solve this problem, a common approach is to confirm the successful publishing before starting the playback. However, this often increases the delay in opening the video, resulting in a poor user experience. ZLMediakit optimizes this scenario by allowing the server to hold the player's response if the stream does not exist, and only returns a successful playback response after the publishing is successful. If the publishing does not come online within a timeout period, an error indicating the stream is not found is returned. The delay can be modified through the configuration file:
+  In some real-time push scenarios, pushing and playing happen at the same time. These scenarios are usually one-to-one. Take a dash camera that pushes over RTMP: when a user wants to watch the video of the car camera, the app sends a push command to the device and starts playback at the same time. If the play request reaches the media server before the push, the server usually returns a stream not found error at once. The common solution is to start playback only after the device confirms that the push succeeded. But this often increases the time it takes to open the video and hurts the user experience. ZLMediaKit optimizes this scenario: if the stream does not exist, the server does not reply to the player yet, and returns a successful playback response after the push succeeds. If the push does not come online within the timeout, the server then returns the stream does not exist error. You can change this delay in the configuration file:
 
   ```ini
   [general]
-  # Maximum waiting time for playback in milliseconds
-  # When playing a stream that does not exist, ZLMediaKit will allow the player to wait for a maximum of maxStreamWaitMS milliseconds
-  # If the stream is registered successfully within this time, it will immediately return a successful playback response to the player
-  # Otherwise, it returns an error indicating that the stream is not found to the player
-  # The purpose of this mechanism is to enable playback before publishing
+  # Maximum waiting time for playback, in milliseconds
+  # When playing a stream, if the stream does not exist,
+  # ZLMediaKit lets the player wait for at most maxStreamWaitMS milliseconds
+  # If the stream is registered within this time, the player immediately gets a successful playback response
+  # Otherwise the player gets a stream not found response. The purpose of this mechanism is to allow playing before pushing
   maxStreamWaitMS=15000
   ```
 
-  > Note: This feature also applies to pulling streams, allowing on-demand publishing and pulling of streams.
+  > Note: This feature also applies to pulling streams. With it you can push and pull on demand.
 
 ## 2. No Viewer Event
 
-- Pain point: Wasting bandwidth when streaming has no viewers.
+- Pain point: A push with no viewers wastes bandwidth.
 
 - Scenario:
 
-  In some Internet of Things (IoT) applications, a device streams to the server, and users view the device's video through an app. When users close the app, the device should stop streaming to save bandwidth. The common solution is to have the player send periodic heartbeats to keep the device streaming. However, this often leads to uncertainty in the state and increases system complexity (imagine having to maintain streaming heartbeats for the app, web, and mini-program simultaneously). To address this scenario, ZLMediakit provides a playback user statistics feature. When the viewer count reaches zero, it triggers a no viewer event. By receiving the hook (HTTP request) from ZLMediakit, you can decide whether to close the streaming (or pulling) on ZLMediakit's side. The hook address is configured in the following file:
+  In some Internet of Things (IoT) applications, a device pushes a stream to the server, and users watch the device video through an app. When the user closes the app, the device should stop pushing to save bandwidth. The common solution is that the player sends heartbeats to keep the device pushing. But this often leaves the state uncertain and makes the system more complex (think of an app, a web page and a mini program that all keep the push alive with heartbeats). For this scenario, ZLMediaKit provides viewer statistics. When the viewer count is 0, it triggers a no viewer event. You receive the hook (an HTTP request) from ZLMediaKit and return whether ZLMediaKit should close the pushed (or pulled) stream. The hook address is set in the configuration file:
 
   ```ini
   [hook]
-  # Enable hook events. When enabled, authentication will be applied to publishing and pulling streams.
+  # Whether to enable hook events. When enabled, both push and pull require authentication
   enable=1
-  # Event triggered when there are no viewers for a stream. With this event, you can choose whether to close the stream with no viewers.
-  # Use together with the general.streamNoneReaderDelayMS option.
+  # No viewer stream event. With this event you can choose whether to close a stream with no viewers. Use together with the general.streamNoneReaderDelayMS option
   on_stream_none_reader=https://127.0.0.1/index/hook/on_stream_none_reader
+
+  [general]
+  # The on_stream_none_reader event is triggered after nobody has watched a stream for longer than this time (milliseconds)
+  streamNoneReaderDelayMS=20000
   ```
+
+  If you do not need your business server to decide, you can enable `protocol.auto_close` to close the stream directly when nobody is watching.
 
   > Note: Introduction to hooks can be found [here](/guide/media_server/web_hook_api#_13、on-stream-none-reader).
 
 ## 3. Stream Not Found Event
 
-- Pain point: We only want to provide the playback URL, nothing else!
+- Pain point: We only want to give out a playback URL, nothing else!
 
 - Scenario:
 
-  Typically, we distribute video content through playback URLs. However, these video contents are generated in real-time and do not exist when there are no viewers (no publishing or pulling proxies). In such scenarios, the usual practice is to restrict the clients. Instead of providing a playback URL directly, an API for obtaining the URL is provided. Users first obtain the playback URL to trigger the device's publishing, and then they can start playback. This approach is usually cumbersome, requiring specific pre-playback logic and limiting some application scenarios. ZLMediakit provides a stream not found event, allowing you to report to your business server that the stream does not exist. At this point, you can take control and start the device's publishing process at your convenience, or let ZLMediakit start pulling the stream. The hook address is configured in the following file:
+  Usually we distribute video content through playback URLs. But this video content is generated just in time and does not exist while nobody plays it (there is no push or pull proxy). In this case, the usual approach is to restrict the client: you give it an API that returns a URL instead of the playback URL. The user first gets the playback URL, which triggers the device to push, and only then can play. This is usually cumbersome, needs special logic before playback, and limits some use cases. ZLMediaKit provides a stream not found event, which can report to your business server that the stream does not exist. You can then take your time to tell the device to start pushing, or let ZLMediaKit start a pull proxy. The hook address is set in the configuration file:
 
   ```ini
   [hook]
-  # Enable hook events. When enabled, authentication will be applied to publishing and pulling streams.
+  # Whether to enable hook events. When enabled, both push and pull require authentication
   enable=1
-  # Event triggered when a stream is not found during playback.
-  # With this event, you can complete on-demand pulling by using it in conjunction with the hook.on_stream_none_reader event.
+  # Stream not found event during playback. Together with the hook.on_stream_none_reader event it gives you on-demand pull
   on_stream_not_found=https://127.0.0.1/index/hook/on_stream_not_found
   ```
 
@@ -62,21 +66,21 @@ title: Exclusive Features of ZLMediakit
 
 ## 4. Reconnect after disconnection and continue pushing stream
 
-- Pain point: When the pushing stream is disconnected and the pushing stream device reconnects, all the players are disconnected as well.
+- Pain point: The push disconnects and the publisher reconnects, but all players have been disconnected!
 
-- Scenario description:
+- Scenario:
 
-  When a pushing stream device is disconnected, there are several ways for the server to handle the players. One approach, which is the default behavior of zlmediakit, is to immediately disconnect all players who are playing the stream and destroy the streaming device and player objects to save resources. Another approach, represented by SRS, does almost nothing when the streaming device is disconnected. It doesn't reclaim the resources allocated by the streaming device and doesn't disconnect the players (instead, it allows the players to time out and disconnect automatically).
+  When a publisher disconnects, a server can handle the players in a few ways. One is to disconnect all players of the stream at once and destroy the publisher and player objects to save resources. This is also the default behavior of ZLMediaKit. Another, represented by SRS, does almost nothing when the publisher disconnects: it does not reclaim the resources of the publisher and does not disconnect the players (it lets the players time out and disconnect themselves).
 
-  The advantage of SRS's approach is that when the pushing stream device reconnects, the players can continue playing, providing a better user experience. The downside is that resources are not reclaimed in a timely manner. If there are malicious connections that don't time out actively, it may consume a large number of file descriptors on the server. Additionally, the media source resources created by the pushing stream device cannot be released actively. When multiple pushing stream devices are created, the memory usage cannot be reduced promptly.
+  The advantage of the SRS approach is that players can continue playing after the publisher pushes again, which gives a better user experience. The disadvantage is that resources are not reclaimed in time. Malicious connections that do not time out and disconnect in time may consume a large number of file descriptors on the server. Also, the media source resources created by publishers cannot be released actively, so with many pushes, memory usage cannot be reduced in time.
 
-  In response to this scenario, zlmediakit has added support for continuous disconnection and reconnection to address the issue of player disconnection caused by streaming reconnection, as well as the problem of unrecycled resources. The approach is to delay the destruction of the media source resource object (and the disconnection of the player) when the streaming device is disconnected. When the streaming device reconnects, the same resource object is reused, allowing the player to continue watching the video. If the streaming device doesn't come online after a timeout, the player is disconnected and all resources are reclaimed. The timeout delay is configured as follows:
+  For this scenario, ZLMediaKit now supports continuing to push after a disconnect. It solves the problem of players being disconnected when a publisher reconnects, and also the problem of resources not being reclaimed in time. When the publisher disconnects, the server delays the destruction of the media source object (and so delays the disconnection of the players). When the publisher pushes again, the object is reused and the players continue watching. If the publisher does not come back before the timeout, the server disconnects the players and reclaims all resources. The timeout is set in the configuration file:
 
   ```ini
-  [general]
-  # After a pushing stream device is disconnected, it can reconnect within the timeout period and resume pushing stream. This allows the player to continue playing.
-  # Set to 0 to disable this feature (disconnection of the pushing stream device will lead to immediate disconnection of the player).
-  # This parameter should not exceed the player timeout.
+  [protocol]
+  # After a push disconnects, it can reconnect within the timeout and continue pushing, so players continue playing.
+  # Set to 0 to disable this feature (a push disconnect then disconnects the players at once)
+  # This value should not be greater than the player timeout
   continue_push_ms=15000
   ```
 
@@ -84,100 +88,106 @@ title: Exclusive Features of ZLMediakit
 
   ```cpp
   void RtmpSession::onError(const SockException& err) {
-      // Omit irrelevant code
+      // Irrelevant code omitted
 
-      GET_CONFIG(uint32_t, continue_push_ms, General::kContinuePushMS);
-      if (_push_src && continue_push_ms) {
-          // Release ownership of the pushing stream object
+      // If closed by the server itself, do not delay the unregistration
+      if (_push_src && _continue_push_ms && err.getErrCode() != Err_shutdown) {
+          // Give up ownership of the push object
           _push_src_ownership = nullptr;
           auto push_src = std::move(_push_src);
-          // Delayed destruction of the object (unregister the stream and trigger disconnection of all players)
-          getPoller()->doDelayTask(continue_push_ms, [push_src]() { return 0; });
+          // Destroy the object after a few seconds (unregister the stream, which also disconnects all players)
+          getPoller()->doDelayTask(_continue_push_ms, [push_src]() { return 0; });
       }
   }
 
   void RtmpSession::onCmd_publish(AMFDecoder &dec) {
-    // Omit a large amount of irrelevant code
-    auto src = MediaSource::find(RTMP_SCHEMA, _media_info._vhost, _media_info._app, _media_info._streamid);
-
+    // Lots of irrelevant code omitted
+    auto src = MediaSource::find(RTMP_SCHEMA, _media_info.vhost, _media_info.app, _media_info.stream);
+    auto push_failed = (bool)src;
     while (src) {
-      // Attempt to continue pushing stream after disconnection
+      // Try to continue pushing after a disconnect
       auto rtmp_src = dynamic_pointer_cast<RtmpMediaSourceImp>(src);
       if (!rtmp_src) {
-        // The source is not generated by RTMP pushing stream
+        // The source was not created by an rtmp push
         break;
       }
       auto ownership = rtmp_src->getOwnership();
       if (!ownership) {
-        // Failed to acquire ownership of the pushing stream source
+        // Failed to get ownership of the push source
         break;
       }
-      // Reuse the previous pushing stream resource object
+      // Reuse the previous push resource object
       _push_src = std::move(rtmp_src);
-      // Take ownership of the object
+      // Hold ownership of the object
       _push_src_ownership = std::move(ownership);
+      push_failed = false;
       break;
     }
-    // Omit a large amount of irrelevant code
+    // Lots of irrelevant code omitted
   }
   ```
 
-  > Note: Continuous disconnection and reconnection feature supports RTSP/RTMP/WebRTC pushing stream.
+  > Note: Continuing to push after a disconnect works for rtsp/rtmp/webrtc push. If the server closes an rtsp/rtmp push itself (for example through the `close_streams` API), the stream is unregistered at once. You can also set `continue_push_ms` for a single stream in the `on_publish` hook.
 
 ## 5. Cluster Deployment
 
-- Pain point: Limited traceability methods, edge servers cannot use HLS.
+- Pain point: There is only one kind of origin pull, and edge servers cannot use HLS.
 
-- Scenario description:
+- Scenario:
 
-  In general, media streaming clusters are implemented using a traceability method, where servers are divided into origin servers and edge servers. The origin server is typically used to receive streams and does not directly handle user playback requests. Instead, it distributes the streams to edge servers, which in turn deliver them to the players. This model supports a large number of user playback requests. SRS has supported this functionality through configuration files for a long time. Since zlmediakit also provides on-demand pulling of streams, it essentially supports the traceability mode for clustering. However, users need to integrate with hooks and APIs, which has a higher development threshold. Therefore, zlmediakit recently added support for cluster mode through configuration files. The configuration file is as follows:
+  A streaming media cluster is usually built with origin pull, where servers are divided into origin servers and edge servers. The origin server usually receives the pushed streams. It generally does not serve play requests of users directly. Instead, edge servers pull the streams from it and distribute them to players. This model supports a huge number of play requests. SRS has long supported this through its configuration file. ZLMediaKit has provided on-demand pull for a long time, so it also supports clusters with origin pull in essence, but you had to integrate hooks and APIs, which raised the development effort. So ZLMediaKit recently added cluster mode through the configuration file:
 
   ```ini
   [cluster]
-  # Set the template for the pull stream URL of the origin server. The format is similar to printf, where the first %s specifies the app and the second %s specifies the stream_id.
-  # When cluster mode is enabled, the on_stream_not_found and on_stream_none_reader hooks will be ineffective.
-  # The following types are supported for pull streaming:
+  # Set the pull URL template of the origin server. The format is like printf: the first %s is the app, the second %s is the stream_id,
+  # After cluster mode is enabled, a stream that is not found is pulled from the origin directly, and the on_stream_not_found hook is not triggered;
+  # a pulled stream with no viewers is closed directly, and the on_stream_none_reader hook is not triggered.
+  # Origin pull supports the following types:
   # rtmp: rtmp://127.0.0.1:1935/%s/%s
   # rtsp: rtsp://127.0.0.1:554/%s/%s
   # hls: http://127.0.0.1:80/%s/%s/hls.m3u8
   # http-ts: http://127.0.0.1:80/%s/%s.live.ts
-  # Multiple origin servers are supported, and different servers are separated by semicolons (;)
-    origin_url=
-  # Total timeout for pull streaming, in seconds (float). If there are 3 origin servers, the timeout for each individual server will be timeout_sec divided by 3.
-  # The individual server timeout should not exceed the general.maxStreamWaitMS configuration.
-    timeout_sec=15
+  # http-flv: http://127.0.0.1:80/%s/%s.live.flv
+  # Multiple origin servers are supported, separated by semicolons (;)
+  origin_url=
+  # Total timeout of origin pull, in seconds, float; with 3 origin servers, the timeout of a single origin pull is timeout_sec divided by 3
+  # The timeout of a single origin pull should not exceed the general.maxStreamWaitMS setting
+  timeout_sec=15
+  # Number of retries after a failed origin pull, -1 retries forever
+  retry_count=3
   ```
 
-  ZLMediakit supports multiple ways of pulling streams, including rtsp/rtmp/hls/http-ts/http-flv. The methods are diverse and rich, and the origin servers are not divided into primary and backup. Load balancing of the origin servers is achieved using the round-robin method. It should be noted that since ZLMediakit has long supported on-demand streaming for HLS, its edge stations also support the HLS protocol (in fact, they support any protocol supported by ZLMediakit), which is not available in SRS.
+  Origin pull in ZLMediaKit supports rtsp/rtmp/hls/http-ts/http-flv, so you have many choices. The origin servers are not split into primary and backup: round robin balances the load across them. Note that ZLMediaKit has supported on-demand pull for HLS for a long time, so ZLMediaKit edge servers also support the HLS protocol (in fact, any protocol that ZLMediaKit supports). SRS cannot do this.
 
-  Furthermore, it should be noted that ZLMediakit supports both RTSP and WebRTC, both of which are based on RTP. Internally in ZLMediakit, they can be interconnected without the need for protocol conversion and complex multiplexing/demultiplexing logic. This makes it possible to use ZLMediakit for large-scale, low-latency WebRTC live streaming. Compared to traditional CDN based on RTMP, RTSP is more suitable as the underlying transport protocol for WebRTC. Developers do not need to deal with cumbersome multiplexing/demultiplexing logic and can smoothly achieve the interconversion between RTSP and WebRTC.
+  Also, ZLMediaKit supports both rtsp and webrtc, which are both based on rtp. Inside ZLMediaKit they can interoperate after simple processing, without protocol conversion. So it is now possible to use ZLMediaKit for large-scale, low-latency WebRTC live streaming. Compared with a traditional rtmp-based CDN, rtsp is a better base transport protocol for a webrtc CDN. You can convert smoothly between rtsp and webrtc without dealing with tedious demuxing and muxing logic.
 
 ## 6. WebRTC Single Port, Multi-threading, and Connection Migration Support
 
-- Pain points: Webrtc servers that support multi-threading do not support single port, and those that support single port do not support multi-threading (and may not support connection migration).
+- Pain point: webrtc servers that support multi-threading do not support a single port, and those that support a single port do not support multi-threading (and may not support connection migration).
 
-- Scenario introduction:
+- Scenario:
 
-  Since WebRTC transmission is based on the UDP protocol, traditional WebRTC servers operate in multi-port mode, such as Janus and mediasoup. This brings great pain to deployment and management. Moreover, due to the limited number of ports (the theoretical limit is over 60,000), each WebRTC client occupies 1 to 4 ports. Limited by the number of ports, a WebRTC server can host a maximum of 10,000 to 60,000 clients.
+  webrtc runs over udp, and traditional webrtc servers, such as janus/mediasoup, use many ports. This makes deployment and management very painful. The number of ports is also limited (a little over 60,000 in theory), and each webrtc client takes 1 to 4 ports. Because of this limit, one webrtc server can carry at most about 10,000 to 60,000 clients.
 
-  On the other hand, WebRTC servers that support single port (such as SRS) do not support multi-threading. Due to the much higher computational complexity (encryption/decryption) of WebRTC compared to live streaming, single-threaded performance is often insufficient for WebRTC applications.
+  webrtc servers that support a single port (such as SRS) do not support multi-threading. webrtc needs much more computation (encryption and decryption) than live streaming, so its performance is an order of magnitude lower. A single thread is often not enough for webrtc.
 
-  ZLMediakit proposes the best solution for these pain points:
+  ZLMediaKit offers the best solution to these pain points:
 
-  - Support deployment on a single UDP port, where one UDP port handles all clients.
-  - Support multi-threading on a single UDP port. Each client is assigned a unique fd through repeated bind/connect operations, and the fds are evenly distributed among different threads.
-  - When a user's network migrates (e.g., switching from Wi-Fi to 4G), the user is locked using STUN packets, enabling seamless connection migration without interrupting the user experience.
+  - It supports deployment on a single udp port: one udp port serves all clients.
+  - The single udp port supports multi-threading. By calling bind/connect on the same port many times, each client gets its own fd, and the fds are spread evenly over the threads.
+  - When the network of a user changes (for example from wifi to 4G), stun packets identify the user. The connection migrates without the user noticing, and the experience is not interrupted.
 
-  ZLMediakit is the only open-source solution that combines all three of the above features.
+  ZLMediaKit is currently the only open source project that has all 3 of these features.
 
-  > Note: For how to solve the thread safety issue during WebRTC single-port connection migration and multi-threaded connection migration, please watch this [video](https://mp.weixin.qq.com/s?t=pages/video_detail_new&scene=23&vid=wxv_2170272938552328197&__biz=MzkzNjI5ODIyMg==&mid=2247483673&idx=1&sn=14bc138d91292a1c256c138c822d9c40&vidsn=#wechat_redirect)
+  > Note: To learn how to solve the thread safety problems of webrtc single port connection migration and multi-threaded connection migration, watch this [video](https://mp.weixin.qq.com/s?t=pages/video_detail_new&scene=23&vid=wxv_2170272938552328197&__biz=MzkzNjI5ODIyMg==&mid=2247483673&idx=1&sn=14bc138d91292a1c256c138c822d9c40&vidsn=#wechat_redirect)
 
 ## 7. Long Connection for HLS Playback
 
-ZLMediakit achieves long connection for HLS playback through cookie tracking technology. Based on this feature, ZLMediakit's HLS server has the following exclusive features:
+ZLMediaKit uses cookie tracking to turn the short connections of hls into a long connection. Thanks to this, the hls server of zlm has these exclusive features:
 
-- HLS playback authentication, and no need for re-authentication during playback.
-- HLS playback traffic statistics, which can track the total traffic consumption during playback.
-- On-demandI'm sorry, but I couldn't find any information about a specific ZLMediakit feature called "pull stream URL of the origin server." ZLMediakit is an open-source streaming media server that provides various features for streaming protocols like RTSP, RTMP, HLS, and WebRTC.
+- HLS playback authentication, with no need to authenticate again during playback.
+- HLS playback traffic statistics: the total traffic of all short connections of a player during playback.
+- HLS on-demand pull: you can play an HLS link of ZLMediaKit first, and ZLMediaKit then starts an origin pull proxy.
+- When nobody is watching HLS, the origin pull proxy is stopped automatically or the upstream push is cut off.
 
-If you have any specific questions about ZLMediakit or need information on a different feature, please let me know, and I'll do my best to assist you.
+The performance of the hls server of ZLMediaKit is also highly optimized (with shared ts mmap and m3u8 in memory). A single process can carry around 100,000 hls players and around 100 Gb/s of bandwidth.

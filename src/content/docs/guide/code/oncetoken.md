@@ -2,77 +2,62 @@
 title: onceToken
 ---
 
-Within ZLMediaKit, there is extensive use of an object called `onceToken`. Many developers are unfamiliar with this utility class, so I will explain its purpose below:
-The `onceToken` primarily applies the RAII (Resource Acquisition Is Initialization) concept from C/C++, ensuring the execution of custom code during variable construction and destruction. It is mainly used in the following scenarios:
+ZLMediaKit makes heavy use of an object named `onceToken`. Many users do not understand this utility class, so this page explains what it does.
+onceToken mainly uses the RAII idea of C/C++ to run custom code when a variable is constructed and destructed. The main use cases are:
 
-1. Used as a global variable to execute specific code during program loading, such as generating default configuration files:
+- 1. Used as a global variable, it runs specific code when the program is loaded, for example to generate the default configuration file:
 
-   ```cpp
-   ////////////HLS-related configurations///////////
-   namespace Hls {
-   #define HLS_FIELD "hls."
-   //HLS segment duration in seconds
-   const string kSegmentDuration = HLS_FIELD"segDur";
-   //Number of HLS segments
-   const string kSegmentNum = HLS_FIELD"segNum";
-   //Number of HLS segments retained on disk after removal from m3u8 file
-   const string kSegmentRetain = HLS_FIELD"segRetain";
-   //HLS file write buffer size
-   const string kFileBufSize = HLS_FIELD"fileBufSize";
-   //Recording file path
-   const string kFilePath = HLS_FIELD"filePath";
+```cpp
+////////////HLS settings///////////
+namespace Hls {
+#define HLS_FIELD "hls."
+//HLS segment duration, in seconds
+const string kSegmentDuration = HLS_FIELD "segDur";
+//Number of HLS segments
+const string kSegmentNum = HLS_FIELD "segNum";
+//Number of HLS segments that stay on disk after they are removed from the m3u8 file
+const string kSegmentRetain = HLS_FIELD "segRetain";
+//Write buffer size for HLS files
+const string kFileBufSize = HLS_FIELD "fileBufSize";
 
-   onceToken token([](){
-       mINI::Instance()[kSegmentDuration] = 2;
-       mINI::Instance()[kSegmentNum] = 3;
-       mINI::Instance()[kSegmentRetain] = 5;
-       mINI::Instance()[kFileBufSize] = 64 * 1024;
-       mINI::Instance()[kFilePath] = "./www";
-   },nullptr);
-   } //namespace Hls
-   ```
+static onceToken token([]() {
+  mINI::Instance()[kSegmentDuration] = 2;
+  mINI::Instance()[kSegmentNum] = 3;
+  mINI::Instance()[kSegmentRetain] = 5;
+  mINI::Instance()[kFileBufSize] = 64 * 1024;
+});
+} //namespace Hls
+```
 
-2. Used as a static variable to ensure code execution only once:
+- 2. Used as a static variable, it makes sure that code runs only once:
 
-   ```cpp
-   int64_t HttpSession::onRecvHeader(const char *header,uint64_t len) {
-       typedef void (HttpSession::*HttpCMDHandle)(int64_t &);
-       static unordered_map<string, HttpCMDHandle> s_func_map;
-       static onceToken token([]() {
-           s_func_map.emplace("GET",&HttpSession::Handle_Req_GET);
-           s_func_map.emplace("POST",&HttpSession::Handle_Req_POST);
-       }, nullptr);
+```cpp
+ssize_t HttpSession::onRecvHeader(const char *header, size_t len) {
+  using func_type = void (HttpSession::*)();
+  static unordered_map<string, func_type> s_func_map;
+  static onceToken token([]() {
+    s_func_map.emplace("GET", &HttpSession::onHttpRequest_GET);
+    s_func_map.emplace("POST", &HttpSession::onHttpRequest_POST);
+  });
 
-       //Omitted subsequent code
-   }
-   ```
+  //The rest of the code is omitted
+}
+```
 
-3. Used as a local variable to ensure some cleanup work before a function exits, such as releasing a lock:
+- 3. Used as a local variable, it makes sure that some cleanup or final work happens before a function exits, for example to trigger an event no matter which branch returns:
 
-   ```cpp
-       template<typename ...ArgsType>
-       bool emitEvent(const string &strEvent,ArgsType &&...args){
-           onceToken token([&] {
-               //Lock and record the locked thread ID
-               _mtxListener.lock();
-               if(_lock_depth++ == 0){
-                   _lock_thread = this_thread::get_id();
-               }
-           }, [&]() {
-               //Release the lock and clear the locked thread ID
-               if(--_lock_depth == 0){
-                   _lock_thread = thread::id();
-                   if(_map_moved){
-                       //Restore _mapListener
-                       _map_moved = false;
-                       _mapListener = std::move(_mapListenerTemp);
-                   }
-               }
-               _mtxListener.unlock();
-           });
+```cpp
+bool MultiMediaSourceMuxer::setupRecord(MediaSource &sender, Recorder::type type, bool start, const string &custom_path, size_t max_second) {
+  //Nothing happens at construction, the second callback runs when the function returns
+  onceToken token(nullptr, [&]() {
+    if (_option.mp4_as_player && type == Recorder::type_mp4) {
+      // Turning mp4 recording on or off triggers the events related to viewer count changes
+      onReaderChanged(sender, totalReaderCount());
+    }
+  });
 
-           //Omitted subsequent code
-       }
-   ```
+  //The rest of the code is omitted
+}
+```
 
-4. The name of this object is derived from `pthread_once` and `dispatch_once` in iOS.
+- 4. The name of this object comes from pthread_once and from dispatch_once on ios.

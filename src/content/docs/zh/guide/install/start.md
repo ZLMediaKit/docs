@@ -217,11 +217,11 @@ WebRTC 默认开启编译，但需要 OpenSSL 和 libsrtp，缺少时 CMake 会�
 
   - 如果你是 vs2017 以下版本，你需要使用 cmake-gui 生成 vs 工程然后编译：
 
-    1 进入 ZLMediaKit 目录执行 git submodule update --init 以下载 ZLToolKit 的代码
-    2 使用 cmake-gui 打开工程并生成 vs 工程文件.
-    3 找到工程文件(ZLMediaKit.sln),双击用 vs2017 打开.
-    4 选择编译 Release 版本.
-    5 找到目标文件并运行测试用例.
+    1. 进入 ZLMediaKit 目录执行 git submodule update --init 以下载 ZLToolKit 的代码
+    2. 使用 cmake-gui 打开工程并生成 vs 工程文件.
+    3. 找到工程文件(ZLMediaKit.sln),双击用 vs2017 打开.
+    4. 选择编译 Release 版本.
+    5. 找到目标文件并运行测试用例.
 
   - 同时，Windows 编译也可以参考[这里](/zh/guide/install/compilation_instructions_for_windows_version)
 
@@ -367,3 +367,18 @@ docker run -id -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 -p 10000:10000 -p
 - 容器内的配置文件为 `/opt/media/conf/config.ini`。首次启动时默认的 `api.secret` 会被替换为随机字符串，可以这样查看：`docker exec <容器ID> grep ^secret= /opt/media/conf/config.ini`。
 - 使用 WebRTC 时，一般需要把配置项 `rtc.externIP` 设置为客户端可访问的宿主机 IP。
 - 如需根据源码自行构建镜像，拉取子模块后在源码根目录执行 `bash build_docker_images.sh -t build -m Release`。
+
+## 10、下载编译好的程序
+
+master 分支更新后，持续集成会自动编译各平台的程序，下载地址发布在 [issue #483](https://github.com/ZLMediaKit/ZLMediaKit/issues/483) 的最新评论中(需要登录 GitHub 才能下载)：
+
+| 名称                                                   | 说明                                                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `Linux_master_日期`                                    | x64，在 CentOS 7 上编译，系统版本不能低于它                                        |
+| `Linux_ARM64_master_日期`                              | arm64，要求 glibc 2.31 及以上                                                      |
+| `macOS_master_日期`                                    | arm64                                                                              |
+| `Windows_master_日期`                                  | x64                                                                                |
+| `Android_master_日期`                                  | 不包含 OpenSSL、WebRTC                                                             |
+| `Linux_Python_…`、`macOS_Python_…`、`Windows_Python_…` | 开启了 [Python 插件](/zh/guide/sdk/python_plugin)，需要安装评论中指定版本的 Python |
+
+该 issue 中也有其他用户上传的文件，项目不对它们的安全负责，请只下载 `github-actions` 机器人发布的版本。

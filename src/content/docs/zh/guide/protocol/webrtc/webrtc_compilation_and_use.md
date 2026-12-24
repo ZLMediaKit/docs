@@ -24,6 +24,7 @@ cmake version 3.20.5
   ```shell
   $ wget https://www.openssl.org/source/openssl-1.1.1k.tar.gz
   $ tar -xvzf openssl-1.1.1k.tar.gz
+  $ cd openssl-1.1.1k
   $ yum install -y zlib zlib-devel perl-CPAN
   $ ./config shared --openssldir=/usr/local/openssl --prefix=/usr/local/openssl
   $ make && make install
@@ -93,11 +94,11 @@ cmake version 3.20.5
 
 ## 修改配置文件
 
-由于 webrtc 协议需要告知播放器服务器所在 ip，如果该 ip 对播放器不可见，会导致 webrtc 无法联通。请修改配置文件中`rtc.externIP`为播放器可见 ip，如果不设置该配置项，zlmediakit 将获取网卡 ip(一般是内网 ip)，那么将无法跨域 nat 使用 webrtc。
+由于 webrtc 协议需要告知播放器服务器所在 ip，如果该 ip 对播放器不可见，会导致 webrtc 无法联通。请修改配置文件中`rtc.externIP`为播放器可见 ip，如果不设置该配置项，zlmediakit 将获取网卡 ip(一般是内网 ip)，那么将无法跨 nat 使用 webrtc。
 
 ```ini
 [rtc]
-#rtc播放推流、播放超时时间,单位秒
+#rtc推流、播放超时时间,单位秒
 timeoutSec=15
 #本机对rtc客户端的可见ip，作为服务器时一般为公网ip，可有多个，用','分开，当置空时，会自动获取网卡ip
 #支持环境变量，以$开头，如"$EXTERN_IP"
@@ -191,7 +192,7 @@ zlm 默认同时监听`rtc.port`(udp)和`rtc.tcpPort`(tcp)，返回的 sdp 中�
   $ sudo ./MediaServer
   ```
 
-  访问http://localhost/webrtc/ 测试，选择"echo"，点击"开始"，使用本地不需要证书
+  访问http://localhost/webrtc/ 测试，选择"echo"，点击"开始(start)"，使用本地不需要证书
   使用wsl安装ubuntu,启动后可以本地访问
 
 - datachannel(usrsctp)
@@ -230,7 +231,7 @@ zlm 默认同时监听`rtc.port`(udp)和`rtc.tcpPort`(tcp)，返回的 sdp 中�
 
 ## 作为 WebRTC 客户端拉流和推流
 
-zlm 可以作为 WebRTC 客户端，从另一台 zlm 拉流，或把本机的流推给另一台 zlm。分别使用[addStreamProxy 和 addStreamPusherProxy 接口](/zh/guide/media_server/restful_api)。
+zlm 可以作为 WebRTC 客户端，从另一台 zlm 拉流，或把本机的流推给另一台 zlm。分别使用[addStreamProxy 和 addStreamPusherProxy 接口](/zh/guide/media_server/restful_api)。C++ 和 C SDK 的用法以及运行效果见[webrtc 重磅更新](/zh/reference/development_log/webrtc_ice_full)。
 
 ### url 格式
 
@@ -244,7 +245,9 @@ webrtcs://host[:port]/app/stream[?参数]
 - `signaling_protocols`：`0`(默认)为 WHIP/WHEP，`1`为 websocket P2P 信令。
 - `peer_room_id`：P2P 模式下对端的房间号。
 
-WHIP/WHEP 模式下，实际请求的地址固定为`http(s)://host:port/index/api/whep`(拉流)或`/index/api/whip`(推流)，并带上`app`、`stream`和 url 中的全部参数(例如鉴权参数、`preferred_tcp=1`)。因此不能填写任意第三方服务器的 WHIP/WHEP 地址。
+WHIP/WHEP 模式下，实际请求的地址固定为`http(s)://host:port/index/api/whep`(拉流)或`/index/api/whip`(推流)，并带上`app`、`stream`和 url 中的全部参数(例如鉴权参数)。因此不能填写任意第三方服务器的 WHIP/WHEP 地址。
+
+作为客户端时，媒体传输只支持 udp，不支持 webrtc over tcp。
 
 ### 拉流
 

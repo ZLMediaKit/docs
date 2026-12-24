@@ -28,6 +28,16 @@ o=...
 
 以上接口不校验 secret，推流和播放分别由`on_publish`、`on_play` hook 鉴权，参数见[RESTful API](/zh/guide/media_server/restful_api)。
 
+whip/whep 以及下文私有信令的请求地址都支持以下可选的 url 参数：
+
+| 参数            | 说明                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `preferred_tcp` | 是否优先使用 webrtc over tcp 模式，`1`为优先 tcp，`0`为优先 udp，默认取配置项`rtc.preferred_tcp`                   |
+| `cand_udp`      | 指定 answer sdp 中的 udp candidate，格式`ip:port`。服务器有多个 ip 或在 nat 内时，可以由客户端指定访问服务器的地址 |
+| `cand_tcp`      | 指定 answer sdp 中的 tcp candidate，格式同上                                                                       |
+
+例如：`http://127.0.0.1/index/api/whep?app=live&stream=test&preferred_tcp=1&cand_tcp=192.168.1.10:8000`
+
 本文后续篇幅为私有信令格式。
 
 ## 一、webrtc sdp 交换请求基本格式

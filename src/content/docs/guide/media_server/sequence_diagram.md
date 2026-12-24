@@ -14,7 +14,7 @@ sequenceDiagram
 
     Player ->> ZLMediaKit: Player requests rtsp/rtmp/http-flv/ws-flv playback
     ZLMediaKit ->> ZLMediaKit: Check if the stream exists
-    ZLMediaKit ->> Your Business Server: Stream does not exist, trigger web hook (stream_not_found) event
+    ZLMediaKit ->> Your Business Server: Stream does not exist, trigger web hook (on_stream_not_found) event
     Your Business Server ->> ZLMediaKit: Call RESTful API (addStreamProxy) to start pulling the stream
     ZLMediaKit ->> Camera: Start pulling the stream (support rtsp/rtmp)
     Camera -->> ZLMediaKit: Stream pulling successful, stream registered
@@ -23,7 +23,7 @@ sequenceDiagram
     Player ->> Player: Playback in progress...
     Player ->> Player: User closes the player...
     Player ->> ZLMediaKit: Playback ended
-    ZLMediaKit ->> Your Business Server: No viewers for the stream, trigger web hook (stream_none_reader) event
+    ZLMediaKit ->> Your Business Server: No viewers for the stream, trigger web hook (on_stream_none_reader) event
     Your Business Server -->> ZLMediaKit: Can close the stream pulling
     ZLMediaKit ->> Camera: Close the stream pulling
 ```
@@ -40,7 +40,7 @@ sequenceDiagram
 
     Player ->> ZLMediaKit: Player requests rtsp/rtmp/http-flv/ws-flv playback
     ZLMediaKit ->> ZLMediaKit: Check if the stream exists
-    ZLMediaKit ->> Your Business Server: Stream does not exist, trigger web hook (stream_not_found) event
+    ZLMediaKit ->> Your Business Server: Stream does not exist, trigger web hook (on_stream_not_found) event
     Your Business Server ->> Streaming Camera: Start streaming (via your private protocol to control the camera)
     Streaming Camera ->> ZLMediaKit: Start streaming (support rtsp/rtmp), stream registered
     ZLMediaKit ->> Player: Playback successful
@@ -48,7 +48,7 @@ sequenceDiagram
     Player ->> Player: Playback in progress...
     Player ->> Player: User closes the player...
     Player ->> ZLMediaKit: Playback ended
-    ZLMediaKit ->> Your Business Server: No viewers for the stream, trigger web hook (stream_none_reader) event
+    ZLMediaKit ->> Your Business Server: No viewers for the stream, trigger web hook (on_stream_none_reader) event
     Your Business Server -->> ZLMediaKit: Can close the stream pushing
     ZLMediaKit ->> Streaming Camera: Terminate the stream pushing
 ```

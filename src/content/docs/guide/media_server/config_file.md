@@ -4,392 +4,296 @@ sidebar:
   order: 2
 ---
 
-```ini
-#!!!! This configuration file is an example configuration file intended to inform the reader about the specific meanings and functions of each configuration item.
-#!!!! When executing cmake, this configuration file will be copied to the release/${operating_system_type}/${build_type} (e.g., release/linux/Debug) folder.
-#!!!! This folder (release/${operating_system_type}/${build_type}) is also the target path for generating executable programs. When executing the MediaServer process, it will default to load the config.ini file in the same directory as the configuration file.
-#!!!! If you modify this example configuration file (conf/config.ini), it will not be loaded by the MediaServer process because the MediaServer process defaults to loading release/${operating_system_type}/${build_type}/config.ini.
-#!!!! Of course, every time you execute cmake, this file will indeed be copied to release/${operating_system_type}/${build_type}/config.ini,
-#!!!! but it is generally recommended that you directly modify the release/${operating_system_type}/${build_type}/config.ini file. Modifying this file generally does not take effect unless you use the -c parameter to specify this file when running MediaServer.
+This page lists every MediaServer setting. The defaults come from the [sample configuration file](https://github.com/ZLMediaKit/ZLMediaKit/blob/master/conf/config.ini). For what the hook callbacks send and expect, see the [Web Hook API](/guide/media_server/web_hook_api).
 
-[api]
-# Whether to debug the HTTP API. When enabled, it will print the content and response of each HTTP request.
-apiDebug=1
-# Some sensitive HTTP APIs require a secret for access. If accessing through 127.0.0.1, the secret can be omitted.
-secret=035c73f7-bb6b-4889-a715-d9eb2d1925cc
-# Root directory for saving screenshots generated and obtained through the HTTP API (/index/api/getSnap).
-snapRoot=./www/snap/
-# Default snapshot image. When FFmpeg is started for screenshotting but the screenshot has not been generated yet, the default preset image can be returned.
-defaultSnap=./www/logo.png
+## Where the file lives
 
-[ffmpeg]
-# Path to the FFmpeg executable program, supports relative or absolute paths.
-bin=/usr/bin/ffmpeg
-# Command template for pulling and pushing streams with FFmpeg. This template allows setting some parameters for re-encoding.
-cmd=%s -re -i %s -c:a aac -strict -2 -ar 44100 -ab 48k -c:v libx264 -f flv %s
-# Command for generating snapshots with FFmpeg. The configuration can be modified to change the resolution or quality of the snapshots.
-snap=%s -i %s -y -f mjpeg -frames:v 1 %s
-# Path for FFmpeg logs. Leaving it empty will disable FFmpeg logging.
-# It can be a relative path (relative to the executable program directory) or an absolute path.
-log=./ffmpeg/ffmpeg.log
-# Automatic restart time (in seconds), default is 0, which means no automatic restart. It is mainly used to avoid synchronization issues caused by long-term FFmpeg pulling of streams.
-restart_sec=0
+- MediaServer loads `config.ini` from the folder of its executable. Use the `-c` option to load another file. If the file does not exist, it is created.
+- `conf/config.ini` in the source tree is only a sample. Running cmake copies it to `release/${OS type}/${build type}`, for example `release/linux/Debug`. Edit the copy there: changing the sample does not affect a running MediaServer.
+- Running cmake again overwrites that copy with the sample, so back up your changes first.
 
-# Switches related to protocol conversion; if the addStreamProxy API and on_publish hook response do not specify the protocol conversion parameters, these configuration items will be used.
-[protocol]
-# When converting protocols, whether to enable frame-level timestamp overlay.
-# 0: Use the absolute timestamp of the source video stream without any changes.
-# 1: Use the system timestamp when receiving data in ZLMediaKit (smoothed processing).
-# 2: Use the relative timestamp (increment) of the source video stream, with timestamp jump and rollback correction.
-modify_stamp=2
-# Whether to enable audio during protocol conversion.
-enable_audio=1
-# Add silent audio (ACC) when audio is disabled. This switch is invalid when audio is closed.
-add_mute_audio=1
-# Whether to directly close when there are no viewers (instead of returning close through the on_none_reader hook).
-# When this configuration is set to 1, if there are no viewers for this stream, the on_none_reader hook callback will not be triggered,
-# but the stream will be closed directly.
-auto_close=0
+## Changing settings
 
-# After a push is disconnected, it can reconnect and continue pushing within the timeout period, so that the player can continue playing.
-# Set it to 0 to disable this feature (disconnection of the push will immediately disconnect the player).
-# This parameter should not exceed the player's timeout period; unit: milliseconds.
-continue_push_ms=15000
+- Edit the file, then restart MediaServer. On Linux and macOS you can instead send the process a `SIGHUP` signal, which reloads the configuration file and the ssl certificates.
+- Call [setServerConfig](/guide/media_server/restful_api). The change is written to the configuration file at once. Parameters are named `section.setting`, for example `api.apiDebug=0`. For security, `ffmpeg.bin`, `ffmpeg.snap` and `api.downloadRoot` cannot be changed this way.
+- Settings that are only read at startup, such as listening ports, take effect after a restart.
 
-# Whether to enable conversion to HLS (MPEG-TS).
-enable_hls=1
-# Whether to enable conversion to HLS (fMP4).
-enable_hls_fmp4=0
-# Whether to enable MP4 recording.
-enable_mp4=0
-# Whether to enable conversion to RTSP/WebRTC.
-enable_rtsp=1
-# Whether to enable conversion to RTMP/FLV.
-enable_rtmp=1
-# Whether to enable conversion to HTTP-TS/WS-TS.
-enable_ts=1
-# Whether to enable conversion to HTTP-fMP4/WS-fMP4
-enable_fmp4=1
+:::caution[Default secret]
 
-# Whether to treat mp4 recording as a player
-mp4_as_player=0
-# Maximum duration of mp4 segments in seconds
-mp4_max_second=3600
-# Path to save mp4 recordings
-mp4_save_path=./www
+If `api.secret` is empty or still has the value from the sample file, MediaServer generates a random secret at startup and writes it back to the configuration file.
 
-# Path to save hls recordings
-hls_save_path=./www
+:::
 
-###### The following are protocol conversion switches. When testing the receiving and streaming performance of ZLMediaKit, please set the switches below to 1.
-###### If you don't need a certain protocol, you can set the corresponding switch to 1 to save resources (but it can still be played, although the experience for the first player may be slightly worse),
-###### If you want the best user experience for a certain protocol, please set the switch to 0 (the first player can start instantly without screen flickering).
-# Whether to generate hls protocol on-demand. If hls.segNum is configured as 0 (meaning hls recording), hls will always be generated regardless of this switch.
-hls_demand=0
-# Whether to generate rtsp[s] protocol on-demand
-rtsp_demand=0
-# Whether to generate rtmp[s], http[s]-flv, ws[s]-flv protocols on-demand
-rtmp_demand=0
-# Whether to generate http[s]-ts protocol on-demand
-ts_demand=0
-# Whether to generate http[s]-fmp4, ws[s]-fmp4 protocols on-demand
-fmp4_demand=0
+## [api]
 
-[general]
-# Whether to enable virtual hosting
-enableVhost=0
-# The hook.on_flow_report event will be triggered when a player or pusher is disconnected, indicating the amount of traffic used.
-# The flowThreshold parameter controls the threshold for triggering the hook.on_flow_report event. It will only be triggered when the traffic usage exceeds this threshold, in kilobytes.
-flowThreshold=1024
-# Maximum waiting time for playback, in milliseconds.
-# When playing a stream, if the stream does not exist,
-# ZLMediaKit will allow the player to wait for a maximum of maxStreamWaitMS milliseconds.
-# If the stream is successfully registered within this time, playback will start immediately.
-# Otherwise, the player will receive a response indicating that the stream was not found. This mechanism allows playback before pushing the stream.
-maxStreamWaitMS=15000
-# Maximum waiting time for triggering the hook.on_stream_none_reader event when a stream has no viewers, in milliseconds.
-# In conjunction with the hook.on_stream_none_reader event, it can automatically stop pulling or receiving streams when there are no viewers.
-streamNoneReaderDelayMS=20000
-# When replaying a stream agent, whether to delete the previous media stream data after successful reconnection.
-# If deleted, the playback will start from the beginning;
-# if not deleted, it will continue writing from where it left off (for HLS/MP4 recording, it will continue writing at the end of the previous file).
-resetWhenRePlay=1
-# Merge write buffer size in milliseconds. Merging write means that the server caches a certain amount of data before writing it to the socket at once, which can improve performance but increases latency.
-# When enabled, TCP_NODELAY will be disabled and MSG_MORE will be enabled.
-mergeWriteMS=0
-# Unique ID of the server, used to differentiate which server triggers the hook event.
-mediaServerId=your_server_id
+| Setting        | Default                                | Description                                                                                                                                                                       |
+| -------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apiDebug`     | `1`                                    | Enable HTTP API debugging. When enabled, it logs the content and responses of each HTTP request.                                                                                  |
+| `secret`       | `035c73f7-bb6b-4889-a715-d9eb2d1925cc` | Key for the HTTP API. Every endpoint that checks access needs it, even when called from 127.0.0.1.<br>Alternatively log in with the login endpoint and use the cookie afterwards. |
+| `snapRoot`     | `./www/snap/`                          | Root directory for saving snapshots generated via the `/index/api/getSnap` API.                                                                                                   |
+| `defaultSnap`  | `./www/logo.png`                       | Default placeholder image returned while FFmpeg is generating the actual snapshot.                                                                                                |
+| `downloadRoot` | `./www`                                | Root directories accessible via the `downloadFile` API. Separate multiple directories with semicolons (;).                                                                        |
 
-# Maximum waiting time for uninitialized tracks, in milliseconds. After the timeout, uninitialized tracks will be ignored.
-wait_track_ready_ms=10000
-# If a stream has only one track, maximum waiting time in milliseconds. If no data from other tracks is received after the timeout, it will be considered a single-track stream.
-# This waiting time is not applicable if the protocol metadata declares a specific number of tracks.
-wait_add_track_ms=3000
-# If a track is not ready, we cache frame data, but with a maximum number of frames to prevent memory overflow.
-unready_frame_cache=100
+## [ffmpeg]
 
-[hls]
-# Buffer size for writing HLS files, adjusting this parameter can improve file I/O performance
-fileBufSize=65536
-# Maximum duration of HLS segments
-segDur=2
-# Number of retained segments in the m3u8 index (typically 2-3 segments more than actually retained)
-# If set to 0, segments will not be deleted and will be saved for on-demand playback
-segNum=3
-# Number of segments retained on disk after being removed from the m3u8 file
-segRetain=5
-# Whether to broadcast a notification when HLS segments (ts/fmp4) are completed (on_record_ts)
-broadcastRecordTs=0
-# Delay for deleting live HLS files, in seconds, issue: #913
-deleteDelaySec=10
-# Whether to retain HLS files. This function is partially equivalent to segNum=0,
-# but the retained files will not be reflected in the m3u8 file.
-# 0 means not retaining, not effective
-# 1 means retaining, HLS files will not be deleted. If this function is enabled, be aware of disk size or manually clean up HLS files regularly.
-segKeep=0
+| Setting       | Default                                                                     | Description                                                                                                               |
+| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `bin`         | `/usr/bin/ffmpeg`                                                           | Path to the FFmpeg executable. Both relative and absolute paths are supported.                                            |
+| `cmd`         | `%s -re -i %s -c:a aac -strict -2 -ar 44100 -ab 48k -c:v libx264 -f flv %s` | FFmpeg command template for pulling and re-publishing streams (used to define re-encoding parameters).                    |
+| `snap`        | `%s -i %s -y -f mjpeg -frames:v 1 -an %s`                                   | FFmpeg command template for generating snapshots. Modify this to change resolution or quality.                            |
+| `log`         | `./ffmpeg/ffmpeg.log`                                                       | Path to the FFmpeg log file (relative or absolute). Leave empty to disable logging.                                       |
+| `restart_sec` | `0`                                                                         | Automatic restart interval in seconds (0 to disable). Helps prevent A/V desync caused by prolonged FFmpeg stream pulling. |
 
-[hook]
-# Whether to enable hook events, when enabled, both pulling and pushing streams require authentication
-enable=0
-# Traffic event used by player or streamer, leave blank to disable
-on_flow_report=https://127.0.0.1/index/hook/on_flow_report
-# HTTP file access authentication event, leave blank to disable authentication
-on_http_access=https://127.0.0.1/index/hook/on_http_access
-# Playback authentication event, leave blank to disable authentication
-on_play=https://127.0.0.1/index/hook/on_play
-# Publishing authentication event, leave blank to disable authentication
-on_publish=https://127.0.0.1/index/hook/on_publish
-# Recording of mp4 segments completed event
-on_record_mp4=https://127.0.0.1/index/hook/on_record_mp4
-# Recording of hls ts (or fmp4) segments completed event
-on_record_ts=https://127.0.0.1/index/hook/on_record_ts
-# RTSP playback authentication event, in this event, RTSP username and password are compared
-on_rtsp_auth=https://127.0.0.1/index/hook/on_rtsp_auth
-# Whether to enable exclusive RTSP authentication event, leave blank to disable RTSP authentication.
-# RTSP playback authentication also supports authentication through URL.
-# It is recommended to use URL parameter authentication uniformly.
-# After enabling exclusive RTSP authentication, on_play authentication event will no longer be triggered.
-on_rtsp_realm=https://127.0.0.1/index/hook/on_rtsp_realm
-# Remote telnet debugging authentication event
-on_shell_login=https://127.0.0.1/index/hook/on_shell_login
-# Live stream registration or deregistration event
-on_stream_changed=https://127.0.0.1/index/hook/on_stream_changed
-# Filter the protocol types of on_stream_changed hook, you can choose to only listen to certain interested protocols; leave blank to not filter protocols
-stream_changed_schemas=rtsp/rtmp/fmp4/ts/hls/hls.fmp4
-# Event for streams with no viewers, through this event, you can choose to close streams with no viewers. Use together with general.streamNoneReaderDelayMS option.
-on_stream_none_reader=https://127.0.0.1/index/hook/on_stream_none_reader
-# Event for stream not found during playback, by combining with hook.on_stream_none_reader event, on-demand streaming can be achieved
-on_stream_not_found=https://127.0.0.1/index/hook/on_stream_not_found
-# Server startup report, can be used to listen for server crash and restart events
-on_server_started=https://127.0.0.1/index/hook/on_server_started
-# Server exit report, triggered when the server exits normally
-on_server_exited=https://127.0.0.1/index/hook/on_server_exited
-# Server keep-alive report
-on_server_keepalive=https://127.0.0.1/index/hook/on_server_keepalive
-# Callback when sending rtp (startSendRtp) is stopped passively
-on_send_rtp_stopped=https://127.0.0.1/index/hook/on_send_rtp_stopped
-# RTP server timeout, no data received
-on_rtp_server_timeout=https://127.0.0.1/index/hook/on_rtp_server_timeout
+## [protocol]
 
-# Maximum waiting time for hook API response, in seconds
-timeoutSec=10
-# Interval for keepalive hook triggering, in seconds, float type
-alive_interval=10.0
-# Number of retries for failed hook notifications, positive integer. 0 means no retries, 1 means retry once, and so on
-retry=1
-# Hook notification failure retry delay, in seconds, float type
-retry_delay=3.0
+Protocol conversion default switches. Used if protocol conversions aren't specified via the `addStreamProxy` API or the `on_publish` webhook.
 
-[cluster]
-# Set the template for the source stream URL, similar to printf format. The first %s specifies the app, and the second %s specifies the stream_id.
-# The on_stream_not_found and on_stream_none_reader hooks will be invalid when the cluster mode is enabled.
-# The following types are supported for source tracing:
-# rtmp: rtmp://127.0.0.1:1935/%s/%s
-# rtsp: rtsp://127.0.0.1:554/%s/%s
-# hls: http://127.0.0.1:80/%s/%s/hls.m3u8
-# http-ts: http://127.0.0.1:80/%s/%s.live.ts
-# Multiple source URLs are supported, and different URLs are separated by semicolons (;)
-origin_url=
-# Total timeout duration for source tracing, in seconds, float type. If there are 3 source URLs, the timeout for each trace will be timeout_sec divided by 3.
-# The timeout for each trace should not exceed the general.maxStreamWaitMS configuration.
-timeout_sec=15
-# Number of retries for source tracing failure. Set to -1 for unlimited retries.
-retry_count=3
+| Setting            | Default      | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modify_stamp`     | `2`          | Frame-level timestamp override mode during protocol conversion:<br>- 0: Use absolute timestamp from the source (no modification).<br>- 1: Use ZLMediaKit system timestamp upon data reception (with smoothing).<br>- 2: Use relative timestamp increments, with correction for jumps and backwards drifts.                                                                                                                                                                                                        |
+| `enable_audio`     | `1`          | Whether to enable audio output during protocol conversion.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `add_mute_audio`   | `1`          | Whether to inject AAC silent audio (ignored if `enable_audio` is 0).                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `auto_close`       | `0`          | Whether to close an unwatched stream directly instead of relying on the `on_stream_none_reader` hook returning `close`.<br>If set to 1, an unwatched stream is closed at once. The `on_stream_none_reader` hook is still sent, but its reply is ignored.                                                                                                                                                                                                                                                          |
+| `continue_push_ms` | `15000`      | Defines a grace period (in milliseconds) allowing a disconnected publisher to reconnect and resume streaming.<br>During this period, active player connections are maintained rather than dropped.<br>Set to 0 to disable this feature, which means dropping a publisher will immediately disconnect all its current players.<br>This value must not exceed the player's configured timeout.                                                                                                                      |
+| `paced_sender_ms`  | `0`          | Smooth sending timer interval in milliseconds (0 to disable). Enabling this increases CPU and memory usage.<br>This solves the issue where unsteady upstream publishing causes ZLMediaKit's forwarding to also be unsteady.                                                                                                                                                                                                                                                                                       |
+| `enable_hls`       | `1`          | Whether to enable conversion to HLS (mpegts).                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `enable_hls_fmp4`  | `0`          | Whether to enable conversion to HLS (fmp4).                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `enable_mp4`       | `0`          | Whether to enable MP4 recording.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `enable_rtsp`      | `1`          | Whether to enable conversion to RTSP/WebRTC.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `enable_rtmp`      | `1`          | Whether to enable conversion to RTMP/FLV.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `enable_ts`        | `1`          | Whether to enable conversion to HTTP-TS/WS-TS.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `enable_fmp4`      | `1`          | Whether to enable conversion to HTTP-FMP4/WS-FMP4.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `mp4_as_player`    | `0`          | Whether to treat MP4 recording tasks as active stream viewers.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `mp4_max_second`   | `3600`       | Maximum duration of MP4 recording segments in seconds.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `mp4_save_path`    | `./mp4_root` | Directory path for saving MP4 recordings, store it outside the HTTP root directory to prevent unauthorized downloads.                                                                                                                                                                                                                                                                                                                                                                                             |
+| `hls_save_path`    | `./hls_root` | Directory path for saving HLS recordings, store it outside the HTTP root directory to prevent unauthorized downloads.                                                                                                                                                                                                                                                                                                                                                                                             |
+| `hls_demand`       | `0`          | On-demand protocol conversion switches. Set these to 1 during stream reception performance testing to save resources.<br>For unused protocols, setting them to 1 saves resources (with a slight startup delay for the first viewer).<br>For the best user experience (instant playback and no visual artifacts (glitches)), set them to 0.<br>Whether to generate HLS streams on demand. If `hls.segNum` is configured to 0 (implies HLS recording), HLS streams generate continuously regardless of this switch. |
+| `rtsp_demand`      | `0`          | Whether to generate RTSP[S] streams on demand.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `rtmp_demand`      | `0`          | Whether to generate RTMP[S], HTTP[S]-FLV, and WS[S]-FLV streams on demand.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `ts_demand`        | `0`          | Whether to generate HTTP[S]-TS streams on demand.                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `fmp4_demand`      | `0`          | Whether to generate HTTP[S]-FMP4 and WS[S]-FMP4 streams on demand.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
-[http]
-# HTTP server character encoding. Default is gb2312 on Windows.
-charSet=utf-8
-# HTTP connection timeout
-keepAliveSecond=30
-# Maximum number of bytes for the HTTP request body. If the POST body is too large, it is not suitable to cache the body in memory.
-maxReqSize=40960
-# 404 page content. Users can customize the 404 page.
-# notFound = <html><head><title>404 Not Found</title></head><body bgcolor="white"><center><h1>The resource you requested does not exist!</h1></center><hr><center>ZLMediaKit-4.0</center></body></html>
-# HTTP server listening port
-port=80
-# Root directory for the HTTP file server.
-# It can be a relative path (relative to the executable program directory) or an absolute path.
-rootPath=./www
-# Read file cache size for the HTTP file server, in bytes. Adjusting this parameter can optimize file I/O performance.
-sendBufSize=65536
-# HTTPS server listening port
-sslport=443
-# Whether to display the folder menu. Enabling this allows browsing of folders.
-dirMenu=1
-# Virtual directories. Separate virtual directory names and file paths with commas (,). Separate multiple configurations with semicolons (;).
-# For example, if assigned as app_a,/path/to/a;app_b,/path/to/b, then
-# accessing http://127.0.0.1/app_a/file_a corresponds to the file path /path/to/a/file_a
-# accessing http://127.0.0.1/app_b/file_b corresponds to the file path /path/to/b/file_b
-# Accessing other HTTP paths will correspond to file paths within rootPath.
-virtualPath=
-# Disable mmap caching for files with specified file extensions. Separate extensions with commas (,).
-# For example, if assigned as .mp4,.flv, then files with .mp4 and .flv extensions will not be cached.
-forbidCacheSuffix=
-# You can put the real client IP before the HTTP proxy in the HTTP header: https://github.com/ZLMediaKit/ZLMediaKit/issues/1388
-# Do not expose this key, as it may cause client IP forgery.
-forwarded_ip_header=
-# Allow all cross-origin requests by default
-allow_cross_domains=1
-# IP address whitelist for accessing HTTP API and HTTP file indexing. Leave it empty for no restrictions.
-allow_ip_range=::1,127.0.0.1,172.16.0.0-172.31.255.255,192.168.0.0-192.168.255.255,10.0.0.0-10.255.255.255
+## [general]
 
-[multicast]
-# The maximum multicast IP address for RTP multicast
-addrMax=239.255.255.255
-# The minimum multicast IP address for RTP multicast
-addrMin=239.0.0.0
-# Multicast UDP TTL
-udpTTL=64
+| Setting                          | Default          | Description                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enableVhost`                    | `0`              | Whether to enable virtual hosting.                                                                                                                                                                                                                                                                                                                          |
+| `flowThreshold`                  | `1024`           | When a player or publisher disconnects, it triggers the `hook.on_flow_report` event (an event reporting how much traffic was used).<br>The `flowThreshold` parameter controls the threshold for triggering the `hook.on_flow_report` event; it is only triggered when the used traffic exceeds this threshold, in KB.                                       |
+| `maxStreamWaitMS`                | `15000`          | Maximum playback wait time in milliseconds.<br>When a requested stream does not exist, ZLMediaKit delays the player for up to `maxStreamWaitMS`.<br>If the stream is successfully registered within this period, it immediately returns playback success.<br>Otherwise, it returns 'stream not found'. This mechanism enables 'play before push' workflows. |
+| `streamNoneReaderDelayMS`        | `20000`          | The continuous unwatched duration (in ms) required to trigger the `hook.on_stream_none_reader` event.<br>Combined with the `hook.on_stream_none_reader` event, this enables automatically stopping origin pulls or disconnecting publishers when a stream remains unwatched.                                                                                |
+| `resetWhenRePlay`                | `1`              | Whether to flush cached media data upon successfully reconnecting after an origin pull proxy disconnection. If flushed, the stream restarts cleanly.<br>If not flushed, the new data will append directly to the previous data (when recording HLS/MP4, it continues appending to the previous file).                                                       |
+| `mergeWriteMS`                   | `0`              | Write coalescing cache duration in ms. The server caches data up to this interval before writing to the socket in bulk, improving performance at the cost of slight latency.<br>Enabling this disables `TCP_NODELAY` and enables `MSG_MORE`.                                                                                                                |
+| `mediaServerId`                  | `your_server_id` | Unique server ID, used to distinguish which server it is when triggering a hook.                                                                                                                                                                                                                                                                            |
+| `wait_track_ready_ms`            | `10000`          | Maximum wait time (in ms) for uninitialized Tracks. After the timeout, any uninitialized Tracks will be ignored.                                                                                                                                                                                                                                            |
+| `wait_audio_track_data_ms`       | `1000`           | Maximum wait time (in ms) before an audio track receives its first data packet. If it times out and absolutely no audio data has been received, the audio Track is ignored.<br>This speeds up the ready time for certain packaged streams whose metadata falsely claims to include audio, but actually do not (e.g., GB28181 PS).                           |
+| `wait_add_track_ms`              | `3000`           | Maximum wait time (in ms) for additional tracks if a stream currently has only one.<br>If no data from other tracks is received within this timeout, it is considered a single-track stream.<br>This delay is bypassed if protocol metadata explicitly declares the track count.                                                                            |
+| `unready_frame_cache`            | `100`            | If a track is not ready, we first cache the frame data, but there is a maximum count limit to prevent memory overflow.                                                                                                                                                                                                                                      |
+| `broadcast_player_count_changed` | `0`              | Whether to enable broadcasting of viewership change events. Set to 1 to enable, set to 0 to disable.                                                                                                                                                                                                                                                        |
+| `listen_ip`                      | `::`             | Bound local network interface IP address.                                                                                                                                                                                                                                                                                                                   |
 
-[record]
-# Application name for MP4 recording or MP4 on-demand. Restricting the application name can prevent arbitrary on-demand requests.
-# On-demand files must be placed in this folder.
-appName=record
-# MP4 recording file write buffer size in bytes. Adjusting this parameter can improve file I/O performance.
-fileBufSize=65536
-# Amount of data streamed per request for MP4 on-demand, in milliseconds.
-# Reducing this value can make the streaming data smoother, while increasing it conserves CPU resources.
-sampleMS=500
-# Whether to write a secondary keyframe index into the header after MP4 recording is completed.
-fastStart=0
-# Whether to loop play the MP4 file for MP4 on-demand (rtsp/rtmp/http-flv/ws-flv).
-fileRepeat=0
+## [hls]
 
-[rtmp]
-# The RTMP handshake must be completed within this time, otherwise the server will disconnect the connection. Measured in seconds.
-handshakeSecond=15
-# RTMP timeout. If no data is received from the client within this time,
-# or if the TCP send buffer exceeds this time, the connection will be disconnected. Measured in seconds.
-keepAliveSecond=15
-# RTMP server listening port.
-port=1935
-# RTMPS server listening address.
-sslport=0
+| Setting             | Default | Description                                                                                                                                                                                                                                                                                                     |
+| ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fileBufSize`       | `65536` | Buffer size used when writing HLS segment files. Increasing this value can improve disk I/O performance.                                                                                                                                                                                                        |
+| `segDur`            | `2`     | Target maximum duration of a single HLS segment.                                                                                                                                                                                                                                                                |
+| `segNum`            | `3`     | Number of HLS segments retained within the m3u8 playlist index (actual chunks kept = this value + `segRetain`).<br>Set to 0 to retain all segments and record the full segment list in the m3u8 file.                                                                                                           |
+| `segDelay`          | `0`     | The segment delay count for HLS. If greater than 0, an `hls_delay.m3u8` variant playlist is generated; if 0, it will not be generated.                                                                                                                                                                          |
+| `segRetain`         | `5`     | Number of outdated HLS segments to keep on disk after removal from the m3u8 playlist.                                                                                                                                                                                                                           |
+| `broadcastRecordTs` | `0`     | Whether to broadcast HLS segment (TS/FMP4) completion notifications via `on_record_ts`.                                                                                                                                                                                                                         |
+| `deleteDelaySec`    | `10`    | Delay in seconds before deleting expired live HLS segments. Refer to issue: #913.                                                                                                                                                                                                                               |
+| `segKeep`           | `0`     | When enabled, the `m3u8` playlist functions as live media, but segment chunks are permanently preserved in storage for Video On Demand (VOD).<br>If either `segKeep` is 1 or `segDur` is 0, a `vod.m3u8` playlist is also generated in each segment's folder for VOD playback of that specific recorded period. |
+| `fastRegister`      | `0`     | If set to 1, the length of the first segment is forcibly set to exactly 1 GOP.<br>When the GOP is smaller than `segDur`, this can improve the initial startup (instant playback) speed.                                                                                                                         |
+| `fmp4SegExt`        | `.mp4`  | File extension for fMP4 HLS segment files, e.g. .mp4 or .m4s (the standard extension for fMP4 media segments).<br>The init segment is always init.mp4, and mpegts segments are always .ts.                                                                                                                      |
+| `programDateTime`   | `0`     | Whether to write the EXT-X-PROGRAM-DATE-TIME tag into the m3u8 playlist, marking the wall-clock time<br>of each segment's first sample, as a UTC ISO 8601 value with milliseconds (trailing Z).<br>Players can use it to align subtitle streams or mark event points. Refer to issue: #4769.                    |
 
-[rtp]
-# Audio Maximum Transmission Unit (MTU) size. This parameter limits the maximum number of bytes in RTP packets. It is recommended not to exceed 1400.
-# Increasing this value will significantly increase the latency of the live stream.
-audioMtuSize=600
-# Video Maximum Transmission Unit (MTU) size. This parameter limits the maximum number of bytes in RTP packets. It is recommended not to exceed 1400.
-videoMtuSize=1400
-# Maximum length limit of RTP packets, in kilobytes. It is mainly used to identify incorrect RTP packets when TCP context is disrupted.
-rtpMaxSize=10
-# When packaging RTP, the low-latency switch. It is disabled by default (set to 0). In the case of H.264 where one frame contains multiple slices (NAL units), enabling this may cause screen flickering.
-lowLatency=0
-# Whether to use the stap-a mode for H.264 RTP packetization (for compatibility with older versions of browsers) or to use the Single NAL unit packet per H.264 mode.
-# Some older RTSP devices do not support stap-a RTP. Setting this configuration to 0 can improve compatibility.
-h264_stap_a=1
+## [hook]
 
-[rtp_proxy]
-# Export debug data (including rtp/ps/h264) to this directory, leave blank to disable data export
-dumpDir=
-# UDP and TCP proxy servers, support rtp (must be ts or ps type) proxy
-port=10000
-# rtp timeout in seconds
-timeoutSec=15
-# Random port range, ensuring a minimum of 36 ports
-# This range also limits the udp port range of the rtsp server
-port_range=30000-35000
-# pt for rtp h264 payload
-h264_pt=98
-# pt for rtp h265 payload
-h265_pt=99
-# pt for rtp ps payload
-ps_pt=96
-# pt for rtp opus payload
-opus_pt=100
-# Whether to enable RtpSender's gop cache optimization for instant play experience, enabled by default
-# Set to 0 to save memory if startSendRtp related interfaces are not called
-gop_cache=1
+| Setting                  | Default                          | Description                                                                                                                                                                                                                                                                                      |
+| ------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `enable`                 | `0`                              | Whether to enable webhook events. When enabled, pushing and pulling streams requires authentication.                                                                                                                                                                                             |
+| `on_flow_report`         | empty                            | Player or publisher flow traffic event. Leave empty to disable.                                                                                                                                                                                                                                  |
+| `on_http_access`         | empty                            | HTTP file access authentication event. Leave empty to disable.                                                                                                                                                                                                                                   |
+| `on_play`                | empty                            | Playback authentication event. Leave empty to disable.                                                                                                                                                                                                                                           |
+| `on_publish`             | empty                            | Publishing authentication event. Leave empty to disable.                                                                                                                                                                                                                                         |
+| `on_record_mp4`          | empty                            | MP4 segment recording completion event.                                                                                                                                                                                                                                                          |
+| `on_record_ts`           | empty                            | HLS TS (or fmp4) segment recording completion event.                                                                                                                                                                                                                                             |
+| `on_rtsp_auth`           | empty                            | RTSP playback authentication event (used to verify RTSP username and password).                                                                                                                                                                                                                  |
+| `on_rtsp_realm`          | empty                            | Whether to enable a dedicated RTSP realm authentication event (leave empty to disable; URL-based auth remains supported).<br>We recommend standardizing on URL parameters; RTSP username/password auth is mostly for hardware devices.<br>Enabling this bypasses the standard `on_play` webhook. |
+| `on_shell_login`         | empty                            | Remote telnet debugging authentication event.                                                                                                                                                                                                                                                    |
+| `on_stream_changed`      | empty                            | Live stream registration or unregistration event.                                                                                                                                                                                                                                                |
+| `stream_changed_schemas` | `rtsp/rtmp/fmp4/ts/hls/hls.fmp4` | Filter the protocol types for the `on_stream_changed` hook to listen only to specific protocols. Leave empty to disable filtering.                                                                                                                                                               |
+| `on_stream_none_reader`  | empty                            | Triggered when a stream has no viewers. Combined with `general.streamNoneReaderDelayMS`, this enables closing unwatched streams.                                                                                                                                                                 |
+| `on_stream_not_found`    | empty                            | Triggered when a requested stream is not found. Combined with `hook.on_stream_none_reader`, this enables on-demand origin pulling.                                                                                                                                                               |
+| `on_server_started`      | empty                            | Server startup report. Useful for monitoring server crashes and restarts.                                                                                                                                                                                                                        |
+| `on_server_exited`       | empty                            | Server exit report, triggered when the server shuts down normally.                                                                                                                                                                                                                               |
+| `on_server_keepalive`    | empty                            | Server keep-alive reporting event.                                                                                                                                                                                                                                                               |
+| `on_send_rtp_stopped`    | empty                            | Callback triggered when RTP sending (`startSendRtp`) is passively closed.                                                                                                                                                                                                                        |
+| `on_rtp_server_timeout`  | empty                            | RTP server timeout event due to not receiving data.                                                                                                                                                                                                                                              |
+| `timeoutSec`             | `10`                             | Maximum wait time in seconds for Webhook API responses.                                                                                                                                                                                                                                          |
+| `alive_interval`         | `10.0`                           | Interval in seconds (float) for triggering the keep-alive webhook.                                                                                                                                                                                                                               |
+| `retry`                  | `1`                              | Webhook notification failure retry attempts. Must be a non-negative integer (0 to disable).                                                                                                                                                                                                      |
+| `retry_delay`            | `3.0`                            | Delay in seconds (float) between webhook retry attempts.                                                                                                                                                                                                                                         |
 
-[rtc]
-# rtc play and publish timeout in seconds
-timeoutSec=15
-# The visible IP of this machine to rtc clients, usually the public IP when acting as a server, can have multiple IPs separated by ','
-# Also supports environment variables starting with '$', such as "$EXTERN_IP"; please refer to: https://github.com/ZLMediaKit/ZLMediaKit/pull/1786
-externIP=
-# rtc udp server listening port, all rtc clients will transmit stun/dtls/srtp/srtcp data through this port
-# This port is multi-threaded and supports connection migration due to client network switching
-# Note that if the server is inside NAT and needs port mapping, the external mapped port must be consistent with this port
-port=8000
-# rtc tcp server listening port, in case udp is not available, tcp will be used to transmit data
-# This port is multi-threaded and supports connection migration due to client network switching
-# Note that if the server is inside NAT and needs port mapping, the external mapped port must be consistent with this port
-tcpPort = 8000
-# Set the remb bit rate, when non-zero, twcc is turned off and remb is turned on. This setting is effective for rtc publishing and can control the streaming quality
-# Currently, twcc automatic bitrate adjustment has been implemented and remb is closed to adjust the bitrate according to the real network conditions
-rembBitRate=0
-# Supported audio codec types for rtc, higher priority in front
-# The following example includes all supported audio codecs
-preferredCodecA=PCMU,PCMA,opus,mpeg4-generic
-# Supported video codec types for rtc, higher priority in front
-# The following example includes all supported video codecs
-preferredCodecV=H264,H265,AV1,VP9,VP8
+## [cluster]
 
-[srt]
-# srt play and publish timeout in seconds
-timeoutSec=5
-# srt udp server listening port, all srt clients will transmit srt data through this port
-# This port is multi-threaded and supports connection migration due to client network switching
-port=9000
-# Estimation parameter for latency cache in srt protocol, estimating rtt in handshake stage, then latencyMul*rtt becomes the maximum cache duration
-# The larger this parameter, the longer the waiting time for retransmission
-latencyMul=4
-# Packet buffer size
-pktBufSize=8192
+| Setting       | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `origin_url`  | empty   | Origin pull URL template (printf style: first `%s` is app, second `%s` is stream_id).<br>When cluster mode is enabled, the `on_stream_not_found` hook is no longer sent, and streams pulled from the origin are closed at once when nobody watches them, without the `on_stream_none_reader` hook.<br>Supported origin pull protocols:<br>RTMP mode: rtmp://127.0.0.1:1935/%s/%s<br>RTSP mode: rtsp://127.0.0.1:554/%s/%s<br>HLS mode: `http://127.0.0.1:80/%s/%s/hls.m3u8`<br>HTTP-TS mode: `http://127.0.0.1:80/%s/%s.live.ts`<br>Separate multiple origin servers with semicolons (;). |
+| `timeout_sec` | `15`    | Total origin pull timeout in seconds (float).<br>The single origin attempt timeout (total timeout divided by the number of origins) should not exceed `general.maxStreamWaitMS`.                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `retry_count` | `3`     | Failure retry attempts for origin pulling (-1 for infinite retries).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
+## [http]
 
-[rtsp]
-# Whether to use base64 or md5 for rtsp specific authentication
-authBasic=0
-# Whether the rtsp pull and push proxy is in direct proxy mode
-# When in direct proxy mode, it supports any encoding format, but it will cause the GOP cache unable to locate the I frame, which may cause screen flickering when starting broadcasting
-# And if it is pulling with tcp, if rtp is larger than mtu, it will not be able to use udp proxy
-# Suppose your pull source address is not 264 or 265 or AAC, then you can use direct proxy mode to support rtsp proxy
-# If you are doing rtsp push and pull, but playing with webrtc, it is also recommended to disable direct proxy mode,
-# because when in direct proxy mode, there may be no sps pps in rtp, which will prevent webrtc from playing; in addition, webrtc does not support Single NAL Unit Packets type rtp
-# Direct proxy mode for rtsp is enabled by default, rtmp is forced to enable direct proxy mode because it doesn't have these issues
-directProxy=1
-# The rtsp handshake must be completed within this time, otherwise the server will disconnect the connection, in seconds
-handshakeSecond=15
-# rtsp timeout, if no data is received from the client within this time,
-# or if the tcp send buffer exceeds this time, the connection will be disconnected, in seconds
-keepAliveSecond=15
-# RTSP server listening address
-port=554
-# RTSPS server listening address
-sslport=0
-# Whether to use low latency mode for RTSP forwarding. When enabled, RTP packets will not be cached, improving concurrency and reducing the latency of one frame.
-lowLatency=0
-# Force negotiation of RTP transmission method (0: TCP, 1: UDP, 2: MULTICAST, -1: no restriction)
-# When the client initiates an RTSP SETUP and the transport type is inconsistent with this configuration, return 461 Unsupported transport
-# Force the client to re-SETUP and switch to the corresponding protocol. Currently supported by FFMPEG and VLC.
-rtpTransportType=-1
-[shell]
-# Maximum buffer size for receiving requests from the telnet server in debug mode
-maxReqSize=1024
-# Telnet server listening port in debug mode
-port=0
-```
+| Setting               | Default                                                                                       | Description                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `charSet`             | `utf-8`                                                                                       | HTTP server character encoding.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `keepAliveSecond`     | `30`                                                                                          | HTTP connection timeout in seconds.                                                                                                                                                                                                                                                                                                                                                                                              |
+| `maxReqSize`          | `40960`                                                                                       | Maximum number of bytes for the HTTP request body. If the POST body is too large, it is not suitable to cache the body in memory.                                                                                                                                                                                                                                                                                                |
+| `maxUploadSize`       | `1073741824`                                                                                  | Maximum request body size streamed into a custom HttpBody; maxReqSize remains an in-memory buffering threshold                                                                                                                                                                                                                                                                                                                   |
+| `port`                | `80`                                                                                          | HTTP server listening port.                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `rootPath`            | `./www`                                                                                       | HTTP file server root directory (relative or absolute path).                                                                                                                                                                                                                                                                                                                                                                     |
+| `sendBufSize`         | `65536`                                                                                       | HTTP file server read cache size in bytes. Tweak to optimize file I/O performance.                                                                                                                                                                                                                                                                                                                                               |
+| `sslport`             | `443`                                                                                         | HTTPS server listening port.                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `dirMenu`             | `1`                                                                                           | Whether to enable directory browsing menus.                                                                                                                                                                                                                                                                                                                                                                                      |
+| `virtualPath`         | empty                                                                                         | Virtual directory mappings. Format: virtual_name,path;virtual_name,path (name and file path separated by ",", multiple mappings separated by ";").<br>For example, set `app_a,/path/to/a;app_b,/path/to/b` then:<br>Accessing `http://127.0.0.1/app_a/file_a` maps to `/path/to/a/file_a`.<br>Accessing `http://127.0.0.1/app_b/file_b` maps to `/path/to/b/file_b`, while other HTTP paths still map to files under `rootPath`. |
+| `forbidCacheSuffix`   | empty                                                                                         | Disables `mmap` caching for specific file extensions. Use `,` to separate multiple extensions.<br>Example: `.mp4,.flv` means files with these extensions bypass the `mmap` cache.                                                                                                                                                                                                                                                |
+| `forwarded_ip_header` | empty                                                                                         | Header name to trust for extracting the real client IP from an HTTP proxy request header. See: https://github.com/ZLMediaKit/ZLMediaKit/issues/1388<br>Do not expose this key, as it may lead to forged client IPs.                                                                                                                                                                                                              |
+| `allow_origins`       | `*`                                                                                           | Allowed cross-origin domain list, separated by ",". Set to \* to allow all origins.<br>Leave empty to deny any cross-origin request.<br>Example: `http://example.com`,`https://app.example.com`                                                                                                                                                                                                                                  |
+| `allow_ip_range`      | `::1,127.0.0.1,172.16.0.0-172.31.255.255,192.168.0.0-192.168.255.255,10.0.0.0-10.255.255.255` | IP whitelist ranges allowed to access the HTTP API and file indexes. Leave empty to allow any IP without restrictions.                                                                                                                                                                                                                                                                                                           |
 
-You can also refer to [HTTP-HOOK-API](/guide/media_server/web_hook_api) Supported by MediaServer for configuration related to hooks.
+## [multicast]
+
+| Setting   | Default           | Description                                   |
+| --------- | ----------------- | --------------------------------------------- |
+| `addrMax` | `239.255.255.255` | Maximum IP address for the multicast pool.    |
+| `addrMin` | `239.0.0.0`       | Minimum IP address for the multicast pool.    |
+| `udpTTL`  | `64`              | TTL (Time to Live) for multicast UDP packets. |
+
+## [record]
+
+| Setting       | Default  | Description                                                                                                                                         |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appName`     | `record` | Application name for MP4 recording/VOD. Restricting this prevents unauthorized VOD access.<br>VOD files must be placed within this specific folder. |
+| `fileBufSize` | `65536`  | MP4 recording write cache size in bytes. Tweak to optimize file I/O performance.                                                                    |
+| `sampleMS`    | `500`    | Duration (in ms) of MP4 data streamed per VOD transmission block.<br>Decreasing this value smooths transmission; increasing it saves CPU resources. |
+| `fastStart`   | `0`      | Whether to write a secondary keyframe index into the MP4 header after recording completes (fast start).                                             |
+| `fileRepeat`  | `0`      | Controls whether MP4 VOD playback (rtsp/rtmp/http-flv/ws-flv) loops the file when it reaches the end.                                               |
+| `enableFmp4`  | `0`      | Whether to use the fmp4 format for MP4 recording. Enables normal playback of interrupted recordings (e.g., due to power loss).                      |
+
+## [rtmp]
+
+| Setting           | Default | Description                                                                                                                                            |
+| ----------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `handshakeSecond` | `15`    | RTMP handshake timeout in seconds. The server drops the connection if not completed.                                                                   |
+| `keepAliveSecond` | `15`    | RTMP keep-alive timeout in seconds. Connections drop if no data from the client is received,<br>or if the TCP send buffer stall exceeds this duration. |
+| `port`            | `1935`  | RTMP server listening port.                                                                                                                            |
+| `sslport`         | `0`     | RTMPS server listening port.                                                                                                                           |
+| `directProxy`     | `1`     | Whether to enable direct proxy mode for RTMP.                                                                                                          |
+| `enhanced`        | `1`     | Whether RTMP packaging for H265/Opus/VP8/VP9/AV1 uses the Enhanced RTMP standard (1) or the domestic extended standard (0).                            |
+
+## [rtp]
+
+| Setting        | Default | Description                                                                                                                                                                                                                                  |
+| -------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `audioMtuSize` | `600`   | Audio MTU size (restricts max RTP payload in bytes). We recommend keeping this &lt;= 1400.<br>Increasing this value significantly increases live streaming latency.                                                                          |
+| `videoMtuSize` | `1400`  | Video MTU size (restricts max RTP payload in bytes). We recommend keeping this &lt;= 1400.                                                                                                                                                   |
+| `rtpMaxSize`   | `10`    | Max RTP packet length in KB. Mainly used to identify receiving wrong RTP packets when TCP stream contexts are corrupted.                                                                                                                     |
+| `lowLatency`   | `0`     | Low-latency mode for RTP packaging (disabled by default). Enabling this for H.264 video with multiple slices per frame may cause visual artifacts (glitches).                                                                                |
+| `h264_stap_a`  | `1`     | Whether H.264 RTP packaging uses the `stap-a` mode (for older WebRTC browser compatibility) or the `Single NAL unit packet per H.264` mode.<br>Set this to 0 to improve compatibility with legacy RTSP devices that do not support `stap-a`. |
+
+## [rtp_proxy]
+
+| Setting                  | Default       | Description                                                                                                                                                                                                                                                          |
+| ------------------------ | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dumpDir`                | empty         | Directory for exporting debugging data (rtp/ps/h264). Leave empty to disable.                                                                                                                                                                                        |
+| `port`                   | `10000`       | UDP/TCP proxy server listening port. Supports RTP proxying (must be TS or PS).                                                                                                                                                                                       |
+| `timeoutSec`             | `15`          | RTP timeout in seconds.                                                                                                                                                                                                                                              |
+| `port_range`             | `30000-35000` | Random port range (ensure at least 36 ports).<br>This also restricts the UDP port range for the RTSP server.                                                                                                                                                         |
+| `h264_pt`                | `98`          | RTP payload type (PT) for H.264.                                                                                                                                                                                                                                     |
+| `h265_pt`                | `99`          | RTP payload type (PT) for H.265.                                                                                                                                                                                                                                     |
+| `ps_pt`                  | `96`          | RTP payload type (PT) for PS.                                                                                                                                                                                                                                        |
+| `opus_pt`                | `100`         | RTP payload type (PT) for Opus.                                                                                                                                                                                                                                      |
+| `gop_cache`              | `1`           | Whether to pre-enable GOP caching for `startSendRtp` and `startRecord` to optimize instant playback for cascaded streams. Enabled by default, caching 1 GOP.<br>If these functions are unused, set to 0 to save memory; to cache multiple GOPs, increase this value. |
+| `rtp_g711_dur_ms`        | `100`         | Audio duration (in ms) per packet when packaging G.711 RTP for GB standards. Defaults to 100 ms (range: 20~180ms per gb28181-2016, c.2.4).<br>A multiple of 20 is recommended; the program auto-rounds to the nearest multiple.                                      |
+| `udp_recv_socket_buffer` | `4194304`     | 4\*1024\*1024=4196304<br>Socket buffer size for receiving UDP data.                                                                                                                                                                                                  |
+| `merge_frame`            | `1`           | Whether to wait for the next frame after parsing PS/TS to verify frame completeness. Improves compatibility but may increase latency.                                                                                                                                |
+
+## [rtc]
+
+| Setting                | Default                        | Description                                                                                                                                                                                                                                                                                 |
+| ---------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `signalingPort`        | `0`                            | WebRTC signaling server port.                                                                                                                                                                                                                                                               |
+| `signalingSslPort`     | `0`                            | SSL port of the WebRTC signaling server.                                                                                                                                                                                                                                                    |
+| `icePort`              | `0`                            | STUN/TURN server port.                                                                                                                                                                                                                                                                      |
+| `iceTcpPort`           | `0`                            | TCP port of the STUN/TURN server.                                                                                                                                                                                                                                                           |
+| `enableTurn`           | `1`                            | Whether to enable TURN services on the STUN/TURN ports.                                                                                                                                                                                                                                     |
+| `iceTransportPolicy`   | `0`                            | ICE transport policy: 0 (No restrictions, default), 1 (Relay forwarding only), 2 (P2P direct connection only).                                                                                                                                                                              |
+| `iceSessionTimeoutSec` | `60`                           | UDP ICE session idle timeout in seconds; set to 0 to disable.                                                                                                                                                                                                                               |
+| `iceUfrag`             | `ZLMediaKit`                   | ICE user name for the STUN/TURN service.                                                                                                                                                                                                                                                    |
+| `icePwd`               | `ZLMediaKit`                   | ICE password for the STUN/TURN service.                                                                                                                                                                                                                                                     |
+| `datachannel_echo`     | `1`                            | Whether WebRTC Datachannel echoes received data (used for testing).                                                                                                                                                                                                                         |
+| `max_stun_retry`       | `7`                            | Maximum number of retries for a STUN request.                                                                                                                                                                                                                                               |
+| `port_range`           | `49152-65535`                  | Port range allocated for TURN services.                                                                                                                                                                                                                                                     |
+| `timeoutSec`           | `15`                           | Timeout in seconds for RTC stream publishing and playback.                                                                                                                                                                                                                                  |
+| `externIP`             | empty                          | IP address(es) visible to RTC clients (typically public IPs). Separate multiple IPs with commas (',').<br>Leave empty to auto-acquire network card IPs. Also supports env vars starting with `$`, e.g., `"$EXTERN_IP"`; please refer to: https://github.com/ZLMediaKit/ZLMediaKit/pull/1786 |
+| `interfaces`           | empty                          | If specified, the ICE server binds the socket to this specific network card.<br>Solves binding issues on machines with Elastic Public IPs that cannot directly bind the public IP.<br>Supports environment variables starting with `$`, e.g., `"$PRIVATE_IP"`.                              |
+| `port`                 | `8000`                         | RTC UDP server listening port. Handles STUN/DTLS/SRTP/SRTCP data for all RTC clients.<br>Multi-threaded and supports connection migration during client network switching.<br>Note: For deployment behind a NAT, the external mapped port MUST match this port exactly.                     |
+| `tcpPort`              | `8000`                         | RTC TCP server listening port. Used as a fallback if UDP is unreachable.<br>Multi-threaded and supports connection migration during client network switching.<br>Note: For deployment behind a NAT, the external mapped port MUST match this port exactly.                                  |
+| `rembBitRate`          | `0`                            | REMB bitrate threshold. Non-zero values disable TWCC and enable REMB (effective for RTC publishing to control picture quality).<br>ZLMediaKit natively supports automatic TWCC bitrate adjustment; disabling REMB allows rates to adjust naturally based on actual network conditions.      |
+| `preferredCodecA`      | `PCMA,PCMU,opus,mpeg4-generic` | Supported RTC audio codecs (listed in descending priority).                                                                                                                                                                                                                                 |
+| `preferredCodecV`      | `H264,H265,AV1,VP9,VP8`        | Supported RTC video codecs (listed in descending priority).                                                                                                                                                                                                                                 |
+| `start_bitrate`        | `0`                            | WebRTC start bitrate.                                                                                                                                                                                                                                                                       |
+| `max_bitrate`          | `0`                            | WebRTC maximum bitrate.                                                                                                                                                                                                                                                                     |
+| `min_bitrate`          | `0`                            | WebRTC minimum bitrate.                                                                                                                                                                                                                                                                     |
+| `maxRtpCacheMS`        | `5000`                         | NACK receiver / RTP sender queue (ZLM sending RTC streams).<br>Maximum length of the RTP retransmission cache queue in ms.                                                                                                                                                                  |
+| `maxRtpCacheSize`      | `2048`                         | Maximum length of the RTP retransmission cache queue in packet count.                                                                                                                                                                                                                       |
+| `nackMaxSize`          | `2048`                         | NACK sender / RTP receiver queue (ZLM receiving RTC streams).<br>Maximum number of video rtp sort cache                                                                                                                                                                                     |
+| `nackMaxMS`            | `3000`                         | Video jitter buffer maximum latency, in milliseconds                                                                                                                                                                                                                                        |
+| `jitterAudioMaxCache`  | `10`                           | Maximum number of audio rtp sort cache                                                                                                                                                                                                                                                      |
+| `jitterAudioMaxJump`   | `5`                            | Audio jitter buffer maximum rtp packet jump                                                                                                                                                                                                                                                 |
+| `jitterAudioMaxMS`     | `300`                          | Audio jitter buffer maximum latency, in milliseconds                                                                                                                                                                                                                                        |
+| `nackMaxCount`         | `15`                           | Maximum number of NACK retransmission requests.                                                                                                                                                                                                                                             |
+| `nackIntervalRatio`    | `1.0`                          | NACK retransmission frequency (multiple of RTT).                                                                                                                                                                                                                                            |
+| `nackRtpSize`          | `8`                            | Number of RTP packets in a video NACK packet. Lower values make NACK responses more sensitive.                                                                                                                                                                                              |
+| `nackAudioRtpSize`     | `4`                            | Number of RTP packets in an audio NACK packet. Lower values make NACK responses more sensitive.                                                                                                                                                                                             |
+| `bfilter`              | `0`                            | Whether to attempt filtering out B-frames.                                                                                                                                                                                                                                                  |
+| `preferred_tcp`        | `0`                            | Whether to prioritize WebRTC over TCP mode.                                                                                                                                                                                                                                                 |
+
+## [srt]
+
+| Setting      | Default | Description                                                                                                                                                                     |
+| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `timeoutSec` | `5`     | Timeout in seconds for SRT stream publishing and playback.                                                                                                                      |
+| `port`       | `9000`  | SRT UDP server listening port. Handles SRT data for all clients.<br>Multi-threaded and supports connection migration during client network switching.                           |
+| `latencyMul` | `4`     | SRT protocol delay buffer estimation parameter. Handshake estimated `RTT * latencyMul` sets the maximum buffer duration. Larger values increase wait times for retransmissions. |
+| `pktBufSize` | `8192`  | Packet buffer size.                                                                                                                                                             |
+| `passPhrase` | empty   | SRT UDP server password (leave empty to disable encryption).                                                                                                                    |
+
+## [rtsp]
+
+| Setting            | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `authBasic`        | `0`     | Whether RTSP dedicated authentication uses base64 or md5.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `directProxy`      | `1`     | Whether to enable direct proxy mode for RTSP pulling/publishing.<br>Direct proxying supports any codec but bypasses GOP cache I-frame detection, potentially causing initial visual artifacts.<br>Furthermore, if pulling via TCP, an RTP payload exceeding the MTU will make UDP proxying unusable.<br>Assuming your pull source format is not H264, H265, or AAC, you can use direct proxy mode to support RTSP proxying.<br>If you are pulling/pushing via RTSP but playing via WebRTC, it is also recommended to disable direct proxy mode;<br>this is because direct proxies may drop SPS/PPS (preventing WebRTC playback), and WebRTC does not support `Single NAL Unit Packets` RTP.<br>RTSP direct proxy is enabled by default. RTMP natively enforces direct proxying because it lacks these issues. |
+| `handshakeSecond`  | `15`    | RTSP handshake timeout in seconds. The server drops the connection if not completed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `keepAliveSecond`  | `15`    | RTSP keep-alive timeout in seconds. Connections drop if no data is received or if the TCP send buffer stalls for this duration.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `port`             | `554`   | RTSP server listening port.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `sslport`          | `0`     | RTSPS server listening port.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `lowLatency`       | `0`     | Whether RTSP forwarding uses low-latency mode. Skips RTP packet caching to improve concurrency and reduce latency by one frame.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `rtpTransportType` | `-1`    | Force RTP transport negotiation type (0: TCP, 1: UDP, 2: MULTICAST, -1: No limits).<br>When the client initiates RTSP SETUP, if the transport type conflicts with this configuration, it returns `461 Unsupported transport`.<br>This forces the client to re-SETUP and switch to the corresponding protocol. Currently supports FFmpeg and VLC.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+
+## [shell]
+
+| Setting      | Default | Description                                                  |
+| ------------ | ------- | ------------------------------------------------------------ |
+| `maxReqSize` | `1024`  | Maximum buffer size accepted by the debugging Telnet server. |
+| `port`       | `0`     | Debugging Telnet server listening port.                      |
+
+## [onvif]
+
+Used for ONVIF search.
+
+| Setting | Default | Description                            |
+| ------- | ------- | -------------------------------------- |
+| `port`  | `3702`  | Port used to search for ONVIF devices. |

@@ -2,19 +2,19 @@
 title: rtmp push stream performance test
 ---
 
-## 一、测试环境
+## 1. Test environment
 
-- 测试日期：2022/5/18
-- 代码版本：git hash: c7d7999f
-- cpu： Intel(R) Xeon(R) Gold 6148 CPU @ 2.40GHz
-- 操作系统：CentOS release 6.3 (Final)
-- 内存：16GB
-- 网卡：127.0.0.1
-- 测试码流: [200kbps.768x320.flv](https://raw.githubusercontent.com/ossrs/srs/develop/trunk/doc/source.200kbps.768x320.flv)
-- 编译器：gcc (GCC) 8.2.0
-- zlmediakit 编译类型：Release
-- malloc 库：ptmalloc(未开启 jemalloc)
-- config.ini 配置文件修改(主要开启合并写、按需转协议)：
+- Test date: 2022/5/18
+- Code version: git hash: c7d7999f
+- cpu: Intel(R) Xeon(R) Gold 6148 CPU @ 2.40GHz
+- Operating system: CentOS release 6.3 (Final)
+- Memory: 16GB
+- Network card: 127.0.0.1
+- Test stream: [200kbps.768x320.flv](https://raw.githubusercontent.com/ossrs/srs/develop/trunk/doc/source.200kbps.768x320.flv)
+- Compiler: gcc (GCC) 8.2.0
+- zlmediakit build type: Release
+- malloc library: ptmalloc (jemalloc not enabled)
+- Changes to the config.ini configuration file (mainly enabling merged write and on-demand protocol conversion):
 
 ```patch
 diff --git a/conf/config.ini b/conf/config.ini
@@ -22,65 +22,65 @@ index c2d4613f..99ce5c84 100644
 --- a/conf/config.ini
 +++ b/conf/config.ini
 @@ -51,12 +51,12 @@ addMuteAudio=1
- #如果不删除将会接着上一次的数据继续写(录制hls/mp4时会继续在前一个文件后面写)
+ #If not deleted, writing continues after the previous data (when recording hls/mp4, it keeps writing at the end of the previous file)
  resetWhenRePlay=1
- #是否默认推流时转换成hls，hook接口(on_publish)中可以覆盖该设置
+ #Whether to convert to hls on push by default; the hook (on_publish) can override this setting
 -publishToHls=1
 +publishToHls=0
- #是否默认推流时mp4录像，hook接口(on_publish)中可以覆盖该设置
+ #Whether to record mp4 on push by default; the hook (on_publish) can override this setting
  publishToMP4=0
- #合并写缓存大小(单位毫秒)，合并写指服务器缓存一定的数据后才会一次性写入socket，这样能提高性能，但是会提高延时
- #开启后会同时关闭TCP_NODELAY并开启MSG_MORE
+ #Merged write buffer size (in ms). Merged write means the server buffers some data and then writes it to the socket in one go. This improves performance but increases latency
+ #When enabled, TCP_NODELAY is also disabled and MSG_MORE is enabled
 -mergeWriteMS=0
 +mergeWriteMS=300
- #全局的时间戳覆盖开关，在转协议时，对frame进行时间戳覆盖
- #该开关对rtsp/rtmp/rtp推流、rtsp/rtmp/hls拉流代理转协议时生效
- #会直接影响rtsp/rtmp/hls/mp4/flv等协议的时间戳
+ #Global switch for timestamp overwriting: frame timestamps are overwritten during protocol conversion
+ #The switch applies to protocol conversion of rtsp/rtmp/rtp pushes and rtsp/rtmp/hls pull proxies
+ #It directly affects the timestamps of rtsp/rtmp/hls/mp4/flv and other protocols
 @@ -72,15 +72,15 @@ enable_audio=1
- ###### 如果某种协议你想获取最好的用户体验，请置0(第一个播放者可以秒开，且不花屏)
+ ####### If you want the best user experience for a protocol, set it to 0 (the first player gets an instant first frame without artifacts)
 
- #hls协议是否按需生成，如果hls.segNum配置为0(意味着hls录制)，那么hls将一直生成(不管此开关)
+ #Whether hls is generated on demand; if hls.segNum is set to 0 (which means hls recording), hls is always generated (regardless of this switch)
 -hls_demand=0
 +hls_demand=1
- #rtsp[s]协议是否按需生成
+ #Whether rtsp[s] is generated on demand
 -rtsp_demand=0
 +rtsp_demand=1
- #rtmp[s]、http[s]-flv、ws[s]-flv协议是否按需生成
+ #Whether rtmp[s], http[s]-flv and ws[s]-flv are generated on demand
 -rtmp_demand=0
 +rtmp_demand=1
- #http[s]-ts协议是否按需生成
+ #Whether http[s]-ts is generated on demand
 -ts_demand=0
 +ts_demand=1
- #http[s]-fmp4、ws[s]-fmp4协议是否按需生成
+ #Whether http[s]-fmp4 and ws[s]-fmp4 are generated on demand
 -fmp4_demand=0
 +fmp4_demand=1
 ```
 
-- 推流命令:
+- Push command:
 
 ```bash
 ffmpeg -stream_loop -1 -re -i ~/Downloads/source.200kbps.768x320.flv -acodec copy -vcodec copy -f flv  rtmp://ip:port/live/test
 ```
 
-## 二、rtmp 推流性能测试(1 万路)
+## 2. rtmp push stream performance test (10000 streams)
 
-- 推流命令：
+- Push command:
 
 ```bash
-#加大文件描述符个数
+#Increase the number of file descriptors
 ulimit -n 102400
-#启动1万个rtmp推流
+#Start 10000 rtmp push streams
 ./test_bench_push -i rtmp://127.0.0.1/live/test -c 10000 -o rtmp://127.0.0.1/live/push
 ```
 
-- top 信息：
+- top output:
 
-![图片](https://user-images.githubusercontent.com/11495632/169197952-9a042459-a3fe-4b48-903b-4aa0095dfe77.png)
+![image](https://user-images.githubusercontent.com/11495632/169197952-9a042459-a3fe-4b48-903b-4aa0095dfe77.png)
 
-- perf top 信息：
+- perf top output:
 
-![图片](https://user-images.githubusercontent.com/11495632/169198018-1a823b57-4e9f-4331-950d-329178c40de8.png)
+![image](https://user-images.githubusercontent.com/11495632/169198018-1a823b57-4e9f-4331-950d-329178c40de8.png)
 
-- nload 信息(平均 2.16Gb/s)：
+- nload output (average 2.16Gb/s):
 
-![图片](https://user-images.githubusercontent.com/11495632/169198085-5c4278f1-c4dc-421a-992c-aac94d090479.png)
+![image](https://user-images.githubusercontent.com/11495632/169198085-5c4278f1-c4dc-421a-992c-aac94d090479.png)

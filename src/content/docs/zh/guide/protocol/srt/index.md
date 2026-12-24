@@ -16,7 +16,7 @@ title: SRT
 
 ## 使用
 
-zlm 中的 srt 根据 streamid 来确定是推流还是拉流，来确定 vhost,app,streamid(ZLM 中的)、
+zlm 中的 srt 根据 streamid 来确定是推流还是拉流，并确定 vhost,app,streamid(ZLM 中的)。
 
 srt 中的 streamid 为 `#!::key1=value1,key2=value2,key3=value4......`
 
@@ -60,7 +60,7 @@ streamid = test
 
 ```ini
 [srt]
-#srt播放推流、播放超时时间,单位秒
+#srt推流、播放超时时间,单位秒
 timeoutSec=5
 #srt udp服务器监听端口号，0为不开启
 port=9000

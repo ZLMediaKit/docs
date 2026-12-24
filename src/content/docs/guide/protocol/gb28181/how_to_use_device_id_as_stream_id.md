@@ -1,21 +1,32 @@
 ---
-title: GB28181怎么用设备ID作为流ID
+title: How to use the device ID as the stream ID in GB28181
 ---
 
-为了支持 RTP 流的识别(与摄像头 ID 产生关联), 必须通过 `源地址` 或 `ssrc` 或 `本地端口号` 来区分.
+To identify an RTP stream (and link it to the camera ID), you have to tell streams apart by `source address`, `ssrc` or `local port number`.
 
-但是在 issue #338 里面有开发者反馈，有些设备不支持设置 ssrc，ssrc 一直为 0.
+But in issue #338, developers reported that some devices cannot set the ssrc, and the ssrc is always 0.
 
-而源地址端口也会一直变，RTP 推流前 SIP 服务器也不知道摄像头推流端口(甚至 IP 都不知道) 那么区分流只通过源地址也不现实,
-因为一个局域网内也可能多个设备, 如果 ZLMediaKit 在公网,那么这些流的 IP 是一致的,而端口是随机的,根本没法跟摄像头 ID 对应起来.
+The source address and port also keep changing. Before the RTP push, the SIP server does not know the port that the camera pushes from (it does not even know the IP address). So telling streams apart by source address alone is not realistic either,
+because there can be several devices in one LAN. If ZLMediaKit is on the public network, these streams have the same IP address and random ports, and there is no way to match them with camera IDs.
 
-所以为了实现 RTP 推流参数的流 ID 与摄像头 ID 产生关联，就基本只剩下`本地端口号`这条路了，这就意味着一个端口只能接受一个流。
+So to link the stream ID of an RTP push with the camera ID, basically only the `local port number` is left. This means that one port can receive only one stream.
 
-在不指定流 ID 时，ZLMediaKit 的行为跟之前完全一样，单端口支持多流，ssrc 作为 stream id。
+When you do not specify a stream ID, ZLMediaKit behaves exactly as before: one port supports several streams, and the ssrc is the stream ID.
 
-如果指定了该端口绑定的流 ID，那么该端口只能接收一路流。
+If you specify the stream ID bound to the port, the port can receive only one stream.
 
-以下是关键代码：
+You can now do this with the `openRtpServer` API of the [restful api](/guide/media_server/restful_api). Pass the device ID in the `stream_id` parameter:
+
+```bash
+curl "http://127.0.0.1/index/api/openRtpServer?secret=035c73f7-bb6b-4889-a715-d9eb2d1925cc&port=0&tcp_mode=1&stream_id=34020000001320000001"
+# Response: {"code": 0, "port": 30000}
+```
+
+Tell the device the returned port through SIP. The pushed stream is then `rtp/34020000001320000001`.
+
+If you can only use a single port, the stream ID is still the ssrc in hexadecimal. You can return the `stream_replace` field in the `on_publish` hook to replace it with the device ID (the SIP server has to keep the mapping between ssrc and device ID itself).
+
+The key code is shown below (screenshots of an early version, they only illustrate the principle and do not fully match the current source code):
 
 ![image](/images/how_to_use_device_id_as_stream_id_1.png)
 

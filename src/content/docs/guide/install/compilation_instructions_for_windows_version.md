@@ -2,103 +2,100 @@
 title: Building Instructions for Windows
 ---
 
-Below are the instructions for building `ZLMediaKit` on Windows using [scoop](https://github.com/lukesampson/scoop) + [vcpkg](https://github.com/microsoft/vcpkg).
+# Building on Windows with scoop + vcpkg
 
-- `scoop`: A package installation manager for Windows command-line.
-- `vcpkg`: A C++ library manager initiated by Microsoft, which includes many commonly used open-source libraries.
+This is one way to build `ZLMediaKit` on Windows with [scoop](https://github.com/lukesampson/scoop) + [vcpkg](https://github.com/microsoft/vcpkg).
 
-Since these tools can be used from the command line, they enable convenient automation and integration. We recommend giving them a try.
+- `scoop`: a package installation manager for the Windows command line.
+- `vcpkg`: a C++ library manager started by Microsoft. It has many common open-source libraries.
 
-**Please note that the following steps have only been tested on Windows 10 and may not work on other Windows versions.**
+Both work on the command line, so automation is very easy. We recommend that you try them.
 
-**Unless specified otherwise, all operations should be performed in PowerShell command line.**
+**The following steps are tested only on Windows 10. No other Windows version is tested, and we do not guarantee that they work on other versions.**
+
+**Unless stated otherwise, do all of the following in the PowerShell command line.**
 
 ## Installing Build Dependencies using scoop and vcpkg
 
 ### Download and Install scoop, and use scoop to install dependency tools
 
-The following steps are for installing the dependency tools `cmake` and `ninja` (optional but recommended) using scoop. If you already have them installed, you can skip these steps.
+The following steps install the tools `cmake` and `ninja` (optional, but recommended). If you already have them, you can skip these steps.
 
-For detailed instructions, please refer to the official scoop documentation. Below are the summarized steps:
+For details, see the official website. Only the short steps are listed here.
 
-1. Set the environment variable `SCOOP` to configure the download and installation directory for `scoop` (including the managed software packages). Run the following command:
+1. Set the environment variable `SCOOP`. It sets the download and installation directory of `scoop` (including the packages that it manages):
 
    ```sh
    $env:SCOOP = 'C:\work\develop\scoop'
    ```
 
-2. Allow the execution of PowerShell scripts for the current user by running the following command:
+1. Allow the current user to run `powershell` scripts:
 
    ```sh
    Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
    ```
 
-3. Install `scoop` by running the following command:
+1. Install `scoop`:
 
    ```sh
    iwr -useb get.scoop.sh | iex
    ```
 
-4. Add the `extras` software repository to `scoop` by running the following command:
+1. Add the `extras` software repository to `scoop`:
 
    ```sh
    scoop bucket add extras
    ```
 
-5. Install `cmake` and `ninja` by running the following command:
+1. Install `cmake` and `ninja`:
 
    ```sh
    scoop install cmake ninja
    ```
 
-For convenience, you should set `C:\work\develop\scoop` as the value for the `SCOOP` environment variable and append `C:\work\develop\scoop\shims` to the `PATH` environment variable. You can search for the appropriate method to do this.
+For later use, set the environment variable `SCOOP` to `C:\work\develop\scoop` and append `C:\work\develop\scoop\shims` to the environment variable `PATH`. Look up how to do this.
 
 ### Download and Configure vcpkg, and use vcpkg to install library dependencies
 
-The following steps are for installing the required library dependencies, including `openssl` and `libsrtp`. Other optional dependencies (e.g., `ffmpeg`) should also be installable but have not been tested yet.
+The following steps install the required libraries: `openssl`, `libsrtp` and `usrsctp` (optional, for WebRTC DataChannel). You should also be able to install other optional dependencies (such as `ffmpeg`), but this is not tested yet.
 
-For detailed usage of `vcpkg`, please refer to the [official documentation](https://github.com/microsoft/vcpkg).
+For how to use `vcpkg`, see the [official documentation](https://github.com/microsoft/vcpkg) and the [Chinese version of the official documentation](https://github.com/microsoft/vcpkg/blob/master/README_zh_CN.md).
 
-1. Download `vcpkg`, which includes various configuration scripts and build scripts for open-source libraries. Assume the download path is `C:\work\develop`. Run the following command:
+1. Download `vcpkg`. It includes configuration scripts and build scripts for open-source libraries. Assume that the download path is `C:\work\develop`, and run:
 
    ```sh
    git clone https://github.com/microsoft/vcpkg
    ```
 
-2. Download the precompiled `vcpkg` package manager by running the following command:
+1. Download the precompiled `vcpkg` package manager:
 
    ```sh
    .\vcpkg\bootstrap-vcpkg.bat -disableMetrics
    ```
 
-3. Build `openssl` by running the following command:
+1. Build `openssl`:
 
    ```sh
    .\vcpkg\vcpkg.exe install --triplet=x64-windows-static openssl
    ```
 
-4. Build `libsrtp` with `ENABLE_OPENSSL` enabled. Edit `C:\work\develop\vcpkg\ports\libsrtp\portfile.cmake` and modify `vcpkg_configure_cmake` as follows:
-
-   ```cmake
-   vcpkg_configure_cmake(
-     SOURCE_PATH ${SOURCE_PATH}
-     PREFER_NINJA
-     OPTIONS
-       -DENABLE_OPENSSL:BOOL=ON
-   )
-   ```
-
-   Then, build `libsrtp` by running the following command:
+1. Build `libsrtp`. You need to enable its `openssl` feature:
 
    ```sh
-   .\vcpkg\vcpkg.exe install --triplet=x64-windows-static libsrtp
+   .\vcpkg\vcpkg.exe install --triplet=x64-windows-static "libsrtp[openssl]"
+   ```
+
+1. Build `usrsctp` (optional):
+
+   ```sh
+   .\vcpkg\vcpkg.exe install --triplet=x64-windows-static usrsctp
    ```
 
 ## Building
 
-Open the developer command prompt for vs2015/2017/2019 from the Start menu. If you can't find the 64-bit version based on `powershell`, you can use the `cmd` version first, and then switch to `powershell` by running the `powershell` command.
+First run `git submodule update --init` in the source directory to pull the submodules. Then open the developer command prompt of vs2019/2022 from the Start menu. The `powershell` version is not an x64 environment by default. Open the x64 `cmd` version first, and then run `powershell` in it to switch.
 
-1. Build ZLMediaKit by running the following PowerShell commands:
+1. Build ZLMediaKit
 
    ```powershell
    mkdir build
@@ -107,27 +104,33 @@ Open the developer command prompt for vs2015/2017/2019 from the Start menu. If y
    $VCPKG_INSTALL_PATH = 'C:\work\develop\vcpkg\installed\x64-windows-static'
 
    $CMAKE_OPTIONS = @(
-       "-GCodeBlocks - Ninja"
+       "-GNinja"
        "-DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo"
        "-DCMAKE_C_COMPILER:STRING=cl.exe"
        "-DCMAKE_CXX_COMPILER:STRING=cl.exe"
        "-DCMAKE_TOOLCHAIN_FILE:FILEPATH=$VCPKG_CMAKE"
        "-DCMAKE_PREFIX_PATH:FILEPATH=$VCPKG_INSTALL_PATH"
-       "-DVCPKG_TARGET_TRIPLET:STRING=x86-windows-static"
-       "-DENABLE_WEBRTC:BOOL=ON"
+       "-DVCPKG_TARGET_TRIPLET:STRING=x64-windows-static"
    )
    cmake .. @CMAKE_OPTIONS
    cmake --build . --target all
    ```
 
-To compile a 64-bit program and link `openssl`, you also need to link `Crypt32.lib` and `ws2_32.lib`. Normally, when executing `cmake .. @CMAKE_OPTIONS`, you should see similar output like this:
+The built programs are in the `release/windows/RelWithDebInfo` directory.
+
+If you do not use Ninja, you can also build with the default Visual Studio generator (run in the source directory):
+
+```powershell
+cmake -B build -DCMAKE_TOOLCHAIN_FILE=C:\work\develop\vcpkg\scripts\buildsystems\vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
+In this case the executables are in `release/windows/Release/Release`. `config.ini`, `default.pem` and `www` are one level up in `release/windows/Release`. Copy them next to the executables.
+
+When you build a 64-bit program, linking `openssl` also requires `Crypt32.lib` and `ws2_32.lib`. Normally, `cmake .. @CMAKE_OPTIONS` prints output like this:
 
 ```
 found library:C:/work/develop/vcpkg/installed/x64-windows-static/lib/libssl.lib;C:/work/develop/vcpkg/installed/x64-windows-static/lib/libcrypto.lib;Crypt32.lib;ws2_32.lib,ENABLE_OPENSSL defined
 ```
 
-If `Crypt32.lib` and `ws2_32.lib` are not present, you can manually modify the `CMakeLists.txt` file to resolve the issue (search for `OPENSSL_LIBRARIES` to find the corresponding location).
-
-```cmake
-list(APPEND LINK_LIB_LIST ${OPENSSL_LIBRARIES} Crypt32.lib ws2_32.lib)
-```
+If `Crypt32` symbols are missing at link time, add `-DOPENSSL_USE_STATIC_LIBS=ON` when you run `cmake`. You do not need to change `CMakeLists.txt`.

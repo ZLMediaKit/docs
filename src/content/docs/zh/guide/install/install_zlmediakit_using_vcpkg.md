@@ -40,6 +40,14 @@ git clone https://github.com/microsoft/vcpkg
   ./vcpkg/vcpkg install zlmediakit
   ```
 
+  macOS 下如果 vcpkg 安装的 openssl 与 homebrew 安装的 openssl 冲突，可以先把 homebrew 的头文件目录改名，安装完再恢复：
+
+  ```bash
+  mv /opt/homebrew/include/openssl /opt/homebrew/include/openssl_back
+  ./vcpkg/vcpkg install zlmediakit
+  mv /opt/homebrew/include/openssl_back /opt/homebrew/include/openssl
+  ```
+
 - 安装全部特性 zlmediakit(包括 webrtc datachannel)
 
   ```bash

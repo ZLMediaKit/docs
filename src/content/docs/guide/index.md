@@ -19,29 +19,29 @@ title: Guide
 
 ## Project Features
 
-- Developed with C++11, avoiding the use of raw pointers, providing stable and reliable code with superior performance.
-- Supports multiple protocols (RTSP/RTMP/HLS/HTTP-FLV/WebSocket-FLV/GB28181/HTTP-TS/WebSocket-TS/HTTP-fMP4/WebSocket-fMP4/MP4/WebRTC), and protocol conversion.
-- Developed with multiplexing/multithreading/asynchronous network IO models, providing excellent concurrency performance and supporting massive client connections.
-- The code has undergone extensive stability and performance testing, and has been extensively used in production environments.
-- Supports all major platforms, including linux, macos, ios, android, and windows.
-- Supports multiple instruction set platforms, such as x86, arm, risc-v, mips, Loongson, and Shenwei.
-- Provides ultra-fast startup, extremely low latency ([within 500 milliseconds, and can be as low as 100 milliseconds](/reference/test/delay_test)), and excellent user experience.
-- Provides a comprehensive standard [C API](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/api/include) that can be used as an SDK or called by other languages.
-- Provides a complete [MediaServer](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/server) server, which can be deployed directly as a commercial server without additional development.
-- Provides a complete [restful api](/guide/media_server/restful_api) and [web hook](/guide/media_server/web_hook_api), supporting rich business logic.
-- Bridges the video surveillance protocol stack and the live streaming protocol stack, and provides comprehensive support for RTSP/RTMP.
-- Fully supports H265/H264/AAC/G711/OPUS.
-- Provides complete functions, including clustering, on-demand protocol conversion, on-demand push/pull streams, playback before publishing, and continuous publishing after disconnection.
-- Provides ultimate performance, supporting 10W-level players on a single machine and 100Gb/s-level IO bandwidth capability.
-- Provides ultimate user experience with [exclusive features](/reference/documents/exclusive_features).
+- Developed with C++11 and avoids raw pointers. The code is stable and reliable, with high performance.
+- Supports multiple protocols (RTSP/RTMP/HLS/HTTP-FLV/WebSocket-FLV/GB28181/HTTP-TS/WebSocket-TS/HTTP-fMP4/WebSocket-fMP4/MP4/WebRTC/SRT/DASH) and conversion between them.
+- Developed with multiplexing, multithreading and asynchronous network IO. It has high concurrency performance and supports a massive number of client connections.
+- The code has passed long and extensive stability and performance tests, and has been used in commercial production for a long time.
+- Supports all platforms: linux, macos, ios, android and windows.
+- Supports instruction set platforms such as x86, arm, risc-v, mips, Loongson and Sunway.
+- Supports instant playback start and very low latency ([within 500 ms, as low as 100 ms](/reference/test/delay_test)).
+- Provides a complete standard [C API](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/api/include) that you can use as an SDK or call from other languages.
+- Provides a complete [MediaServer](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/server) server that you can deploy directly as a commercial server without any development.
+- Provides a complete [restful api](/guide/media_server/restful_api) and [web hook](/guide/media_server/web_hook_api) that support rich business logic.
+- Connects the video surveillance protocol stack with the live streaming protocol stack, with complete support for RTSP/RTMP.
+- Fully supports H265/H264/AAC/G711/OPUS, and supports codecs such as MP3/VP8/VP9/AV1.
+- Complete functions, including clustering, on demand protocol conversion, on demand push and pull, playing before pushing, and continue pushing after a disconnect.
+- Extreme performance: 100,000-level players and 100 Gb/s-level IO bandwidth on a single machine.
+- Excellent experience: [exclusive features](/reference/documents/exclusive_features)
 - [Who is using zlmediakit?](https://github.com/ZLMediaKit/ZLMediaKit/issues/511)
-- Fully supports IPv6 networks.
+- Fully supports ipv6 networks
 
 ## Project Positioning
 
 - Cross-platform streaming media solution for mobile and embedded systems.
 - Commercial-grade streaming media server.
-- Network programming secondary development SDK.
+- SDK for secondary development in network programming.
 
 ## Feature List
 
@@ -55,10 +55,10 @@ flowchart TD
     A[RTMP] -->|PUSH OR PULL| B(Incoming streaming protocol)
     AA[RTSP] -->|PUSH OR PULL| B
     AAA[HTTP-TS/HTTP-FLV/HLS] -->|PULL| B
-    AAAA[HTTP-MP4] -->|PULL| B
+    AAAA[MP4 file] -->|LOAD| B
     GB28181[GB28181] -->|PUSH| B
-    WEBRTC[WEBRTC] -->|PUSH| B
-    SRT[SRT] -->|PUSH| B
+    WEBRTC[WEBRTC] -->|PUSH OR PULL| B
+    SRT[SRT] -->|PUSH OR PULL| B
     EHOME[EHOME] -->|PUSH| B
     INPUT_OTHER[Other protocol] -->|PULL VIA FFMPEG| B
     B --> C{ZLMediaKit}
@@ -74,9 +74,12 @@ flowchart TD
     LIVESTREAM-->HLS_LIVE(HLS-TS/HLS-FMP4 Live)
     LIVESTREAM-->TS_LIVE(TS Live)
     LIVESTREAM-->FMP4_LIVE(FMP4 Live)
+    LIVESTREAM-->DASH_LIVE(DASH Live)
     PUSHSTREAM-->RTSP_PUSH(RTSP)
     PUSHSTREAM-->RTMP_PUSH(RTMP)
     PUSHSTREAM-->GB28181_PUSH(GB28181)
+    PUSHSTREAM-->SRT_PUSH(SRT)
+    PUSHSTREAM-->WEBRTC_PUSH(WEBRTC)
     FLV_LIVE-->RTMP_P(RTMP)
     FLV_LIVE-->HTTP_FLV_P(HTTP-FLV)
     FLV_LIVE-->WEBSOCKET_FLV_P(WEBSOCKET-FLV)
@@ -86,132 +89,137 @@ flowchart TD
     FMP4_LIVE-->WEBSOCKET_FMP4_P(WEBSOCKET-FMP4)
 ```
 
-- RTSP\[S\]
+- RTSP\[S]
 
-  - RTSP\[S\] server, supports RTMP/MP4/HLS to RTSP\[S\] conversion, supports devices such as Amazon Echo Show
-  - RTSP\[S\] player, supports RTSP proxy, supports generating silent audio
-  - RTSP\[S\] push client and server
-  - Supports four RTP transmission modes: `rtp over udp` `rtp over tcp` `rtp over http` `rtp multicast`
-  - Server/client fully supports Basic/Digest authentication, asynchronous configurable authentication interface
-  - Supports H265 encoding
-  - The server supports RTSP pushing (including `rtp over udp` and `rtp over tcp`)
-  - Supports H264/H265/AAC/G711/OPUS/MJPEG encoding. Other encodings can be forwarded but cannot be converted to protocol
+  - RTSP\[S] server, supports RTMP/MP4/HLS to RTSP\[S] conversion, supports devices such as Amazon echo show
+  - RTSP\[S] player, supports RTSP proxy, supports generating silent audio
+  - RTSP\[S] push client and server
+  - Supports the four RTP transport modes `rtp over udp` `rtp over tcp` `rtp over http` `rtp multicast`
+  - Server and client fully support Basic/Digest login authentication, with a fully asynchronous and configurable authentication interface
+  - Supports H265
+  - The server supports RTSP push (including `rtp over udp` and `rtp over tcp`)
+  - Supports the H264/H265/AAC/G711/OPUS/MJPEG/MP3/VP8/VP9/AV1/MP2 codecs. Other codecs can be forwarded but cannot go through protocol conversion
 
-- RTMP\[S\]
+- RTMP\[S]
 
-  - RTMP\[S\] playback server, supports RTSP/MP4/HLS to RTMP conversion
-  - RTMP\[S\] publishing server, supports recording and publishing streams
-  - RTMP\[S\] player, supports RTMP proxy, supports generating silent audio
-  - RTMP\[S\] push client
-  - Supports http\[s\]-flv live streaming server
-  - Supports http\[s\]-flv live streaming player
+  - RTMP\[S] playback server, supports RTSP/MP4/HLS to RTMP conversion
+  - RTMP\[S] publishing server, supports recording of published streams
+  - RTMP\[S] player, supports RTMP proxy, supports generating silent audio
+  - RTMP\[S] push client
+  - Supports http\[S] -flv live server
+  - Supports http\[S] -flv live player
   - Supports websocket-flv live streaming
-  - Supports H264/H265/AAC/G711/OPUS encoding. Other encodings can be forwarded but cannot be converted to protocol
+  - Supports the H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1 codecs. Other codecs can be forwarded but cannot go through protocol conversion
   - Supports [RTMP-H265](https://github.com/ksvc/FFmpeg/wiki)
   - Supports [RTMP-OPUS](/reference/resources/rtmp_support_for_h265_and_opus)
-  - Supports [enhanced-rtmp(H265)](https://github.com/veovera/enhanced-rtmp)
+  - Supports [enhanced-rtmp(H265/VP8/VP9/AV1/OPUS)](https://github.com/veovera/enhanced-rtmp)
 
 - HLS
-
-  - Supports HLS file(mpegts/fmp4) generation and comes with an HTTP file server
-  - Through cookie tracking technology, it can simulate HLS playback as a long connection, which can achieve HLS on-demand pulling, playback statistics, and other businesses
-  - Supports HLS player and can pull HLS to rtsp/rtmp/mp4
-  - Supports H264/H265/AAC/G711/OPUS encoding
-
+  - Supports generating HLS files (mpegts/fmp4), with a built-in HTTP file server
+  - With cookie tracking, HLS playback can be treated like a long connection, which makes on demand HLS pull, playback statistics and similar functions possible
+  - Supports an HLS player, supports pulling HLS and converting it to rtsp/rtmp/mp4
+  - Supports DASH live output based on fmp4 segments (`dash.mpd`, requires `enable_hls_fmp4`)
+  - Supports the H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1/MP2 codecs
+  - Supports multi-track mode (see "Others" below)
 - TS
-
-  - Supports http\[s\]-ts live streaming
-  - Supports ws\[s\]-ts live streaming
-  - Supports H264/H265/AAC/G711/OPUS encoding
-
+  - Supports http\[S] -ts live streaming
+  - Supports ws\[S] -ts live streaming
+  - Supports the H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1/MP2 codecs
+  - Supports multi-track mode (see "Others" below)
 - fMP4
 
-  - Supports http\[s\]-fmp4 live streaming
-  - Supports ws\[s\]-fmp4 live streaming
-  - Supports H264/H265/AAC/G711/OPUS/MJPEG encoding
+  - Supports http\[S] -fmp4 live streaming
+  - Supports ws\[S] -fmp4 live streaming
+  - Supports the H264/H265/AAC/G711/OPUS/MJPEG/MP3/VP8/VP9/AV1/MP2 codecs
+  - Supports multi-track mode (see "Others" below)
 
-- http\[s\] and WebSocket
+- HTTP\[S] and WebSocket
 
   - The server supports `directory index generation`, `file download`, `form submission requests`
-  - The client provides `file downloader (supports resume breakpoint)`, `interface requestor`, `file uploader`
-  - Complete HTTP API server, which can be used as a web backend development framework
-  - Supports cross-domain access
-  - Supports http client/server cookie
+  - The client provides a `file downloader (with resume support)`, an `API requester` and a `file uploader`
+  - Complete HTTP API server, which you can use as a web backend development framework
+  - Supports cross-origin access
+  - Supports http client and server cookies
   - Supports WebSocket server and client
-  - Supports http file access authentication
+  - Supports authentication for http file access
 
-- GB28181 and RTP Streaming
+- GB28181 and RTP push
 
-  - Supports UDP/TCP RTP (PS/TS/ES) streaming server, which can be converted to RTSP/RTMP/HLS and other protocols
-  - Supports RTSP/RTMP/HLS and other protocol conversion to RTP streaming client, supports TCP/UDP mode, provides corresponding RESTful API, supports active and passive modes
-  - Supports H264/H265/AAC/G711/OPUS encoding
-  - Supports ES/PS/TS/EHOME RTP streaming
-  - Supports ES/PS RTP forwarding
+  - Supports a UDP/TCP RTP (PS/TS/ES) push server, which can convert to protocols such as RTSP/RTMP/HLS
+  - Supports an rtp push client that converts from protocols such as RTSP/RTMP/HLS, supports TCP/UDP mode, provides the corresponding restful api, and supports active and passive modes
+  - Supports the H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1 codecs
+  - Supports es/ps/ts/ehome rtp push
+  - Supports es/ps rtp relay push
   - Supports GB28181 active pull mode
-  - Supports two-way voice intercom
+  - Supports two-way voice talk
 
-- MP4 VOD and Recording
-
-  - Supports recording as FLV/HLS/MP4
-  - Supports MP4 file playback for RTSP/RTMP/HTTP-FLV/WS-FLV, supports seek
-  - Supports H264/H265/AAC/G711/OPUS encoding
-
+- MP4 VOD playback and recording
+  - Supports recording to FLV/HLS/MP4
+  - RTSP/RTMP/HTTP-FLV/WS-FLV support VOD playback of MP4 files, with seek
+  - HTTP-TS/HTTP-fMP4/WebRTC can also play MP4 files on demand
+  - Supports the H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1 codecs
+  - Supports multi-track mode (see "Others" below)
 - WebRTC
-  - Supports WebRTC streaming and conversion to other protocols
+  - Supports WebRTC push and conversion to other protocols
   - Supports WebRTC playback and conversion from other protocols to WebRTC
-  - Supports two-way echo testing
-  - Supports simulcast streaming
-  - Supports uplink and downlink RTX/NACK packet loss retransmission
-  - **Supports single-port, multi-threaded, and client network connection migration (unique in the open source community)**.
-  - Supports TWCC RTCP dynamic rate control
-  - Supports REMB/PLI/SR/RR RTCP
-  - Supports RTP extension parsing
-  - Supports GOP buffer and instant WebRTC playback
-  - Supports data channels
-  - Supports WebRTC over TCP mode
-  - Excellent NACK and jitter buffer algorithms with outstanding packet loss resistance
-  - Supports WHIP/WHEP protocols
+  - Supports two-way echo test
+  - Supports simulcast push
+  - Supports uplink and downlink rtx/nack packet loss retransmission
+  - **Supports single port, multithreading and client network connection migration (the only one in open source)**.
+  - Supports TWCC rtcp dynamic bitrate adjustment
+  - Supports remb/pli/sr/rr rtcp
+  - Supports rtp extension parsing
+  - Supports GOP buffering, so webrtc playback starts instantly
+  - Supports datachannel
+  - Supports webrtc over tcp mode
+  - Very good nack and jitter buffer algorithms with excellent resistance to packet loss
+  - Supports the whip/whep protocols
+  - Codec negotiation priority is set with `rtc.preferredCodecA` and `rtc.preferredCodecV` (default PCMA/PCMU/OPUS/AAC and H264/H265/AV1/VP9/VP8)
+  - [Supports ice-full, pulling and pushing as a webrtc client, and p2p mode](https://github.com/ZLMediaKit/ZLMediaKit/blob/master/webrtc/USAGE.md)
 - [SRT support](/guide/protocol/srt)
+
+  - Supports an SRT push and playback server (ts container)
+  - Supports pulling and pushing as an SRT client
+
 - Others
-  - Supports rich RESTful APIs and webhook events
-  - Supports simple Telnet debugging
-  - Supports hot reloading of configuration files
-  - Supports traffic statistics, stream authentication, and other events
-  - Supports virtual hosts for isolating different domain names
-  - Supports on-demand streaming and automatic shutdown of streams with no viewers
-  - Supports pre-play before streaming to increase the rate of timely stream openings
-  - Provides a complete and powerful C API SDK
-  - Supports FFmpeg stream proxy for any format
-  - Supports HTTP API for real-time screenshot generation and return
-  - Supports on-demand demultiplexing and protocol conversion, reducing CPU usage by only enabling it when someone is watching
-  - Supports cluster deployment in traceable mode, with RTSP/RTMP/HLS/HTTP-TS support for traceable mode and HLS support for edge stations and multiple sources for source stations (using round-robin tracing)
-  - Can reconnect to streaming after abnormal disconnection in RTSP/RTMP/WebRTC pushing within a timeout period, with no impact on the player.
+  - Supports rich restful api and web hook events
+  - Multiple tracks: each stream has at most 2 tracks by default (`max_track`, can be adjusted in the `on_publish` hook); at most 16 for mp4 VOD playback and for pulled HLS/TS streams
+  - Supports simple telnet debugging (off by default, enable it with `shell.port`)
+  - Supports hot reloading of the configuration file and ssl certificates (send the `SIGHUP` signal on non-Windows platforms)
+  - Supports events such as traffic statistics and push/pull authentication
+  - Supports virtual hosts, which can isolate different domain names
+  - Supports on demand pull, and stops pulling automatically when nobody is watching
+  - Supports playing before pushing, which increases the success rate of opening the picture when a push has just started
+  - Provides a complete and powerful c api sdk
+  - Supports an FFmpeg pull proxy for streams of any format
+  - Supports an http api that generates and returns real-time snapshots
+  - Supports demuxing and protocol conversion on demand: protocol conversion starts only when someone is watching, which lowers CPU usage
+  - Supports cluster deployment in origin pull mode. Origin pull supports rtsp/rtmp/hls/http-ts/http-flv, edge servers support hls, and there can be several origin servers (pulled in round robin)
+  - After an rtsp/rtmp/webrtc push is disconnected abnormally, it can reconnect and continue pushing within the timeout, and players do not notice
 
 ## How to build
 
-It is recommended to compile on Ubuntu or macOS. Compiling on Windows is cumbersome, and some features are not compiled by default.
-[For details, please refer to Quick Start](/tutorial)
+**Before you build, be sure to read the wiki carefully and follow [Quick Start](/tutorial)!!!**
 
 ## How to use
 
-You have three ways to use ZLMediaKit, namely:
+You can use ZLMediaKit in three ways:
 
-- 1. Use c api as sdk, please refer to [here](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/api/include).
-- 2. Used as an independent streaming media server. If you don’t want to do c/c++ development, you can refer to [restful api](/guide/media_server/restful_api) and [web hook](/guide/media_server/web_hook_api).
-- 3. If you want to do c/c++ development and add business logic to increase functions, you can refer to the [test program] here (https://github.com/ZLMediaKit/ZLMediaKit/tree/master/tests).
+- 1. Use the c api as an SDK, see [here](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/api/include).
+- 2. Use it as a standalone streaming media server. If you do not want to do c/c++ development, see [restful api](/guide/media_server/restful_api) and [web hook](/guide/media_server/web_hook_api).
+- 3. If you want to do c/c++ development and add business logic and functions, see the [test programs](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/tests) here.
 
 ## Docker image
 
-You can download the compiled image from Docker Hub and start it:
-
-This image is automatically compiled and pushed for github continuous integration, keeping it up to date with the code (master branch)
+You can download a prebuilt image from Docker Hub and start it:
 
 ```bash
-docker run -id -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 -p 10000:10000 -p 10000:10000/udp -p 8000:8000/udp -p 9000:9000/udp zlmediakit/zlmediakit:master
+#This image is built and pushed automatically by github continuous integration and stays up to date with the code (master branch)
+docker run -id -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 -p 10000:10000 -p 10000:10000/udp -p 8000:8000 -p 8000:8000/udp -p 9000:9000/udp zlmediakit/zlmediakit:master
 ```
 
-You can also compile the image according to the Dockerfile:
+You can also build the image from the Dockerfile:
 
 ```bash
-bash build_docker_images.sh
+bash build_docker_images.sh -t build -m Release
 ```

@@ -117,7 +117,7 @@ flowchart TD
 - HLS
   - 支持 HLS 文件(mpegts/fmp4)生成，自带 HTTP 文件服务器
   - 通过 cookie 追踪技术，可以模拟 HLS 播放为长连接，可以实现 HLS 按需拉流、播放统计等业务
-  - 支持 HLS 播发器，支持拉流 HLS 转 rtsp/rtmp/mp4
+  - 支持 HLS 播放器，支持拉流 HLS 转 rtsp/rtmp/mp4
   - 支持基于 fmp4 切片输出 DASH 直播(`dash.mpd`，需开启`enable_hls_fmp4`)
   - 支持 H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1/MP2 编码
   - 支持多轨道模式(见下方“其他”)

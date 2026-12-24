@@ -65,7 +65,8 @@ rtsp、rtmp 推流默认采用直接代理模式(`rtsp.directProxy`、`rtmp.dire
 
 - 虚拟主机默认关闭(`general.enableVhost=0`)，此时所有流都属于`__defaultVhost__`，url 中的域名和`vhost`参数不影响查找流。本文中带`somedomain.com`的写法需要设置`general.enableVhost=1`。
 - 默认配置文件中`rtsp.sslport`和`rtmp.sslport`为 0(不监听)，使用 rtsps、rtmps 前需要设置端口(惯用值分别为 322、19350)。https、wss 使用`http.sslport`(默认 443)。
-  :::
+
+:::
 
 如果有一个`RtmpMediaSource`，它的 4 元组分别为 `rtmp(RtmpMediaSource固定为rtmp)`、`somedomain.com`、`live`、`0`
 那么播放这个流媒体源的 url 对应为:
@@ -165,6 +166,15 @@ ZLMediaKit 的点播一般通过 mp4 文件来实现，推荐大家使用 http m
   - `srt://somedomain.com:9000?streamid=#!::h=somedomain.com,r=record/0.mp4`
 - 如果开启了虚拟主机，那么点播文件需要放置在 `www/somedomain.com/record/0.mp4`。
 - ZLMediaKit 录制的 mp4 文件位于`mp4_save_path/record/应用名/流ID/日期/文件名.mp4`，点播 url 形如`rtmp://somedomain.com/record/live/0/2026-01-01/2026-01-01-10-00-00-0.mp4`。
+- 支持文件夹点播：点播路径是文件夹时，会加载该文件夹(包括子文件夹)下所有 mp4 文件，按路径的字典顺序依次播放，体验跟单个 mp4 文件一致，支持全局 seek。假如录像在`mp4_save_path/record/live/test/2026-01-01/`文件夹下，那么点播 url 为：
+  - `rtsp://somedomain.com/record/live/test/2026-01-01`
+  - `rtmp://somedomain.com/record/live/test/2026-01-01`
+  - `http://somedomain.com/record/live/test/2026-01-01.live.flv`
+  - `ws://somedomain.com/record/live/test/2026-01-01.live.flv`
+  - `http://somedomain.com/record/live/test/2026-01-01.live.ts`
+  - `ws://somedomain.com/record/live/test/2026-01-01.live.ts`
+  - `http://somedomain.com/record/live/test/2026-01-01.live.mp4`
+  - `ws://somedomain.com/record/live/test/2026-01-01.live.mp4`
 - mp4 点播不会生成 HLS 和 DASH。
 - 同一个点播 url 的多个播放器共享同一个流媒体源，暂停、拖动会影响所有人；无人观看时点播源自动关闭。文件读完后流即结束，`record.fileRepeat=1`时循环播放。
 

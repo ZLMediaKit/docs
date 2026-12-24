@@ -4,13 +4,13 @@ title: How to Enable HTTPS Related Functions
 
 ### I. Enable OpenSSL Feature during Compilation
 
-The HTTPS feature of zlmediakit (including rtmps/rtsps/webrtc/wss) relies on the OpenSSL library. Before compiling zlmediakit, you should first install the OpenSSL library in the default system environment. On Ubuntu, you can install it using the following command:
+The https feature of ZLMediaKit (and also rtmps/rtsps/webrtc/wss) depends on the openssl library (build option `ENABLE_OPENSSL`, on by default). Install the openssl library in the default system environment before you compile ZLMediaKit. On Ubuntu, install it with this command:
 
 ```bash
 sudo apt-get install libssl-dev
 ```
 
-If the default version of OpenSSL on your system is too old, you can choose to compile and install OpenSSL to a custom path. In this case, when compiling zlmediakit, you can specify the custom installation path of OpenSSL using the following command:
+If the default openssl version of your system is too old, you can compile openssl yourself and install it in a custom path. Then give the custom openssl installation path when you compile ZLMediaKit:
 
 ```bash
 cd ZLMediaKit
@@ -22,82 +22,95 @@ make -j$(nproc)
 
 ## II. Create Certificates
 
-- If you haven't purchased a domain name yet, you can use a [self-signed certificate](/guide/media_server/generate_ssl_self-signed_certificate_and_test) or the default certificate `default.pem` provided by zlmediakit for testing.
+- If you have not bought a domain name yet, you can test with a [self-signed certificate](/guide/media_server/generate_ssl_self-signed_certificate_and_test) or with the default certificate `default.pem` that comes with ZLMediaKit. Note that the bundled certificate (domain `default.zlmediakit.com`) expired in September 2024. Clients report that the certificate is invalid. It is only suitable for connectivity tests that skip certificate verification.
 
-- If you have already purchased a domain name, using Alibaba Cloud as an example, you can choose to apply for a free certificate for your domain:\*\*
+- **If you have already bought a domain name, you can apply for a free certificate for your domain (Alibaba Cloud is the example here):**
 
-![图片](/images/how_to_enable_https_related_functions_zh_1.png)
+![Image](/images/how_to_enable_https_related_functions_zh_1.png)
 
-- **After obtaining the free certificate quota, click the "Create Certificate" button and enter your domain name in the pop-up page:**
+- **After you apply for the free certificate quota, click the `创建证书` (Create Certificate) button and enter your domain name in the pop-up page:**
 
-![图片](/images/how_to_enable_https_related_functions_zh_2.png)
+![Image](/images/how_to_enable_https_related_functions_zh_2.png)
 
-- **Click "Next" to submit the application for review:**
+- **Click Next and submit for review:**
 
-![图片](/images/how_to_enable_https_related_functions_zh_3.png)
+![Image](/images/how_to_enable_https_related_functions_zh_3.png)
 
 ## III. Download and Merge Certificates into the Supported Format by zlmediakit:
 
-- **Download the certificates:**
+- **Download the certificate:**
 
-![图片](/images/how_to_enable_https_related_functions_zh_4.png)
+![Image](/images/how_to_enable_https_related_functions_zh_4.png)
 
-- **Choose to download either nginx or other methods (both have the same certificate format):**
+- **Download the nginx type or another type (both have the same certificate format):**
 
-![图片](/images/how_to_enable_https_related_functions_zh_5.png)
+![Image](/images/how_to_enable_https_related_functions_zh_5.png)
 
-- **After extracting the downloaded compressed file, the files are as follows**：
+- **After you extract the downloaded archive, you get these files**:
 
-<img src="https://user-images.githubusercontent.com/11495632/191884186-3c09f0ed-0042-417c-a8dc-ad87c4c0c1ed.png" alt="图片" width="760" />
+<img src="https://user-images.githubusercontent.com/11495632/191884186-3c09f0ed-0042-417c-a8dc-ad87c4c0c1ed.png" alt="Image" width="760" />
 
-- The files with the ".key" extension are private keys, and the files with the ".pem" extension are public keys. Both can be opened with a text editor. They are base64-encoded strings. After concatenating the two strings together, you will get the certificate file format supported by zlmediakit:
+- The file with the key suffix is the private key, and the file with the pem suffix is the public key. You can open both with a text editor. Both are base64 encoded strings. When you join the two strings, you get the certificate file format that ZLMediaKit supports:
 
 ```bash
 # Enter the folder
 cd 8516590_test.zlmediakit.com_nginx
-# Merge the public and private keys
+# Merge the public key and the private key
 cat 8516590_test.zlmediakit.com.key 8516590_test.zlmediakit.com.pem > default.pem
 ```
 
 ## IV. Load Certificates in zlmediakit
 
 ```bash
-# Go to the binary directory of zlmediakit after compilation (different paths for different platforms)
+# Go to the directory of the compiled ZLMediaKit binaries (the path differs between platforms)
 cd ~/git/ZLMediaKit/release/darwin/Debug/
 
-# Copy the merged certificate over
+# Copy the merged certificate here
 cp ~/Downloads/8516590_test.zlmediakit.com_nginx/default.pem ./
 
 # Start the process
-./MediaServer -s default.com
+./MediaServer -s default.pem
 ```
 
-![图片](/images/how_to_enable_https_related_functions_zh_6.png)
+- Without `-s`, the `default.pem` in the program directory is loaded by default.
+- `-s` can also be a folder. All certificates in it are loaded. The domain that the client requests is matched against the Common Name of the certificates. If none matches, the default certificate is used.
+- After you replace the certificate file, send the SIGHUP signal to the process to reload it (see [Starting and Stopping the Server](/guide/media_server/start_server)).
+
+Set the TLS ports in the configuration file. Only https is on by default:
+
+| Setting                | Value in config.ini | Purpose                              |
+| ---------------------- | :-----------------: | ------------------------------------ |
+| `http.sslport`         |         443         | https, wss                           |
+| `rtsp.sslport`         |       0 (off)       | rtsps, for example 322               |
+| `rtmp.sslport`         |       0 (off)       | rtmps, for example 19350             |
+| `rtc.signalingSslPort` |       0 (off)       | The wss port of the WebRTC signaling |
+
+![Image](/images/how_to_enable_https_related_functions_zh_6.png)
 
 ## V. Testing
 
-- If the IP address of your development machine does not map to the IP address bound to the certificate domain, you can modify the host file to perform the test. Here is an example for Linux/Mac：
+- If the IP of your development machine is not the IP that the certificate domain resolves to, you can test by changing the hosts file. Example for Linux/Mac:
 
 ```bash
-# Open the host file
+# Open the hosts file
 sudo vi /etc/hosts
-# Add the following line (your machine's IP + a space + your domain name)
+# Add this line (your machine IP + a space + your domain)
 127.0.0.1  test.zlmediakit.com
-# Save and exit vi after making the modification
+# Save and quit vi
 ```
 
-- **Open the browser and enter the HTTPS address for testing:**
+- **Open a browser and enter the https address to test:**
 
-![图片](/images/how_to_enable_https_related_functions_zh_7.png)
+![Image](/images/how_to_enable_https_related_functions_zh_7.png)
 
 - **View the certificate:**
 
-![图片](/images/how_to_enable_https_related_functions_zh_8.png)
+![Image](/images/how_to_enable_https_related_functions_zh_8.png)
 
 ## VI. Deploying in a Production Environment
 
-- After completing all the previous steps and passing the verification, you can proceed to deploy the application in a production environment. To do this, you need to bind the certificate domain name to the real public IP address of your cloud host:
+- When all 5 steps above are done and verified, you can deploy to production. You only need to point the certificate domain to the real public IP of your cloud host:
 
-![图片](/images/how_to_enable_https_related_functions_zh_9.png)
+![Image](/images/how_to_enable_https_related_functions_zh_9.png)
 
-![图片](/images/how_to_enable_https_related_functions_zh_10.png)
+![Image](/images/how_to_enable_https_related_functions_zh_10.png)

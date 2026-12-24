@@ -93,7 +93,7 @@ title: Windows 版编译说明
 
 ## 编译
 
-请先在源码目录执行 `git submodule update --init` 拉取子模块. 然后从开始菜单中打开 vs2019/2022 的开发者命令行模式, 默认未找到基于 `powershell` 的 x64 位版本, 可先使用 `cmd` 版本, 然后执行 `powershell` 切换到 `powershell`.
+请先在源码目录执行 `git submodule update --init` 拉取子模块. 然后从开始菜单中打开 vs2019/2022 的开发者命令行模式, 其中 `powershell` 版本默认不是 x64 环境, 可先打开 x64 的 `cmd` 版本, 然后执行 `powershell` 切换过去.
 
 1. 编译 ZLMediaKit
 

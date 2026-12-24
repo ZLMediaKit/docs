@@ -468,7 +468,7 @@ on_rtp_server_timeout=https://127.0.0.1/index/hook/on_rtp_server_timeout
 
   该 rtsp 流是否开启 rtsp 专用方式的鉴权事件，开启后才会触发 `on_rtsp_auth` 事件。
 
-  需要指出的是 rtsp 也支持 url 参数鉴权，它支持两种方式鉴权。
+  rtsp 播放有两种鉴权方式，只会使用其中一种：回复的 `realm` 不为空时使用 rtsp 专用方式(用户名、密码)，触发 `on_rtsp_auth`，不再触发 `on_play`；`realm` 为空时使用 url 参数鉴权，触发 `on_play`。
 
 - 触发请求：
 

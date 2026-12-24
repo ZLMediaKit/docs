@@ -8,7 +8,9 @@ MediaServer 可以内嵌 Python 解释器并加载一个 Python 模块。服务�
 
 ## 编译
 
-需要 Python3 的开发包(如 `python3-dev`)和 `3rdpart/pybind11` 子模块，cmake 选项 `ENABLE_PYTHON` 默认关闭：
+也可以直接下载编译好的程序：名称中带 `Python` 的版本已开启该功能，见[下载编译好的程序](/zh/guide/install/start#_10、下载编译好的程序)。
+
+自行编译时，需要 Python3 的开发包(如 `python3-dev`)和 `3rdpart/pybind11` 子模块，cmake 选项 `ENABLE_PYTHON` 默认关闭：
 
 ```bash
 cd ZLMediaKit
@@ -38,7 +40,15 @@ plugin=mk_auth
 PYTHONPATH=/path/to/plugins ./MediaServer -c config.ini
 ```
 
-插件只在 MediaServer 启动时加载一次，修改插件或 `python.plugin` 后需要重启。加载失败时日志中打印 `Python exception:...`，服务器继续运行。
+使用 `systemd` 管理服务时，在 `[Service]` 段设置环境变量：
+
+```ini
+[Service]
+Environment="PYTHONPATH=/path/to/plugins"
+ExecStart=/opt/zlm/MediaServer -c /opt/zlm/config.ini
+```
+
+插件只在 MediaServer 启动时加载一次，修改插件或 `python.plugin` 后需要重启。加载失败时日志中打印 `Python exception:...`，服务器继续运行；如果错误是 `ModuleNotFoundError`，请检查 `PYTHONPATH`。
 
 插件内通过内置模块 `mk_loader` 调用 ZLMediaKit。该模块只在 MediaServer 内嵌的解释器中存在。
 
@@ -87,6 +97,91 @@ ffmpeg -re -i test.mp4 -c copy -f flv "rtmp://127.0.0.1/live/test?token=123456"
 # 拒绝推流，ffmpeg 报错 Server error: invalid token
 ffmpeg -re -i test.mp4 -c copy -f flv "rtmp://127.0.0.1/live/test?token=bad"
 ```
+
+## 示例：拉流失败时切换备用地址
+
+拉流代理每次失败都会触发 `on_player_proxy_failed`，在其中换一个地址，代理下次重试时就会使用新地址：
+
+```python
+import mk_loader
+
+BACKUP_URLS = {
+    "live/cam1": ["rtsp://192.168.1.10/stream1", "rtsp://192.168.1.11/stream1"],
+}
+
+
+def on_player_proxy_failed(url: str, tuple, ex) -> bool:
+    urls = BACKUP_URLS.get(f"{tuple.app}/{tuple.stream}", [])
+    if url not in urls:
+        return False
+    # 换成列表中的下一个地址，到末尾后从头开始
+    next_url = urls[(urls.index(url) + 1) % len(urls)]
+    mk_loader.update_stream_proxy(tuple.vhost, tuple.app, tuple.stream, next_url)
+    return True
+```
+
+拉流代理的 `retry_count` 需要为 `-1`(默认，无限重试)或足够大；达到重试次数后代理会被删除，切换地址不再有效。通过接口添加代理时还需要 `force=1`，否则首次拉流失败时代理就会被删除。
+
+## 示例：扩展 HTTP 接口
+
+`set_fastapi` 可以把一个 [FastAPI](https://fastapi.tiangolo.com) 应用接入 MediaServer 的 http 服务器，两者共用端口，不需要另起进程。先为 MediaServer 使用的 Python 安装依赖：`pip install fastapi httpx`。
+
+`mk_http.py`：
+
+```python
+import asyncio
+import threading
+
+import httpx
+import mk_loader
+from fastapi import FastAPI, Request
+from starlette.routing import Match
+
+app = FastAPI()
+loop = asyncio.new_event_loop()
+
+
+@app.post("/index/pyapi/echo")
+async def echo(request: Request):
+    return {"code": 0, "data": await request.json()}
+
+
+@app.get("/index/pyapi/streams")
+async def streams():
+    # 调用 ZLMediaKit 自带的接口，加工后返回
+    url = f"http://127.0.0.1:{mk_loader.get_config('http.port')}/index/api/getMediaList"
+    async with httpx.AsyncClient(timeout=5) as client:
+        res = await client.get(url, params={"secret": mk_loader.get_config("api.secret")})
+    names = {f"{x['app']}/{x['stream']}" for x in res.json().get("data", [])}
+    return {"code": 0, "data": sorted(names)}
+
+
+# 以下为固定写法：判断请求是否由 app 处理，并把请求交给 asyncio 线程
+def check_route(scope: dict) -> bool:
+    return any(route.matches(scope)[0] == Match.FULL for route in app.routes)
+
+
+def submit_coro(scope: dict, body: bytes, send):
+    async def receive():
+        return {"type": "http.request", "body": body, "more_body": False}
+
+    async def async_send(message):
+        send(message)
+
+    return asyncio.run_coroutine_threadsafe(app(scope, receive, async_send), loop)
+
+
+def on_start() -> None:
+    threading.Thread(target=loop.run_forever, daemon=True).start()
+    mk_loader.set_fastapi(check_route, submit_coro)
+```
+
+```bash
+curl "http://127.0.0.1/index/pyapi/streams?secret=your_secret"
+# {"code":0,"data":["live/test"]}
+```
+
+路径建议以 `/index/pyapi/` 开头，与自带的 `/index/api/` 区分。这些请求同样需要通过 `secret` 鉴权。
 
 ## 回调函数
 
@@ -203,3 +298,17 @@ def on_create_muxer(sender):
 
 - 回调在触发事件的服务器线程中同步执行，每次调用前获取 GIL。耗时操作(访问数据库、请求其他服务等)会阻塞网络线程，应该交给自己的线程处理，带 `invoker` 的回调可以在处理完成后再回复。
 - 回调中抛出的异常会传给触发事件的 C++ 代码，例如 `on_publish` 抛出异常时，该推流连接会被断开。请在回调中自行捕获异常。
+- 回调函数是普通函数，不能在其中使用 `await`，也不要调用 `asyncio.run()`。需要执行异步任务时，用 `asyncio.run_coroutine_threadsafe` 交给另一个线程中的事件循环，例如上文 `mk_http.py` 中的 `loop`：
+
+  ```python
+  async def notify(info: dict) -> None:
+      async with httpx.AsyncClient(timeout=10) as client:
+          await client.post("https://your-server.com/hook", json=info)
+
+
+  def on_record_mp4(info: dict) -> bool:
+      asyncio.run_coroutine_threadsafe(notify(info), loop)
+      return True
+  ```
+
+更完整的插件(管理界面、数据库、录制后处理等)请参考 [pymkui](https://github.com/ZLMediaKit/pymkui)。

@@ -38,7 +38,8 @@ import Stage from "../../components/Stage.astro";
 ```bash
 docker run -id \
   -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 \
-  -p 10000:10000 -p 10000:10000/udp -p 8000:8000/udp -p 9000:9000/udp \
+  -p 10000:10000 -p 10000:10000/udp -p 8000:8000 -p 8000:8000/udp \
+  -p 9000:9000/udp \
   zlmediakit/zlmediakit:master
 ```
 
@@ -110,7 +111,7 @@ on_publish=https://127.0.0.1/index/hook/on_publish
 <dl class="not-content mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2 [&_dd]:mt-1 [&_dd]:text-[0.9375rem] [&_dd]:leading-relaxed [&_dd]:text-muted [&_dt]:font-medium [&_dt]:text-ink">
   <div>
     <dt>Codecs</dt>
-    <dd>H265, H264, AAC, G711, OPUS</dd>
+    <dd>H264, H265, AV1, VP8, VP9, AAC, OPUS, G711, MP3</dd>
   </div>
   <div>
     <dt>Performance</dt>

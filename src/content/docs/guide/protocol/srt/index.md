@@ -4,25 +4,31 @@ title: SRT
 
 ## feature
 
-- NACK support
-- listener support
-- push stream payload must ts
-- pull stream payload is ts
-- protocol implement [reference](https://haivision.github.io/srt-rfc/draft-sharabayko-srt.html)
+- NACK (retransmission)
+- listener support (server mode)
+- caller support: pull a stream with `addStreamProxy`, push a stream with `addStreamPusherProxy`
+- Encryption is supported (AES-128/192/256; AES-128 is used when zlm connects actively in caller mode)
+- Push supports ts only
+- Pull supports ts only
+- Protocol implementation [reference](https://haivision.github.io/srt-rfc/draft-sharabayko-srt.html)
 - version support (>=1.3.0)
-- fec and encrypted not support
+- fec is not implemented
 
 ## usage
 
-zlm get vhost,app,streamid and push or play by streamid of srt like this `#!::key1=value1,key2=value2,key3=value4......`
+SRT in zlm uses the streamid to decide whether the request is a push or a pull, and to determine vhost, app and streamid (the ones in ZLM).
 
-h and r is special key,to get vhost app streamid, if h not exist ,vhost is default value
+The streamid in srt is `#!::key1=value1,key2=value2,key3=value4......`
 
-m is special key, to judge is push or pull, if value is publish the mode is push，otherwise is play, if m not exist, mode is play
+h and r are special keys that determine vhost, app and streamid. If there is no h, vhost has its default value.
 
-other key and m ,can use by webhook to auth for play or push
+m is a special key that decides between push and pull. If it is publish, the request is a push, otherwise it is a pull. If there is no m, it is a pull by default.
 
-like：
+The other keys and m are passed to the webhook as authentication parameters.
+
+For example:
+
+```
 #!::h=zlmediakit.com,r=live/test,m=publish
 
 vhost = zlmediakit.com
@@ -30,10 +36,11 @@ vhost = zlmediakit.com
 app = live
 
 streamid = test
+```
 
-mode is push
+is a push.
 
-- OBS push stream url
+- OBS push URL
 
   `srt://192.168.1.105:9000?streamid=#!::r=live/test,m=publish`
 
@@ -45,4 +52,76 @@ mode is push
 
   `ffplay -i srt://192.168.1.105:9000?streamid=#!::r=live/test`
 
-- vlc not support ,because can't set stream id [reference](https://github.com/Haivision/srt/issues/1015)
+- vlc pull
+  - To pull with vlc, set the streamid in Preferences -> Stream output -> Access output -> SRT, for example `#!::r=live/test`
+  - When you pull, you only need to enter `srt://192.168.1.105:9000`
+
+## configuration
+
+```ini
+[srt]
+#Timeout for srt playback and push, in seconds
+timeoutSec=5
+#Listening port of the srt udp server, 0 means off
+port=9000
+#Estimation factor for the latency buffer. rtt is estimated during the handshake, and latencyMul*rtt is the maximum buffer duration (not less than 120 ms)
+latencyMul=4
+#Size of the packet buffer
+pktBufSize=8192
+#Password of the srt udp server, empty means no encryption
+passPhrase=
+```
+
+The build option is `ENABLE_SRT`, enabled by default. Encryption requires that OpenSSL is found at build time.
+
+## encryption
+
+After you set `srt.passPhrase`, push and pull clients must use the same password, otherwise the handshake is rejected. When no password is set, a client with a password is rejected too.
+
+```bash
+ffmpeg -re -stream_loop -1 -i test.ts -c copy -f mpegts "srt://192.168.1.105:9000?streamid=#!::r=live/test,m=publish&passphrase=0123456789abc"
+```
+
+## pull and push as a caller
+
+zlm can actively connect to other SRT servers (including another zlm). The URL format is:
+
+```
+srt://host:port?streamid=#!::r=app/stream          # pull
+srt://host:port?streamid=#!::r=app/stream,m=publish  # push
+```
+
+- `streamid` must start with `#!::`, otherwise it is not sent to the peer.
+- Only ipv4 (or a domain name that resolves to ipv4) is supported.
+
+Optional parameters of the `addStreamProxy` and `addStreamPusherProxy` APIs:
+
+| Parameter     | Description                                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| `passPhrase`  | Encryption password (note the case), empty means no encryption; unrelated to the setting `srt.passPhrase` |
+| `latency`     | Latency buffer duration (ms), `0` (default) means estimated as `latencyMul*rtt`, not less than 120        |
+| `timeout_sec` | Timeout (s)                                                                                               |
+
+Pull:
+
+```bash
+curl "http://127.0.0.1/index/api/addStreamProxy" \
+  --data "secret=your_secret" \
+  --data "vhost=__defaultVhost__" \
+  --data "app=live" \
+  --data "stream=test" \
+  --data "passPhrase=0123456789abc" \
+  --data-urlencode "url=srt://192.168.1.105:9000?streamid=#!::r=live/test"
+```
+
+For push, `schema` must be `ts`:
+
+```bash
+curl "http://127.0.0.1/index/api/addStreamPusherProxy" \
+  --data "secret=your_secret" \
+  --data "schema=ts" \
+  --data "vhost=__defaultVhost__" \
+  --data "app=live" \
+  --data "stream=test" \
+  --data-urlencode "dst_url=srt://192.168.1.105:9000?streamid=#!::r=live/test,m=publish"
+```

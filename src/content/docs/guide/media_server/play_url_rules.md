@@ -6,57 +6,81 @@ sidebar:
 
 ## 1. Components of a URL
 
-Taking `rtsp://somedomain.com:554/live/0?token=abcdefg&field=value` as an example, this URL is divided into the following parts:
+Take `rtsp://somedomain.com:554/live/0?token=abcdefg&field=value` as an example. The URL has these parts:
 
-- `Protocol(scheam)`: RTSP protocol, default port 554
-- `Virtual Host(vhost)`: somedomain.com. This field can be either a domain name or an IP. If it is an IP, the corresponding virtual host is `__defaultVhost__`
-- `Server Port(port)`: 554. If the port number is not specified, the protocol's default port number is used
-- `Application Name(app)`: live
-- `Stream ID(streamid)`: 0
-- `Parameters(args)`: token=abcdefg&field=value
+- `Protocol (schema)`: the rtsp protocol, default port 554
+- `Virtual host (vhost)`: somedomain.com. This field can be a domain name or an IP. If it is an IP, the virtual host is `__defaultVhost__`
+- `Server port (port)`: 554. If you give no port, the default port of the protocol is used
+- `App name (app)`: live
+- `Stream ID (streamid)`: 0
+- `Parameters (args)`: token=abcdefg&field=value
 
 ## 2. Stream Media Source in ZLMediaKit
 
-In ZLMediaKit, a stream media source is a data object that can be used for functions such as live broadcasting and stream forwarding, and is referred to as `MediaSource` in this project. Currently, it supports five types of stream media sources, namely `RtspMediaSource`, `RtmpMediaSource`, `HlsMediaSource`, `TSMediaSource`, `FMP4MediaSource`.
+In ZLMediaKit, a stream media source is a data object that can be used for functions such as live forwarding and push forwarding. This project calls it `MediaSource`. There are currently 5 types of stream media sources: `RtspMediaSource`, `RtmpMediaSource`, `HlsMediaSource`, `TSMediaSource` and `FMP4MediaSource`. `HlsMediaSource` has two schemas: `hls` (mpegts segments) and `hls.fmp4` (fmp4 segments).
 
-Identifying a stream media source is mainly based on four elements (referred to as 4-tuples hereafter), which are:
+Four elements (called the 4-tuple below) locate a stream media source:
 
-- `Protocol(scheam)`
-- `Virtual Host(vhost)`
-- `Application Name(app)`
-- `Stream ID(streamid)`
+- `Protocol (schema)`
+- `Virtual host (vhost)`
+- `App name (app)`
+- `Stream ID (streamid)`
 
-`RtspMediaSource` supports RTSP playback, RTSP streaming, WebRTC playback, and WebRTC streaming.
+`RtspMediaSource` supports rtsp playback, rtsp push, webrtc playback and webrtc push.
 
-`RtmpMediaSource` supports RTMP streaming/playback, HTTP-FLV playback, and WS-FLV playback.
+`RtmpMediaSource` supports rtmp push/playback, http-flv playback and ws-flv playback.
 
-`HlsMediaSource` supports HLS playback.
+`HlsMediaSource` supports HLS playback, and `hls.fmp4` also supports DASH playback.
 
-`TSMediaSource` supports HTTP-TS playback and WS-TS playback.
+`TSMediaSource` supports http-ts playback, ws-ts playback and srt playback.
 
-`FMP4MediaSource` supports HTTP-FMP4 playback and WS-FMP4 playback.
+`FMP4MediaSource` supports http-fmp4 playback and ws-fmp4 playback.
+
+Each playback method is controlled by a protocol conversion switch (in the `[protocol]` section of the configuration file; you can also set it for a single stream in the `on_publish` hook, `addStreamProxy` and so on):
+
+| Playback method               | schema     | Switch            | Default |
+| ----------------------------- | ---------- | ----------------- | :-----: |
+| rtsp, rtsps, webrtc           | `rtsp`     | `enable_rtsp`     |    1    |
+| rtmp, rtmps, http-flv, ws-flv | `rtmp`     | `enable_rtmp`     |    1    |
+| HLS (mpegts)                  | `hls`      | `enable_hls`      |    1    |
+| HLS (fmp4), DASH              | `hls.fmp4` | `enable_hls_fmp4` |    0    |
+| http-ts, ws-ts, srt           | `ts`       | `enable_ts`       |    1    |
+| http-fmp4, ws-fmp4            | `fmp4`     | `enable_fmp4`     |    1    |
+
+:::note
+rtsp and rtmp pushes use direct proxy mode by default (`rtsp.directProxy`, `rtmp.directProxy`). In this case, the stream media source with the same protocol as the push is not controlled by `enable_rtsp`/`enable_rtmp`.
+:::
 
 ## 3. Playback URLs Corresponding to the Stream Media Source
 
-Suppose there is a `RtspMediaSource`, and its 4-tuple are `rtsp (RtspMediaSource is always rtsp)`, `somedomain.com`, `live`, and `0`
-Then the URLs for playing this stream media source correspond to:
+Suppose there is a `RtspMediaSource` with the 4-tuple `rtsp (always rtsp for RtspMediaSource)`, `somedomain.com`, `live`, `0`.
+The URLs to play this stream media source are:
 
 - `rtsp://somedomain.com/live/0`
 - `rtsps://somedomain.com/live/0`
 - `rtsp://127.0.0.1/live/0?vhost=somedomain.com`
 - `rtsps://127.0.0.1/live/0?vhost=somedomain.com`
 
-If there is a `RtmpMediaSource`, and its 4-tuple are `rtmp (RtmpMediaSource is always rtmp)`, `somedomain.com`, `live`, and `0`
-Then the URLs for playing this stream media source correspond to:
+:::note
+
+- Virtual hosts are off by default (`general.enableVhost=0`). All streams then belong to `__defaultVhost__`, and the domain name and the `vhost` parameter in the URL do not affect the stream lookup. The URLs with `somedomain.com` on this page require `general.enableVhost=1`.
+- In the default configuration file, `rtsp.sslport` and `rtmp.sslport` are 0 (not listening). Set the ports before you use rtsps or rtmps (the usual values are 322 and 19350). https and wss use `http.sslport` (default 443).
+
+:::
+
+If there is a `RtmpMediaSource` with the 4-tuple `rtmp (always rtmp for RtmpMediaSource)`, `somedomain.com`, `live`, `0`,
+the URLs to play this stream media source are:
 
 - `rtmp://somedomain.com/live/0`
 - `rtmps://somedomain.com/live/0`
 - `rtmp://127.0.0.1/live/0?vhost=somedomain.com`
 - `rtmps://127.0.0.1/live/0?vhost=somedomain.com`
 
-RTMP types of stream media sources also support live streaming through `http-flv`, `websocket`, and other protocols. The corresponding URLs are as follows:
+A stream media source of the rtmp type also supports `http-flv` and `websocket` live streaming. The URLs are:
 
-**Note: Old code live broadcast suffix is .flv, and it has been changed to .live.flv in the new code**
+:::caution[In old code the flv live suffix is .flv. Only new code changed it to .live.flv]
+
+:::
 
 - `http://somedomain.com/live/0.live.flv`
 - `https://somedomain.com/live/0.live.flv`
@@ -67,16 +91,37 @@ RTMP types of stream media sources also support live streaming through `http-flv
 - `ws://127.0.0.1/live/0.live.flv?vhost=somedomain.com`
 - `wss://127.0.0.1/live/0.live.flv?vhost=somedomain.com`
 
-Sure, ZLMediaKit typically converts RTSP and RTMP media streams to each other and also transforms them into HLS/HTTP-TS/WS-TS/HTTP-fMP4/WS-fMP4. The playback URLs are as follows:
+ZLMediaKit also usually converts rtsp and rtmp stream media sources into each other, and into hls/http-ts/ws-ts/http-fmp4/ws-fmp4. The playback URLs are:
 
-- HLS
+- HLS(mpegts)
 
   - `http://somedomain.com/live/0/hls.m3u8`
   - `https://somedomain.com/live/0/hls.m3u8`
   - `http://127.0.0.1/live/0/hls.m3u8?vhost=somedomain.com`
   - `https://127.0.0.1/live/0/hls.m3u8?vhost=somedomain.com`
 
-- HTTP-TS/WS-TS (with the suffix .live.ts, to resolve the conflict with HLS)
+- HLS(fmp4) (requires `enable_hls_fmp4=1`)
+
+  - `http://somedomain.com/live/0/hls.fmp4.m3u8`
+  - `https://somedomain.com/live/0/hls.fmp4.m3u8`
+  - `http://127.0.0.1/live/0/hls.fmp4.m3u8?vhost=somedomain.com`
+  - `https://127.0.0.1/live/0/hls.fmp4.m3u8?vhost=somedomain.com`
+
+- DASH (requires `enable_hls_fmp4=1`, shares the segment files with HLS(fmp4))
+
+  - `http://somedomain.com/live/0/dash.mpd`
+  - `https://somedomain.com/live/0/dash.mpd`
+  - `http://127.0.0.1/live/0/dash.mpd?vhost=somedomain.com`
+  - `https://127.0.0.1/live/0/dash.mpd?vhost=somedomain.com`
+
+- SRT (requires `enable_ts=1` and the build option `ENABLE_SRT`, default port `srt.port=9000` (udp))
+
+  - `srt://somedomain.com:9000?streamid=#!::h=somedomain.com,r=live/0`
+  - `srt://127.0.0.1:9000?streamid=#!::h=somedomain.com,r=live/0`
+
+  SRT uses `streamid` to select the stream: `r` is `app name/stream ID`, `h` is the virtual host, `m=publish` means push and no `m` means playback. Other key-value pairs are used as authentication parameters. The URL contains characters such as `#`, so put it in quotes on the command line.
+
+- HTTP-TS/WS-TS (the suffix is .live.ts, to avoid a conflict with hls)
 
   - `http://somedomain.com/live/0.live.ts`
   - `https://somedomain.com/live/0.live.ts`
@@ -87,7 +132,7 @@ Sure, ZLMediaKit typically converts RTSP and RTMP media streams to each other an
   - `ws://127.0.0.1/live/0.live.ts?vhost=somedomain.com`
   - `wss://127.0.0.1/live/0.live.ts?vhost=somedomain.com`
 
-- HTTP-fMP4/WS-fMP4 (with the suffix .live.mp4, to resolve the conflict with MP4 on-demand)
+- HTTP-fMP4/WS-fMP4 (the suffix is .live.mp4, to avoid a conflict with mp4 VOD playback)
   - `http://somedomain.com/live/0.live.mp4`
   - `https://somedomain.com/live/0.live.mp4`
   - `http://127.0.0.1/live/0.live.mp4?vhost=somedomain.com`
@@ -97,39 +142,78 @@ Sure, ZLMediaKit typically converts RTSP and RTMP media streams to each other an
   - `ws://127.0.0.1/live/0.live.mp4?vhost=somedomain.com`
   - `wss://127.0.0.1/live/0.live.mp4?vhost=somedomain.com`
 
-Generally speaking, all the above URLs are valid in ZLMediaKit, as ZLMediaKit converts media sources by default.
+In general, all the URLs above work in ZLMediaKit, because ZLMediaKit converts stream media sources by default. HLS(fmp4) and DASH are off by default, and rtsps/rtmps do not listen on a port by default. Turn them on as described above.
+
+http(s) and ws(s) live URLs can also leave out suffixes such as `.live.flv` and use the `schema` parameter to select the type of stream media source, for example `http://somedomain.com/live/0?schema=rtmp` (http-flv), `?schema=ts`, `?schema=fmp4`.
 
 ## 4. Video-on-Demand URL
 
-ZLMediaKit typically implements video-on-demand via MP4 files, and we recommend using HTTP MP4 on-demand as it is the simplest method and the server does not need to demultiplex the MP4 files. ZLMediaKit currently also supports RTSP, RTMP, HTTP-FLV, and WebSocket-FLV MP4 on-demand. The corresponding URLs are similar to live broadcast URLs and will not be elaborated here; only the differences are discussed.
+VOD playback in ZLMediaKit usually uses mp4 files. We recommend http mp4 VOD playback: it is the simplest, and the server does not need to demultiplex the mp4 file. ZLMediaKit also supports mp4 VOD playback over rtsp, rtmp, http-flv, websocket-flv, http-ts, http-fmp4, webrtc and srt (requires the build option `ENABLE_MP4`).
+The URLs are similar to the live URLs, so they are not repeated here. Only the differences are described.
 
-- ZLMediaKit restricts the application name for on-demand to the default `record`.
-- Suppose an MP4 file is placed in the HTTP root directory record folder (`www/record`). Its relative path is `www/record/0.mp4`, then the on-demand URL would be:
+- ZLMediaKit restricts the app name for VOD playback. The default is `record` (setting `record.appName`).
+- VOD playback that needs the server to demultiplex the file (rtsp, rtmp, `.live.flv` and so on) reads files from the recording root directory `protocol.mp4_save_path` (default `./mp4_root`). http file download reads from the http root directory `http.rootPath` (default `./www`). The two directories are different by default. Relative paths are based on the directory of the MediaServer executable.
+- Suppose `mp4_save_path` and `http.rootPath` point to the same directory (`www` in this example) and the path of an mp4 file is `www/record/0.mp4`. The VOD playback URLs are then:
   - `rtsp://somedomain.com/record/0.mp4`
   - `rtmp://somedomain.com/record/0.mp4`
-  - `http://somedomain.com/record/0.mp4` (This is a generic HTTP file on-demand; the server does not need to demultiplex the file)
-  - `http://somedomain.com/record/0.mp4.live.flv` (This is HTTP-FLV live streaming, not HTTP on-demand; the server needs to demultiplex the file)
+  - `http://somedomain.com/record/0.mp4` (this is generic http file VOD playback, the server does not need to demultiplex the file)
+  - `http://somedomain.com/record/0.mp4.live.flv` (this is http-flv live streaming, not http VOD playback, the server needs to demultiplex the file)
   - `ws://somedomain.com/record/0.mp4.live.flv`
-  - `http://somedomain.com/record/0.mp4.live.ts` (This is HTTP-TS live streaming, not HTTP on-demand; the server needs to demultiplex the file)
+  - `http://somedomain.com/record/0.mp4.live.ts` (this is http-ts live streaming, not http VOD playback, the server needs to demultiplex the file)
   - `ws://somedomain.com/record/0.mp4.live.ts`
-  - `http://somedomain.com/record/0.mp4.live.mp4` (This is HTTP-fMP4 live streaming, not HTTP on-demand; the server needs to demultiplex the file)
+  - `http://somedomain.com/record/0.mp4.live.mp4` (this is http-fmp4 live streaming, not http VOD playback, the server needs to demultiplex the file)
   - `ws://somedomain.com/record/0.mp4.live.mp4`
-- If virtual hosting is enabled, then the on-demand files should be placed in `www/somedomain.com/record/0.mp4`.
+  - `srt://somedomain.com:9000?streamid=#!::h=somedomain.com,r=record/0.mp4`
+- If virtual hosts are on, put the VOD file at `www/somedomain.com/record/0.mp4`.
+- The mp4 files recorded by ZLMediaKit are at `mp4_save_path/record/<app name>/<stream ID>/<date>/<file name>.mp4`. The VOD playback URL looks like `rtmp://somedomain.com/record/live/0/2026-01-01/2026-01-01-10-00-00-0.mp4`.
+- Folder VOD playback: if the playback path is a folder, ZLMediaKit loads all mp4 files in this folder (including its subfolders) and plays them one after another, in the dictionary order of their paths. It works the same way as a single mp4 file, and you can seek over the total duration. For example, if the recordings are in the folder `mp4_save_path/record/live/test/2026-01-01/`, the VOD urls are:
+  - `rtsp://somedomain.com/record/live/test/2026-01-01`
+  - `rtmp://somedomain.com/record/live/test/2026-01-01`
+  - `http://somedomain.com/record/live/test/2026-01-01.live.flv`
+  - `ws://somedomain.com/record/live/test/2026-01-01.live.flv`
+  - `http://somedomain.com/record/live/test/2026-01-01.live.ts`
+  - `ws://somedomain.com/record/live/test/2026-01-01.live.ts`
+  - `http://somedomain.com/record/live/test/2026-01-01.live.mp4`
+  - `ws://somedomain.com/record/live/test/2026-01-01.live.mp4`
+- mp4 VOD playback does not generate HLS or DASH.
+- Several players of the same VOD URL share one stream media source. Pause and seek affect all of them. The VOD source closes automatically when nobody is watching. The stream ends when the file has been read. With `record.fileRepeat=1` it plays in a loop.
+
+Seeking and playback speed:
+
+| Method   | Usage                                                                                                                                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| rtsp     | `Range: npt=<seconds>-` in the `PLAY` request seeks, `Scale` sets the speed                                                                                                                                     |
+| rtmp     | seek command (in milliseconds), pause command                                                                                                                                                                   |
+| http-flv | URL parameter `starPts` (in milliseconds, note the spelling): drops data with a timestamp below this value. It does not jump: VOD playback still reads at normal speed up to this position before output starts |
+| HTTP API | `seekRecordStamp`, `setRecordSpeed`, see [restful api](/guide/media_server/restful_api)                                                                                                                         |
+| http mp4 | Standard http `Range` request                                                                                                                                                                                   |
+
+To play an mp4 file at any path, use the `loadMP4File` endpoint.
 
 ## 5. WebRTC Push/Pull
 
-WebRTC playback is slightly different from the methods mentioned above. The WebRTC protocol itself does not define a signaling interaction protocol, and users need to implement the `sdp+icecandidate` exchange logic themselves. So, WebRTC does not have a standard player, and you need to use JS or a native SDK to implement playback.
+`webrtc` playback differs from the methods above. The webrtc protocol does not define a signaling protocol, and users implement the `sdp+icecandidate` exchange themselves. So `webrtc` has no standard player, and you need to implement playback with js or a native sdk. (WHIP/WHEP are common signaling protocols. Players and publishers that support them can be used directly.)
 
-ZLMediaKit implements the `WebRTC SDP+icecandidate` exchange method via `HTTP POST`. The interface name is `/index/api/webrtc`. This interface uses POST content to pass the `offer sdp` while passing the media source's four-tuple `app` `stream_id` in the URL query parameters. Since HTTP inherently supports `vhost`, there's no need to specify `vhost` separately. WebRTC in ZLMediaKit can be considered another representation of the RTSP protocol. Their push and playback use the same data source, which is `RtspMediaSource`.
+`zlmediakit` exchanges `webrtc sdp+icecandidate` with `http post`. The endpoint is `/index/api/webrtc`. It takes the `offer sdp` in the post content, and takes the `app` and `stream` of the media source 4-tuple in the url query parameters. The http protocol already supports `vhost`, so you do not need to give `vhost` separately. In `zlmediakit`, `webrtc` can be seen as another form of the rtsp protocol. Push and playback of both use the same data source, `RtspMediaSource`.
 
-When pushing WebRTC, the HTTP POST interface for exchanging `WebRTC SDP+icecandidate` is similar to: `http://127.0.0.1/index/api/webrtc?app=live&stream=test&type=push`
+For webrtc push, the http post URL that exchanges `webrtc sdp+icecandidate` looks like this: `http://127.0.0.1/index/api/webrtc?app=live&stream=test&type=push`
 
-When playing WebRTC, the HTTP POST interface for exchanging `WebRTC SDP+icecandidate` is similar to: `http://127.0.0.1/index/api/webrtc?app=live&stream=test&type=play`.
+For webrtc playback, the http post URL that exchanges `webrtc sdp+icecandidate` looks like this: `http://127.0.0.1/index/api/webrtc?app=live&stream=test&type=play`.
 
-ZLMediaKit comes with a WebRTC test player/pusher. After starting ZLMediaKit, you can access it by visiting `http://127.0.0.1/webrtc/` in your browser.
+`ZLMediaKit` also supports the standard WHIP (push) and WHEP (playback) protocols. The request body is the offer sdp. On success it returns 201 and the answer sdp:
 
-Additionally, ZLMediaKit also supports playing MP4 files via WebRTC. The HTTP POST interface is similar to: `http://127.0.0.1/index/api/webrtc?app=record&stream=test.mp4&type=play`.
+- WHIP push: `http://127.0.0.1/index/api/whip?app=live&stream=test`
+- WHEP playback: `http://127.0.0.1/index/api/whep?app=live&stream=test`
+
+The zlmediakit project includes a webrtc test player/publisher. After you start zlmediakit, open `http://127.0.0.1/webrtc/` in a browser.
+
+zlmediakit also supports playing mp4 files with webrtc. The http post URL looks like this: `http://127.0.0.1/index/api/webrtc?app=record&stream=test.mp4&type=play`.
+
+webrtc media transport uses `rtc.port` (udp) and `rtc.tcpPort` (tcp) by default, both 8000. If the server is behind NAT, set `rtc.externIP`. See [WebRTC](/guide/protocol/webrtc) for details.
 
 ## 6. URL Parameters
 
-ZLMediaKit recognizes the string after the question mark in the URL as parameters, which are consistent with HTTP formats. Among them, `vhost` is a built-in parameter supported by ZLMediaKit, which allows specifying a virtual host. URL parameters are mainly used for streaming and playback authentication. When triggering the hook API, these parameters will be submitted to the third-party business server.
+ZLMediaKit reads the string after the question mark in a URL as URL parameters, in the same format as http. The parameter `vhost` is built into ZLMediaKit and sets the vhost.
+URL parameters are mainly used for playback and push authentication. When a hook API is triggered, these parameters are sent to the third-party business server.
+
+In addition, http(s) and ws(s) live streaming reads the `schema` parameter (see section 3), and http-flv reads the `starPts` parameter (see section 4).

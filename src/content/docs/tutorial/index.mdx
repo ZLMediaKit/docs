@@ -4,29 +4,29 @@ title: Tutorial
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 
-This tutorial will guide you compiling and running ZLMediaKit.
+This tutorial will guide you through compiling and running ZLMediaKit.
 
 ## Build Environment
 
 :::tip[Beginner Notice]
 
-If you're a beginner, we highly recommend compiling ZLMediaKit using Ubuntu16 or later versions. macOS is the second recommended platform. We don't recommend using CentOS6.x or Windows.
+If you are a beginner, we strongly recommend that you compile ZLMediaKit on Ubuntu 16 or later. macOS is the second choice. We do not recommend building or using it on CentOS 6.x or Windows.
 
 :::
 
 :::note[vcpkg]
 
-ZLMediaKit has been launched on vcpkg, please refer to [install zlmediakit using vcpkg](/guide/install/install_zlmediakit_using_vcpkg) for convenient installation.
+ZLMediaKit is available on vcpkg. For an easy installation, see [install ZLMediaKit using vcpkg](/guide/install/install_zlmediakit_using_vcpkg).
 
 :::
 
 ### Compiler Supporting C++11
 
-ZLMediaKit uses C++11 syntax and libraries, hence, it's required that your compiler fully supports the C++11 standard. This means:
+ZLMediaKit uses C++11 syntax and libraries. Your compiler must support the full C++11 standard:
 
-- On Linux, gcc version >= 4.8 (4.7 should also be supported)
-- On macOS, clang >= ??? (it's uncertain, but most likely won't encounter any issues)
-- On Windows, Visual Studio >= 2015 (some versions of VS2013 can also compile, but for a smoother experience, VS2017 is recommended)
+- Linux: gcc >= 4.8
+- macOS: the Clang that comes with Xcode
+- Windows: Visual Studio 2022 is recommended
 
 <Tabs>
 
@@ -47,12 +47,12 @@ sudo yum -y install gcc-c++
 </TabItem>
 <TabItem label="CentOS 6.x">
 
-You need to manually switch to a higher version of gcc.
+CentOS 6 is no longer maintained and its official package repositories are offline. You need to configure a working repository yourself. To compile, you need to manually switch to a newer version of gcc.
 
 ```bash
 sudo yum install centos-release-scl -y
 sudo yum install devtoolset-4-toolchain -y
-# Switch to a higher version gcc
+# Switch to a newer version of gcc
 scl enable devtoolset-4 bash
 ```
 
@@ -64,14 +64,14 @@ scl enable devtoolset-4 bash
 </TabItem>
 <TabItem label="Windows">
 
-[Install latest Visual Studio Community](https://visualstudio.microsoft.com/vs/community/) and **click C++ env**.
+[Install the latest Visual Studio Community](https://visualstudio.microsoft.com/vs/community/) and **select the C++ development environment**.
 
 </TabItem>
 </Tabs>
 
 ### CMake
 
-ZLMediaKit uses CMake to build the project, so you need CMake to compile.
+ZLMediaKit uses CMake to build the project, so you need CMake (version 3.1.3 or later) to compile it.
 
 <Tabs>
 
@@ -84,6 +84,8 @@ sudo apt install cmake
 </TabItem>
 <TabItem label="CentOS7+">
 
+The `cmake` version in the CentOS 7 repositories is 2.8, which is too old. Build and install it from source (same steps as in the CentOS 6.x tab). On CentOS 8 and later you can install it directly:
+
 ```sh
 sudo yum -y install cmake
 ```
@@ -91,7 +93,7 @@ sudo yum -y install cmake
 </TabItem>
 <TabItem label="CentOS 6.x">
 
-You need to manually switch to a higher version of CMake.
+You need to manually switch to a newer version of CMake.
 
 ```bash
 wget https://github.com/Kitware/CMake/releases/download/v3.17.0-rc3/cmake-3.17.0-rc3.tar.gz
@@ -112,59 +114,69 @@ brew install cmake
 </TabItem>
 <TabItem label="Windows">
 
-- If using vs2017+, vs already includes cmake, you just need to tick it during installation.
-- Otherwise, you need to [download and install cmake-gui](https://github.com/Kitware/CMake/releases/download/)
+- If you use VS2017 or later, Visual Studio already includes CMake. You only need to select it during installation.
+
+- Otherwise, you need to [download and install cmake-gui](https://cmake.org/download/).
 
 </TabItem>
 </Tabs>
 
 ## Obtain Source Code
 
-Use git to clone the ZLMediaKit source code and its submodules:
+Use Git to clone the ZLMediaKit code and initialize the submodules:
 
-```bash
-git clone --depth 1 https://github.com/ZLMediaKit/ZLMediaKit
+```sh
+# Users in China are advised to download from Gitee
+git clone --depth 1 https://gitee.com/xia-chu/ZLMediaKit
 cd ZLMediaKit
-# Init submodules (Required)
+# Initialize the submodules (required)
 git submodule update --init
 ```
 
 :::caution
 
-Do NOT download the source code with zip directly from GitHub. ZLMediaKit is relaying on multiple third-party project codes and manages them with git submodules.
+Do not download the source code as a zip package. ZLMediaKit depends on third-party code that is managed with Git submodules.
 
 :::
 
 ### 3rd party Dependencies
 
-ZLMediaKit depends on some optional third-party libraries. During the building of ZLMediaKit, cmake can search for these libraries in the system path and enable relevant features based on their installation status.
+ZLMediaKit depends on some optional third-party libraries. During the build, CMake searches the path for these libraries and enables the related features based on what it finds.
 
 - openssl
 
-  You need to install the openssl library before compiling to use related features.
+  Install the openssl library before you compile if you want to use these features:
 
-  - Playing rtmp with flash player
-  - https/rtsps/webrtc related features
+  - Playing rtmp with Flash Player
+  - https/rtsps/rtmps/wss/webrtc related features.
+
+- libsrtp, usrsctp
+
+  WebRTC requires libsrtp 2.x. WebRTC DataChannel also requires usrsctp. If they are missing, the related features are not compiled.
 
 - ffmpeg
 
-  ZLMediaKit can support multiple protocols for pulling streams by forking ffmpeg as a subprocess. FFmpeg does not need to be installed during compilation.
+  ZLMediaKit can pull streams of many protocols by forking an ffmpeg process. You do not need to install FFmpeg to compile. You need the FFmpeg development libraries only if you turn on `ENABLE_FFMPEG` (off by default).
 
 - sdl, avcodec, avutil
 
-  These three libraries are used by the test_player test program of ZLMediaKit. You usually do not need to install these three libraries.
+  The test_player test program of ZLMediaKit uses these libraries (it requires SDL2 and `ENABLE_FFMPEG`). You usually do not need to install them.
 
 <Tabs>
 
 <TabItem label="Debian-based (including Ubuntu)">
 
-Except openssl, others are optional:
+Everything except openssl is optional:
 
 ```sh
 sudo apt install libssl-dev
-sudo apt install libsdl-dev
-sudo apt install libavcodec-dev
-sudo apt install libavutil-dev
+# WebRTC requires libsrtp 2.x, DataChannel also requires usrsctp
+sudo apt install libsrtp2-dev libusrsctp-dev
+# Optional: required when ENABLE_FFMPEG is on
+sudo apt install libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libavfilter-dev
+# Optional: required by test_player (ENABLE_FFMPEG must also be on)
+sudo apt install libsdl2-dev
+# Optional: pull streams and take snapshots with an ffmpeg process at runtime
 sudo apt install ffmpeg
 ```
 
@@ -172,33 +184,52 @@ sudo apt install ffmpeg
 <TabItem label="CentOS7+">
 
 ```sh
-sudo yum install libssl-dev
-sudo yum install libsdl-dev
-sudo yum install libavcodec-dev
-sudo yum install libavutil-dev
-sudo yum install ffmpeg
+sudo yum install openssl-devel
+# Optional, enable third-party repositories such as EPEL / RPM Fusion first
+sudo yum install SDL2-devel ffmpeg ffmpeg-devel
 ```
+
+We recommend that you build and install the libsrtp required by WebRTC from source:
+
+```sh
+wget https://github.com/cisco/libsrtp/archive/v2.3.0.tar.gz -O libsrtp-2.3.0.tar.gz
+tar -xf libsrtp-2.3.0.tar.gz
+cd libsrtp-2.3.0
+CFLAGS="-fcommon" ./configure --enable-openssl
+make -j4
+sudo make install
+```
+
+The OpenSSL version in the CentOS 7 repositories is old. If you use WebRTC, we recommend OpenSSL 1.1.1 or later, and set its path with `-DOPENSSL_ROOT_DIR`.
 
 </TabItem>
 <TabItem label="CentOS 6.x">
 
-Refer to [blog post](https://blog.51cto.com/mengix/2452395)。
+See [this blog post](https://blog.51cto.com/mengix/2452395).
 
 </TabItem>
 <TabItem label="macOS">
 
+Do not run Homebrew with `sudo`.
+
 ```sh
-sudo brew install libssl-dev
-sudo brew install libsdl-dev
-sudo brew install libavcodec-dev
-sudo brew install libavutil-dev
-sudo brew install ffmpeg
+brew install openssl@3 srtp
+# Optional
+brew install ffmpeg sdl2
 ```
+
+If you need DataChannel, build and install usrsctp yourself.
 
 </TabItem>
 <TabItem label="Windows">
 
-[Install and download openssl](https://slproweb.com/products/Win32OpenSSL.html)。
+[Download and install openssl](https://slproweb.com/products/Win32OpenSSL.html).
+
+You can also install all dependencies with vcpkg (the official CI does this):
+
+```powershell
+.\vcpkg\vcpkg.exe install --triplet=x64-windows-static openssl "libsrtp[openssl]" usrsctp
+```
 
 </TabItem>
 </Tabs>
@@ -207,11 +238,11 @@ sudo brew install ffmpeg
 
 :::note[webrtc]
 
-由于功能复杂，默认情况下不开启编译 webrtc，可参考 [编译与使用 webrtc](/guide/protocol/webrtc/webrtc_compilation_and_use)
-
-Because of complex, the webrtc compilation is not enabled by default. Please refer to [compilation and usage of webrtc](/guide/protocol/webrtc/webrtc_compilation_and_use).
+WebRTC is compiled by default (`ENABLE_WEBRTC=ON`), but it requires OpenSSL and libsrtp. If they are missing, CMake prints a warning and turns the feature off. To use it, see [compilation and usage of webrtc](/guide/protocol/webrtc/webrtc_compilation_and_use).
 
 :::
+
+The default build type is `Debug`. For production, use `cmake .. -DCMAKE_BUILD_TYPE=Release`. For all build options, see the build option table in [Start](/guide/install/start).
 
 <Tabs>
 
@@ -233,41 +264,48 @@ cd ZLMediaKit
 mkdir build
 cd build
 # Point DOPENSSL_ROOT_DIR to your openssl path
-cmake .. -DOPENSSL_ROOT_DIR=/usr/local/Cellar/openssl/1.0.2j/
+cmake .. -DOPENSSL_ROOT_DIR=$(brew --prefix openssl@3)
 make -j4
 ```
 
 </TabItem>
 <TabItem label="Windows">
 
-- If you are using VS2017 or above, you can directly open the project folder from the VS navbar with `File` -> `Open` -> `Folder` -> `Select ZLMediaKit code root directory and open`.
+- If you use VS2017 or later, you can open the project folder directly from the menu bar: `File` -> `Open` -> `Folder` -> `Select the ZLMediaKit code root directory and open`.
 
   ![image](/images/vs_code_zh.png)
 
 - Otherwise, you should:
 
-  1. Use cmake-gui to open the project and generate the vs project file.
-  2. Find the project file (ZLMediaKit.sln) and double-click it to open with vs2017.
+  1. Use cmake-gui to open the project and generate the VS project files.
+  2. Find the solution file (ZLMediaKit.sln) and open it with Visual Studio.
   3. Choose to compile the Release version.
-  4. Locate the target file and run the test case.
+  4. Find the target file and run the test case.
 
-For further details, refer to [Windows compilation](/guide/install/compilation_instructions_for_windows_version).
+For more about compiling on Windows, see [Windows compilation instructions](/guide/install/compilation_instructions_for_windows_version).
 
 </TabItem>
 <TabItem label="Android">
 
-Open the Android directory in Android Studio.
+Open the Android directory in Android Studio (pull the submodules and install the NDK first). You can also compile on the command line (JDK 11):
+
+```sh
+cd ZLMediaKit/Android
+./gradlew build
+```
+
+By default only `arm64-v8a` is compiled, and OpenSSL is not included. Features such as https and WebRTC are therefore not available.
 
 </TabItem>
 <TabItem label="iOS">
 
-Generate XCode project and then compile the C API static library.
+You can follow [this blog post](https://www.jianshu.com/p/44c21296add5) to generate an Xcode project and then compile the C API static library:
 
 ```sh
 cd ZLMediaKit
 mkdir -p build
 cd build
-# Generate the Xcode project, the project file is in the build directory
+# Generate the Xcode project, the project file is in the build directory (OS64COMBINED requires CMake 3.14 or later)
 cmake .. -G Xcode -DCMAKE_TOOLCHAIN_FILE=../cmake/ios.toolchain.cmake  -DPLATFORM=OS64COMBINED
 ```
 
@@ -276,13 +314,19 @@ cmake .. -G Xcode -DCMAKE_TOOLCHAIN_FILE=../cmake/ios.toolchain.cmake  -DPLATFOR
 
 ## Run ZLMediaKit
 
-The ZLMediaKit project mainly generates three types of binary target files, which are located in release directory.
+The ZLMediaKit project mainly generates three types of binary files. They are in the `release/<system>/<build type>` directory, where the system name is `linux`, `darwin` (macOS) or `windows`.
+
+:::note
+
+With multi-configuration generators such as Visual Studio and Xcode, the executables are one level deeper, in a subdirectory named after the configuration (for example `release/windows/Debug/Release`). `config.ini`, `default.pem` and `www` stay in the parent directory. Copy them next to the executable, or set them with `-c` and `-s`.
+
+:::
 
 ### MediaServer Process
 
-This is the main process of ZLMediaKit as a server. This process can be used directly as a streaming media server for testing without any development.
+This is the main process of ZLMediaKit as a server. You can use it directly as a test streaming media server without any development.
 
-If you need more complex business logic, you can implement it through [Web HOOK](/guide/media_server/web_hook_api) and [RESTful API](/guide/media_server/restful_api). At the same time, you can control its parameters through the [configuration file](/guide/media_server/config_file).
+If you need more complex business logic, you can implement it with [Web HOOK](/guide/media_server/web_hook_api) and [RESTful API](/guide/media_server/restful_api). You can control its parameters with the [configuration file](/guide/media_server/config_file).
 
 <Tabs>
 
@@ -290,21 +334,21 @@ If you need more complex business logic, you can implement it through [Web HOOK]
 
 ```sh
 cd ZLMediaKit/release/linux/Debug
-# Learn startup parameters with -h
+# Use -h to see the startup parameters
 ./MediaServer -h
-# Start in daemon mode
-./MediaServer -d &
+# Start in the background in daemon mode
+nohup ./MediaServer -d &
 ```
 
 </TabItem>
 <TabItem label="macOS">
 
 ```sh
-cd ZLMediaKit/release/mac/Debug
-# Learn startup parameters with -h
+cd ZLMediaKit/release/darwin/Debug
+# Use -h to see the startup parameters
 ./MediaServer -h
-# Start in daemon mode
-./MediaServer -d &
+# Start in the background in daemon mode
+nohup ./MediaServer -d &
 ```
 
 </TabItem>
@@ -312,22 +356,24 @@ cd ZLMediaKit/release/mac/Debug
 
 ```sh
 cd ZLMediaKit/release/windows/Debug
-# Learn startup parameters with -h
-./MediaServer -h
-# Start in daemon mode
-./MediaServer -d &
+# Use -h to see the startup parameters
+.\MediaServer.exe -h
+# Start (Windows does not support the -d daemon mode)
+.\MediaServer.exe
 ```
 
 </TabItem>
 </Tabs>
 
+The default ports 80, 443 and 554 are below 1024. On Linux, a normal user needs `sudo` or has to change the ports in `config.ini`. On the first start, if `api.secret` still has the default value, it is replaced with a random string and written back to `config.ini`. For startup parameters, reloading the configuration and stopping the server, see [Starting and Stopping the Server](/guide/media_server/start_server).
+
 ### C API SDK
 
-ZLMediaKit also provides a C language-based API SDK library for further development.
+ZLMediaKit also provides a C API SDK library.
 
-The header file is located at `ZLMediaKit/api/include` with detailed comments, could be generally sufficient for further development.
+The header files are in `ZLMediaKit/api/include`. They have detailed comments, which are usually enough for your own development.
 
-Lib files:
+The library files are:
 
 <Tabs>
 
@@ -341,7 +387,7 @@ ZLMediaKit/release/linux/Debug/libmk_api.so
 <TabItem label="macOS">
 
 ```sh
-ZLMediaKit/release/linux/mac/libmk_api.dylib
+ZLMediaKit/release/darwin/Debug/libmk_api.dylib
 ```
 
 </TabItem>
@@ -357,8 +403,35 @@ ZLMediaKit/release/windows/Debug/mk_api.lib
 
 ### Test programs starting with `test_`
 
-Related codes are under `ZLMediaKit/tests` directory, and you can start the test process by reading codes.
+The related code is in the `ZLMediaKit/tests` directory. You can start the test processes by following the code.
+
+## Run with Docker
+
+If you do not want to compile it yourself, you can use the image [zlmediakit/zlmediakit](https://hub.docker.com/r/zlmediakit/zlmediakit/tags) on Docker Hub. Continuous integration builds the image automatically from the master branch. It supports `linux/amd64` and `linux/arm64`:
+
+- `master`: built from the `dockerfile` in the source root directory.
+- `master_py`: built from `dockerfile_py`. It also has FFmpeg turned on, and the Python plugin and the management UI [pymkui](https://github.com/ZLMediaKit/pymkui) are configured by default.
+
+```bash
+docker run -id -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 -p 10000:10000 -p 10000:10000/udp -p 8000:8000 -p 8000:8000/udp -p 9000:9000/udp zlmediakit/zlmediakit:master
+```
+
+Port mapping (host → container):
+
+|        Host         | Container | Purpose                  |
+| :-----------------: | :-------: | :----------------------- |
+|        1935         |   1935    | RTMP                     |
+|        8080         |    80     | HTTP (includes HTTP API) |
+|        8443         |    443    | HTTPS                    |
+|        8554         |    554    | RTSP                     |
+| 10000 (TCP and UDP) |   10000   | RTP push (GB28181)       |
+| 8000 (TCP and UDP)  |   8000    | WebRTC                   |
+|     9000 (UDP)      |   9000    | SRT                      |
+
+- The configuration file in the container is `/opt/media/conf/config.ini`. On the first start, the default `api.secret` is replaced with a random string. You can read it with `docker exec <container ID> grep ^secret= /opt/media/conf/config.ini`.
+- If you use WebRTC, you usually need to set `rtc.externIP` to a host IP that clients can reach.
+- To build the image from source yourself, pull the submodules and then run `bash build_docker_images.sh -t build -m Release` in the source root directory.
 
 ## Stream Testing
 
-Please refer to [Stream Test](/guide/media_server/push_test).
+See [Push and Playback Testing](/guide/media_server/push_test).

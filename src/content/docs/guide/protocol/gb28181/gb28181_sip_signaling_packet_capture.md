@@ -1,10 +1,10 @@
 ---
-title: GB28181 SIP信令抓包
+title: GB28181 SIP signaling packet capture
 ---
 
-## 1、注册
+## 1. Registration
 
-- 注册请求：
+- Registration request:
 
 ```http
 REGISTER sip:130909115229300920@10.64.49.44:7100 SIP/2.0
@@ -20,7 +20,7 @@ Expires: 7200
 Content-Length: 0
 ```
 
-- 回复 401：
+- 401 response:
 
 ```http
 SIP/2.0 401 Unauthorized
@@ -35,7 +35,7 @@ Expires: 7200
 Content-Length: 0
 ```
 
-- 再次注册：
+- Register again:
 
 ```http
 REGISTER sip:130909115229300920@10.64.49.44:7100 SIP/2.0
@@ -52,7 +52,7 @@ Expires: 7200
 Content-Length: 0
 ```
 
-- 注册成功：
+- Registration successful:
 
 ```http
 SIP/2.0 200 OK
@@ -67,9 +67,9 @@ Date: 2013-09-10T16:01:51
 Content-Length: 0
 ```
 
-## 2、注销
+## 2. Deregistration
 
-- 注销请求：
+- Deregistration request:
 
 ```http
 REGISTER sip:130909115229300920@10.64.49.44:7100 SIP/2.0
@@ -85,7 +85,7 @@ Expires: 0
 Content-Length: 0
 ```
 
-- 回复 401：
+- 401 response:
 
 ```http
 SIP/2.0 401 Unauthorized
@@ -100,7 +100,7 @@ Expires: 0
 Content-Length: 0
 ```
 
-- 再次注销:
+- Deregister again:
 
 ```http
 REGISTER sip:130909115229300920@10.64.49.44:7100 SIP/2.0
@@ -117,7 +117,7 @@ Expires: 0
 Content-Length: 0
 ```
 
-- 注销成功：
+- Deregistration successful:
 
 ```http
 SIP/2.0 200 OK
@@ -132,9 +132,9 @@ Date: 2013-09-10T14:04:41
 Content-Length: 0
 ```
 
-## 3、心跳
+## 3. Heartbeat
 
-- 请求：
+- Request:
 
 ```http
 MESSAGE sip:130909115229300920@10.64.49.44:7100 SIP/2.0
@@ -157,7 +157,7 @@ Content-Length:   150
 </Notify>
 ```
 
-- 回复：
+- Response:
 
 ```http
 SIP/2.0 200 OK
@@ -170,9 +170,9 @@ User-Agent: Hikvision
 Content-Length: 0
 ```
 
-## 4、目录检索
+## 4. Catalog query
 
-- 请求：
+- Request:
 
 ```http
 MESSAGE sip:130909113319427420@10.64.49.218:7100 SIP/2.0
@@ -194,7 +194,7 @@ Content-Length:   124
 </Query>
 ```
 
-- 回复：
+- Response:
 
 ```http
 SIP/2.0 200 OK
