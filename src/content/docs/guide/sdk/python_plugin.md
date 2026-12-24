@@ -98,6 +98,35 @@ ffmpeg -re -i test.mp4 -c copy -f flv "rtmp://127.0.0.1/live/test?token=123456"
 ffmpeg -re -i test.mp4 -c copy -f flv "rtmp://127.0.0.1/live/test?token=bad"
 ```
 
+## Example: pull a stream on demand
+
+When a player requests a stream that does not exist, `on_stream_not_found` is triggered. You can add a pull proxy there. After the pull succeeds, the player starts to play automatically:
+
+```python
+import mk_loader
+
+PULL_URLS = {
+    "live/cam1": "rtsp://192.168.1.10/stream1",
+}
+
+
+def on_stream_not_found(args: dict, sender: dict, close_player) -> bool:
+    url = PULL_URLS.get(f"{args['app']}/{args['stream']}")
+    if not url:
+        return False  # Not handled, continue with the web hook
+
+    def on_result(err: str, key: str) -> None:
+        mk_loader.log(2, __file__, 0, "on_result", f"{key} {err or 'success'}")
+
+    mk_loader.add_stream_proxy(
+        args["vhost"], args["app"], args["stream"], url, on_result,
+        retry_count=3, timeout_sec=10, opt={"auto_close": True},
+    )
+    return True
+```
+
+With `auto_close`, the stream is closed automatically when nobody is watching. The player waits up to `general.maxStreamWaitMS` (15 s by default); after that, playback fails.
+
 ## Example: switch to a backup address when a pull fails
 
 Every failure of a pull proxy triggers `on_player_proxy_failed`. Set another address there, and the proxy uses it for the next retry:

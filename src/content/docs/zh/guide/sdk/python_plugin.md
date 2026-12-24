@@ -98,6 +98,35 @@ ffmpeg -re -i test.mp4 -c copy -f flv "rtmp://127.0.0.1/live/test?token=123456"
 ffmpeg -re -i test.mp4 -c copy -f flv "rtmp://127.0.0.1/live/test?token=bad"
 ```
 
+## 示例：按需拉流
+
+播放器请求的流不存在时会触发 `on_stream_not_found`，可以在其中添加拉流代理，拉流成功后播放器会自动开始播放：
+
+```python
+import mk_loader
+
+PULL_URLS = {
+    "live/cam1": "rtsp://192.168.1.10/stream1",
+}
+
+
+def on_stream_not_found(args: dict, sender: dict, close_player) -> bool:
+    url = PULL_URLS.get(f"{args['app']}/{args['stream']}")
+    if not url:
+        return False  # 不处理，继续执行 web hook
+
+    def on_result(err: str, key: str) -> None:
+        mk_loader.log(2, __file__, 0, "on_result", f"{key} {err or 'success'}")
+
+    mk_loader.add_stream_proxy(
+        args["vhost"], args["app"], args["stream"], url, on_result,
+        retry_count=3, timeout_sec=10, opt={"auto_close": True},
+    )
+    return True
+```
+
+`auto_close` 使该流在无人观看后自动关闭。播放器最多等待 `general.maxStreamWaitMS`(默认 15 秒)，超时后播放失败。
+
 ## 示例：拉流失败时切换备用地址
 
 拉流代理每次失败都会触发 `on_player_proxy_failed`，在其中换一个地址，代理下次重试时就会使用新地址：

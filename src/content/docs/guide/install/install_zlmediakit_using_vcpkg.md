@@ -7,6 +7,8 @@ title: Installing zlmediakit with vcpkg
 vcpkg is a cross-platform SDK package management tool, similar to yum/apt on Linux and Homebrew on macOS. It supports multiple platforms such as Linux, macOS, and Windows, making it a powerful tool for C/C++ developers to manage dependencies.
 Currently, zlmediakit has been added to vcpkg on August 8, 2023. Users can conveniently install zlmediakit C SDK and MediaServer executable program using vcpkg, resolving various compilation dependency-related issues. The inclusion of zlmediakit in vcpkg has received extensive support from [@JackBoosY](https://github.com/JackBoosY), and we express our sincere gratitude for that!
 
+## Note: the package of this installation method is updated to the stable version of 2024-09-29. To try new features or use the latest version, install it in another way.
+
 ## Installation Guide
 
 ## 1. Install vcpkg
