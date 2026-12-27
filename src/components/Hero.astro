@@ -9,19 +9,9 @@ const notFound = id.endsWith("404");
 <div class="pt-6 pb-16 lg:pt-12 lg:pb-24">
   <h1
     id="_top"
-    class="text-[clamp(2.375rem,1.25rem+4.5vw,4.5rem)] leading-[1.12] font-semibold tracking-[-0.03em] text-balance text-ink"
-  >
-    {/* Break the line between phrases, not inside one */}
-    {
-      title
-        ?.split(/(?<=，|, )/)
-        .map((phrase) => (
-          <span class:list={["inline-block", { "me-[0.25em]": phrase.endsWith(" ") }]}>
-            {phrase}
-          </span>
-        ))
-    }
-  </h1>
+    class="text-[clamp(2.375rem,1.25rem+3.25vw,4.25rem)] leading-[1.12] font-semibold tracking-[-0.03em] text-balance break-keep text-ink"
+    set:html={title}
+  />
   <div
     class:list={[
       "mt-5 flex flex-col gap-7 lg:mt-6",

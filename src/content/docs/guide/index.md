@@ -2,7 +2,7 @@
 title: Guide
 ---
 
-# An high-performance, enterprise-level streaming media service framework based on C++11.
+## A high-performance, carrier-grade streaming media server framework based on C++11
 
 [![badge](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ZLMediaKit/ZLMediaKit/blob/master/LICENSE)
 [![badge](https://img.shields.io/badge/language-c++-red.svg)](https://en.cppreference.com/)
