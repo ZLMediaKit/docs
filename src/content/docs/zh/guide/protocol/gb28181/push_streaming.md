@@ -40,7 +40,7 @@ ZLMediaKit 默认开启 10000 端口（配置项 `rtp_proxy.port`，置 0 关闭
  ffmpeg -re -i www/record/robot.mp4 -vcodec h264 -acodec aac -f rtp_mpegts -rtp_muxer_options ssrc=777 rtp://127.0.0.1:10000
 ```
 
-另外，同一端口上 ssrc 不能重复：当某个 ssrc 的流还存在时，另一个来源（ip 或端口不同）用相同 ssrc 推流会被拒绝（日志提示 `media source already existed`），这样做的目的是为了防止两个设备使用同一个 ssrc 推流时互相干扰(参见 [issue](https://github.com/xia-chu/ZLMediaKit/issues/267))。UDP 推流在超过 `rtp_proxy.timeoutSec`(默认 15 秒)没有数据后，旧的流才会注销。
+另外，同一端口上 ssrc 不能重复：当某个 ssrc 的流还存在时，另一个来源（ip 或端口不同）用相同 ssrc 推流会被拒绝（日志提示 `media source already existed`），这样做的目的是为了防止两个设备使用同一个 ssrc 推流时互相干扰(参见 [issue](https://github.com/ZLMediaKit/ZLMediaKit/issues/267))。UDP 推流在超过 `rtp_proxy.timeoutSec`(默认 15 秒)没有数据后，旧的流才会注销。
 
 ## 高阶使用
 

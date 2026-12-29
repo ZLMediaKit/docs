@@ -59,7 +59,7 @@ title: Windows 版编译说明
 
 以下是为了安装相关依赖库, 具体包括: `openssl`、`libsrtp` 以及 `usrsctp`(可选, 用于 WebRTC DataChannel), 其他可选依赖(如: `ffmpeg`)也应可安装, 暂未测试.
 
-`vcpkg` 具体使用可参考[官方说明](https://github.com/microsoft/vcpkg), [官方说明中文版](https://github.com/microsoft/vcpkg/blob/master/README_zh_CN.md).
+`vcpkg` 具体使用可参考[官方说明](https://github.com/microsoft/vcpkg), [官方说明中文版](https://learn.microsoft.com/zh-cn/vcpkg/).
 
 1. 下载 `vcpkg`, 其中包括各种配置脚本以及开源库的编译脚本, 下载路径假设为: `C:\work\develop`, 执行:
 

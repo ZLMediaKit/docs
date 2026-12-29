@@ -23,7 +23,7 @@ git clone https://github.com/microsoft/vcpkg
 ./vcpkg/bootstrap-vcpkg.sh
 ```
 
-> 不同平台具体参考[官方文档](https://github.com/microsoft/vcpkg/blob/master/README_zh_CN.md)
+> 不同平台具体参考[官方文档](https://learn.microsoft.com/zh-cn/vcpkg/)
 
 ## 2、安装 zlmediakit
 
