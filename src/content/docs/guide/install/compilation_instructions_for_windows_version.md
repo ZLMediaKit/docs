@@ -59,7 +59,7 @@ For later use, set the environment variable `SCOOP` to `C:\work\develop\scoop` a
 
 The following steps install the required libraries: `openssl`, `libsrtp` and `usrsctp` (optional, for WebRTC DataChannel). You should also be able to install other optional dependencies (such as `ffmpeg`), but this is not tested yet.
 
-For how to use `vcpkg`, see the [official documentation](https://github.com/microsoft/vcpkg) and the [Chinese version of the official documentation](https://github.com/microsoft/vcpkg/blob/master/README_zh_CN.md).
+For how to use `vcpkg`, see the [official documentation](https://github.com/microsoft/vcpkg) and the [Chinese version of the official documentation](https://learn.microsoft.com/zh-cn/vcpkg/).
 
 1. Download `vcpkg`. It includes configuration scripts and build scripts for open-source libraries. Assume that the download path is `C:\work\develop`, and run:
 
