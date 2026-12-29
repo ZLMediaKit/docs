@@ -40,7 +40,7 @@ When you test with FFmpeg, you can specify the ssrc like this (decimal 777 corre
  ffmpeg -re -i www/record/robot.mp4 -vcodec h264 -acodec aac -f rtp_mpegts -rtp_muxer_options ssrc=777 rtp://127.0.0.1:10000
 ```
 
-Also, the ssrc cannot repeat on the same port: while a stream with a certain ssrc still exists, a push with the same ssrc from another source (different IP address or port) is rejected (the log shows `media source already existed`). This prevents two devices that push with the same ssrc from interfering with each other (see the [issue](https://github.com/xia-chu/ZLMediaKit/issues/267)). For UDP push, the old stream is unregistered only after there has been no data for more than `rtp_proxy.timeoutSec` (default 15 s).
+Also, the ssrc cannot repeat on the same port: while a stream with a certain ssrc still exists, a push with the same ssrc from another source (different IP address or port) is rejected (the log shows `media source already existed`). This prevents two devices that push with the same ssrc from interfering with each other (see the [issue](https://github.com/ZLMediaKit/ZLMediaKit/issues/267)). For UDP push, the old stream is unregistered only after there has been no data for more than `rtp_proxy.timeoutSec` (default 15 s).
 
 ## Advanced usage
 
