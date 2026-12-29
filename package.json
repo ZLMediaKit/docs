@@ -9,6 +9,7 @@
     "docs:dev": "astro dev",
     "docs:build": "astro build",
     "docs:preview": "astro preview",
+    "docs:check": "node scripts/check-locales.mjs",
     "docs:lint": "prettier --check --write src"
   },
   "packageManager": "pnpm@10.34.10",
