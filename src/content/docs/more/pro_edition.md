@@ -2,7 +2,7 @@
 title: Commercial edition
 ---
 
-The [commercial edition](https://github.com/xia-chu/zlmediakit-pro) is closed source. It is based on the latest open source code and adds the features below.
+The [commercial edition](https://github.com/xia-chu/zlmediakit-pro) is closed source. It is based on the latest open source code and adds the features below. For details, contact <1213642868@qq.com>.
 
 ## Audio and video transcoding
 

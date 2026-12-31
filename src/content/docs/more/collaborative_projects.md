@@ -8,6 +8,7 @@ title: Related projects
 - [jessibuca](https://github.com/langhuihui/jessibuca): a WASM-based player with H265 support
 - [wsPlayer](https://github.com/v354412101/wsPlayer): an MSE-based WebSocket-fMP4 player
 - [WebRTC-Vue-Demo](https://github.com/Heartbreaker16/ZLMediaKit-WebRTC-Vue-Demo): a ZLMediaKit WebRTC player for Vue
+- [Android RTCPlayer](https://github.com/leo94666/RTCPlayer): a WebRTC player for Android
 
 ## Web management sites
 
@@ -22,7 +23,7 @@ title: Related projects
 - [spring-boot-starter](https://github.com/lunasaw/zlm-spring-boot-starter): a Spring Boot starter that wraps Web Hooks and the RESTful API
 - [Java SDK](https://github.com/lidaofu-hub/j_zlm_sdk): a complete Java wrapper of the C API
 - [C# SDK](https://github.com/malegend/ZLMediaKit.Autogen): a complete C# wrapper of the C API
-- [metaRTC](https://github.com/metartc/metaRTC): a WebRTC SDK written in pure C
+- [metaRTC](https://github.com/metartc/metaRTC): a fully China-developed WebRTC SDK written in pure C
 
 ## Operations
 

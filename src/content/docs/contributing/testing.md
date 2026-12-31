@@ -60,7 +60,7 @@ Tests in CI must meet these conditions:
 
 ## Check for memory problems
 
-If you changed parsing, callbacks or object lifetimes, run the tests again with AddressSanitizer. It finds out-of-bounds access, use after free and memory leaks:
+If you changed parsing, callbacks or object lifetimes, run the tests again with AddressSanitizer. It finds out-of-bounds access, use after free and memory leaks. Commit your changes first, go back to the source root, and then run:
 
 ```bash
 git worktree add --detach ../ZLMediaKit-asan
@@ -72,7 +72,11 @@ cmake --build . -- -j4
 ctest --output-on-failure
 ```
 
-Commit your changes before you run these commands. They use a second copy of the source, because all programs are written to `release/<system>/<build type>` in the source folder, and a build in the same copy would overwrite your usual one. This needs about 5 GB of disk space. Afterwards you can delete the copy with `git worktree remove --force`.
+This uses a second copy of the source, because all programs are written to `release/<system>/<build type>` in the source folder, and another Debug build in the same copy would overwrite the programs you usually build. The copy takes several GB of disk space. Afterwards, go back to the original source folder and delete it like this:
+
+```bash
+git worktree remove --force ../ZLMediaKit-asan
+```
 
 If libsrtp is not installed, the WebRTC tests are skipped without an error, so check the output of CMake.
 

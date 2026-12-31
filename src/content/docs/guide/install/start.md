@@ -272,7 +272,7 @@ Set an option with `cmake .. -D<option>=ON/OFF`. After you change dependency lib
 | `ENABLE_OBJCOPY`         |   ON    | Split debug symbols into `.debug` files in Release builds | objcopy                                                                                    |
 | `ENABLE_MSVC_MT`         |   ON    | MSVC uses the `/MT`, `/MTd` runtime libraries             | MSVC only                                                                                  |
 | `USE_SOLUTION_FOLDERS`   |   ON    | Group the generated VS solution by folder                 |                                                                                            |
-| `DISABLE_REPORT`         |   OFF   | Turn off reporting to `report.zlmediakit.com`             |                                                                                            |
+| `DISABLE_REPORT`         |   OFF   | Turn off [usage reporting](/more/usage_report)            |                                                                                            |
 
 Also, if jemalloc is installed on the system, it is linked automatically (to reduce memory fragmentation). There is no switch for this.
 

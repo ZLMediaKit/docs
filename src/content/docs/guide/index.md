@@ -151,9 +151,10 @@ flowchart TD
   - Supports an rtp push client that converts from protocols such as RTSP/RTMP/HLS, supports TCP/UDP mode, provides the corresponding restful api, and supports active and passive modes
   - Supports the H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1 codecs
   - Supports es/ps/ts/ehome rtp push
-  - Supports es/ps rtp relay push
+  - Supports es/ps/ts rtp relay push
   - Supports GB28181 active pull mode
   - Supports two-way voice talk
+  - Supports multi-track mode (see "Others" below)
 
 - MP4 VOD playback and recording
   - Supports recording to FLV/HLS/MP4

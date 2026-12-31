@@ -50,9 +50,13 @@ For example, an HTTP request asks to close a stream. You are on the thread of th
 src->close(true);
 
 // Right: hand it to the thread that owns the stream
-src->getOwnerPoller()->async([src]() {
-    src->close(true);
-});
+try {
+    src->getOwnerPoller()->async([src]() {
+        src->close(true);
+    });
+} catch (std::exception &ex) {
+    WarnL << ex.what(); // The stream is closing, nothing more to do
+}
 ```
 
 This task runs only once and is released when it is done, so it can capture `src` directly. Timers and event listeners are different: they keep the callback. If the callback also keeps the object itself, the object is never released. Use a `weak_ptr` in this case:
