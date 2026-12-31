@@ -120,6 +120,7 @@ export default defineConfig({
           label: "Reference",
           translations: { "zh-CN": "参考" },
           items: [
+            folder("How it works", "工作原理", "reference/architecture"),
             folder("Testing", "测试", "reference/test"),
             folder("Related documents", "相关文档", "reference/documents"),
             folder("Development log", "开发日志", "reference/development_log"),
