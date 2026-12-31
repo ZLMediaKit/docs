@@ -4,7 +4,7 @@ title: Acknowledgments
 
 ## Special Thanks
 
-This project uses the [media-server](https://github.com/ireader/media-server) library developed by [Lao Chen](https://github.com/ireader). The reuse and de-multiplexing of ts/fmp4/mp4/ps container formats in this project depend on the media-server library. Lao Chen has provided invaluable help and support multiple times in implementing many functions of this project, and we would like to express our sincere gratitude to him!
+This project uses the [media-server](https://github.com/ireader/media-server) library developed by [Lao Chen](https://github.com/ireader). The muxing and demuxing of ts/fmp4/mp4/ps container formats in this project depend on the media-server library. Lao Chen has provided invaluable help and support multiple times in implementing many functions of this project, and we would like to express our sincere gratitude to him!
 
 ## Acknowledgments
 
@@ -104,7 +104,50 @@ Thanks to all those who have supported this project in various ways, including b
 [linxiaoyan87](https://github.com/linxiaoyan)
 [waken](https://github.com/mc373906408)
 [Deepslient](https://github.com/Deepslient)
+[imp_rayjay](https://github.com/rayjay214)
+[ArmstrongCN](https://github.com/ArmstrongCN)
+[leibnewton](https://github.com/leibnewton)
+[1002victor](https://github.com/1002victor)
+[Grin](https://github.com/xyyangkun)
+[xbpeng121](https://github.com/xbpeng121)
+[lvchenyun](https://github.com/lvchenyun)
+[Fummowo](https://github.com/Fummowo)
+[Jovial Young](https://github.com/JHYoung1034)
+[yujitai](https://github.com/yujitai)
+[KisChang](https://github.com/kisChang)
+[zjx94](https://github.com/zjx94)
+[LeiZhi.Mai](https://github.com/blueskiner)
+[JiaHao](https://github.com/nashiracn)
+[chdahuzi](https://github.com/chdahuzi)
+[snysmtx](https://github.com/snysmtx)
+[SetoKaiba](https://github.com/SetoKaiba)
+[sandro-qiang](https://github.com/sandro-qiang)
+[Paul Philippov](https://github.com/themactep)
+[张传峰](https://github.com/zhang-chuanfeng)
+[lidaofu-hub](https://github.com/lidaofu-hub)
+[huangcaichun](https://github.com/huangcaichun)
+[jamesZHANG500](https://github.com/jamesZHANG500)
+[weidelong](https://github.com/wdl1697454803)
+[小强先生](https://github.com/linshangqiang)
+[李之阳](https://github.com/leo94666)
+[sgzed](https://github.com/sgzed)
+[gaoshan](https://github.com/foobra)
+[zhang2349](https://github.com/zhang2349)
+[benshi](https://github.com/BenLocal)
+[autoantwort](https://github.com/autoantwort)
+[u7ko4](https://github.com/u7ko4)
+[WengQiang](https://github.com/Tsubaki-01)
+[wEnchanters](https://github.com/wEnchanters)
+[sbkyy](https://github.com/sbkyy)
+[wuxingzhong](https://github.com/wuxingzhong)
+[286897655](https://github.com/286897655)
+[ss002012](https://github.com/ss002012)
+[a839419160](https://github.com/a839419160)
+[oldma3095](https://github.com/oldma3095)
+[Dary](https://github.com/watersounds)
+[N.z](https://github.com/neesonqk)
+[yanggs](https://github.com/callinglove)
 
-Also thank to JetBrains for their support for open source project, we developed and debugged zlmediakit with CLion:
+Thanks also to JetBrains for supporting open source projects. ZLMediaKit is developed and debugged with CLion:
 
 [![JetBrains](https://resources.jetbrains.com/storage/products/company/brand/logos/CLion.svg)](https://jb.gg/OpenSourceSupport)

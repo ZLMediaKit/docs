@@ -30,7 +30,7 @@ title: 指南
 - 提供完整的[MediaServer](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/server)服务器，可以免开发直接部署为商用服务器。
 - 提供完善的[restful api](/zh/guide/media_server/restful_api)以及[web hook](/zh/guide/media_server/web_hook_api)，支持丰富的业务逻辑。
 - 打通了视频监控协议栈与直播协议栈，对 RTSP/RTMP 支持都很完善。
-- 全面支持 H265/H264/AAC/G711/OPUS，并支持 MP3/VP8/VP9/AV1 等编码。
+- 全面支持 H265/H264/AAC/G711/OPUS，并支持 MP3/VP8/VP9/AV1 等编码，部分支持 JPEG/H266/ADPCM/SVAC/G722/G723/G729/MP2。
 - 功能完善，支持集群、按需转协议、按需推拉流、先播后推、断连续推等功能。
 - 极致性能，单机 10W 级别播放器，100Gb/s 级别 io 带宽能力。
 - 极致体验，[独家特性](/zh/reference/documents/exclusive_features)

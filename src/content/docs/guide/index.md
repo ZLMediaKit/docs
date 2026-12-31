@@ -30,7 +30,7 @@ title: Guide
 - Provides a complete [MediaServer](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/server) server that you can deploy directly as a commercial server without any development.
 - Provides a complete [restful api](/guide/media_server/restful_api) and [web hook](/guide/media_server/web_hook_api) that support rich business logic.
 - Connects the video surveillance protocol stack with the live streaming protocol stack, with complete support for RTSP/RTMP.
-- Fully supports H265/H264/AAC/G711/OPUS, and supports codecs such as MP3/VP8/VP9/AV1.
+- Fully supports H265/H264/AAC/G711/OPUS, and supports codecs such as MP3/VP8/VP9/AV1. JPEG/H266/ADPCM/SVAC/G722/G723/G729/MP2 are partly supported.
 - Complete functions, including clustering, on demand protocol conversion, on demand push and pull, playing before pushing, and continue pushing after a disconnect.
 - Extreme performance: 100,000-level players and 100 Gb/s-level IO bandwidth on a single machine.
 - Excellent experience: [exclusive features](/reference/documents/exclusive_features)
