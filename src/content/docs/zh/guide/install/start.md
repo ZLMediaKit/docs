@@ -272,7 +272,7 @@ WebRTC 默认开启编译，但需要 OpenSSL 和 libsrtp，缺少时 CMake 会�
 | `ENABLE_OBJCOPY`         |   ON   | Release 编译时分离调试符号到 `.debug` 文件 | objcopy                                                              |
 | `ENABLE_MSVC_MT`         |   ON   | MSVC 使用 `/MT`、`/MTd` 运行库             | 仅 MSVC                                                              |
 | `USE_SOLUTION_FOLDERS`   |   ON   | 生成的 VS 解决方案按目录分组               |                                                                      |
-| `DISABLE_REPORT`         |  OFF   | 关闭向 `report.zlmediakit.com` 的上报      |                                                                      |
+| `DISABLE_REPORT`         |  OFF   | 关闭[使用信息上报](/zh/more/usage_report)  |                                                                      |
 
 另外，如果系统中装有 jemalloc，会被自动链接（用于减少内存碎片），没有对应的开关。
 

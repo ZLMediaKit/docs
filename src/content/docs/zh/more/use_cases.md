@@ -26,6 +26,7 @@ ZLMediaKit 是通用的流媒体服务器和开发框架，使用者来自各行
 | [Nanexus Media Signing Gateway](https://github.com/Nanexus-AI/nanexus-media-signing-gateway) | 给 RTSP 摄像机的视频加上 ONVIF 签名的网关原型                 | [README](https://github.com/Nanexus-AI/nanexus-media-signing-gateway#readme)            |
 | [酷瓜云课堂](https://github.com/xiaochong0302/course-tencent-cloud)                          | 在线教育系统，局域网版用 ZLMediaKit 直播课程                  | [登记内容](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1084027480) |
 | [StreamNode-GB28181](https://github.com/chatop2020/StreamNode-GB28181)                       | 流媒体管理接口平台，2021 年后没有更新                         | [README](https://github.com/chatop2020/StreamNode-GB28181#readme)                       |
+| [ZLMediaKit.Autogen](https://github.com/malegend/ZLMediaKit.Autogen)                         | ZLMediaKit C API 的 C# 封装                                   | [登记内容](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1125654413) |
 
 ## 使用者登记
 
@@ -86,6 +87,7 @@ ZLMediaKit 是通用的流媒体服务器和开发框架，使用者来自各行
 - **上海熙凌科技股份有限公司：** GB28181 接入平台（[2020](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-723004883)）
 - **深圳金智凌轩视讯技术有限公司：** GB28181 和私有协议的接入（[2021](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-909940710)）
 - **济南鲁科安全设备有限公司：** 视频监控平台，支持录像、回放和预览（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1612573560)）
+- **上海顶昂科技：** 视频监控平台，对接海康、大华和私有协议的设备，支持转发、预览、回放和截图（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1643514396)）
 - **苏州安软信息科技有限公司：** 视频汇聚和智能分析（[2024](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1996210611)）
 - **华科智能：** 采集 GB28181 设备的视频，用于行为分析（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1865493589)）
 - **重庆斯碧仕软件技术有限公司：** 按需拉取 GB28181 流，转换后在网页上播放（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1592310413)）
@@ -94,6 +96,11 @@ ZLMediaKit 是通用的流媒体服务器和开发框架，使用者来自各行
 - **北方激光研究院有限公司广西分公司：** 公司和数据中心的摄像头实时预览（[2020](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-705920182)）
 - **重庆富沛和科技有限公司：** 低延迟的实时视频预览（[2021](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-981237018)）
 - **烟台淼盾物联技术有限公司：** 远程视频预览（[2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1125655238)）
+
+### 其他
+
+- **Goose 厂：** 只登记了名字（[2020](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-701124586)）
+- **杭州熙菱信息技术有限公司：** 视频接入平台，登记时还没有产品（[2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1321761247)）
 
 ## 加上你的项目
 
