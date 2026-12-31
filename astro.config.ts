@@ -127,6 +127,7 @@ export default defineConfig({
             folder("Resources", "相关资源", "reference/resources"),
           ],
         },
+        folder("Contributing", "参与贡献", "contributing"),
         folder("More", "了解更多", "more"),
       ],
     }),
