@@ -1009,6 +1009,7 @@ typedef enum {
   | timeout_sec |    Y     |                                                                  截图失败超时时间，单位秒，防止 FFmpeg 一直等待截图                                                                   |
   | expire_sec  |    Y     |                                                              截图的过期时间，单位秒，该时间内产生的截图都会作为缓存返回                                                               |
   |    async    |    N     | 缺省0不启用，1启用。用 zlm 内置解码器异步截图(需开启 `ENABLE_FFMPEG`)，仅对本机的流生效(url 主机为 `127.0.0.1`、`localhost` 或 url 参数带 `self=1`)，不满足条件时仍用 FFmpeg 进程截图 |
+  |    force    |    N     |                                     缺省0不启用，1启用。跳过缓存，重新截取一张最新的图片返回，也不更新缓存；`expire_sec` 此时不起作用，但仍需填写                                     |
 
 - 响应：
 
@@ -1016,7 +1017,16 @@ typedef enum {
   jpeg格式的图片，可以在浏览器直接打开
   ```
 
-  截图失败时返回过期的旧截图或配置项 `api.defaultSnap` 指定的默认图片；服务启动后还没有成功截图过(或未配置默认图片)时，返回 FFmpeg 的文本错误信息。
+  未使用 `force=1` 时，截图失败会返回过期的旧截图或配置项 `api.defaultSnap` 指定的默认图片；服务启动后还没有成功截图过(或未配置默认图片)时，返回 FFmpeg 的文本错误信息。
+
+  使用 `force=1` 时，截图失败会返回 json 格式的错误信息，不返回旧截图和默认图片：
+
+  ```json
+  {
+    "code": -1,
+    "msg": "make snap failed"
+  }
+  ```
 
 ### 24、`/index/api/openRtpServer`
 

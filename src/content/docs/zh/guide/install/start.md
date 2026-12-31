@@ -364,7 +364,7 @@ docker run -id -p 1935:1935 -p 8080:80 -p 8443:443 -p 8554:554 -p 10000:10000 -p
 | 8000（TCP 和 UDP）  | 8000  | WebRTC              |
 |     9000（UDP）     | 9000  | SRT                 |
 
-- 容器内的配置文件为 `/opt/media/conf/config.ini`。首次启动时默认的 `api.secret` 会被替换为随机字符串，可以这样查看：`docker exec <容器ID> grep ^secret= /opt/media/conf/config.ini`。
+- 容器内的配置文件为 `/opt/media/conf/config.ini`。首次启动时默认的 `api.secret` 会被替换为随机字符串，可以这样查看：`docker exec <容器ID> grep ^secret= /opt/media/conf/config.ini`。也可以在 `docker run` 时加上 `-e ZLM_API_SECRET=<你的密钥>` 自行指定。这时以环境变量为准，配置文件里仍会有一个随机值，但不生效。
 - 使用 WebRTC 时，一般需要把配置项 `rtc.externIP` 设置为客户端可访问的宿主机 IP。
 - 如需根据源码自行构建镜像，拉取子模块后在源码根目录执行 `bash build_docker_images.sh -t build -m Release`。
 

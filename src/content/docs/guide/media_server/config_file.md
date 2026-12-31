@@ -22,6 +22,8 @@ This page lists every MediaServer setting. The defaults come from the [sample co
 
 If `api.secret` is empty or still has the value from the sample file, MediaServer generates a random secret at startup and writes it back to the configuration file.
 
+You can also set the secret with the environment variable `ZLM_API_SECRET`, for cases where editing the configuration file is inconvenient (such as Docker). It takes priority over the value in the configuration file and is not written into the configuration file. The configuration file may then still contain a randomly generated value, but it is not used. A change to the environment variable requires a restart. The variable is ignored if it is empty or equals the value from the sample file.
+
 :::
 
 ## [api]

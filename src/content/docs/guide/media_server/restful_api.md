@@ -1009,6 +1009,7 @@ typedef enum {
   | timeout_sec |    Y     |                                                                                                  Timeout for a failing snapshot, in seconds, so that FFmpeg does not wait for the snapshot forever                                                                                                  |
   | expire_sec  |    Y     |                                                                                                 Expiry time of a snapshot, in seconds. A snapshot taken within this time is returned from the cache                                                                                                 |
   |    async    |    N     | Default 0 is off, 1 is on. Takes the snapshot asynchronously with the built-in decoder of zlm (requires `ENABLE_FFMPEG`). It only works for local streams (the URL host is `127.0.0.1` or `localhost`, or the URL has the parameter `self=1`). Otherwise an FFmpeg process still takes the snapshot |
+  |    force    |    N     |                                                               Default 0 is off, 1 is on. Skips the cache, takes a new snapshot and returns it, and does not update the cache. `expire_sec` has no effect then, but is still required                                                                |
 
 - Response:
 
@@ -1016,7 +1017,16 @@ typedef enum {
   A JPEG image, you can open it directly in a browser
   ```
 
-  If the snapshot fails, the endpoint returns the expired old snapshot, or the default image set by `api.defaultSnap`. If no snapshot has succeeded since the server started (or no default image is configured), it returns the FFmpeg error text.
+  Without `force=1`, if the snapshot fails, the endpoint returns the expired old snapshot, or the default image set by `api.defaultSnap`. If no snapshot has succeeded since the server started (or no default image is configured), it returns the FFmpeg error text.
+
+  With `force=1`, a failed snapshot returns an error message in JSON format. It does not return the old snapshot or the default image:
+
+  ```json
+  {
+    "code": -1,
+    "msg": "make snap failed"
+  }
+  ```
 
 ### 24. `/index/api/openRtpServer`
 

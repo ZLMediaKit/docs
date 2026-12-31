@@ -364,7 +364,7 @@ Port mapping (host → container):
 | 8000 (TCP and UDP)  |   8000    | WebRTC                   |
 |     9000 (UDP)      |   9000    | SRT                      |
 
-- The configuration file in the container is `/opt/media/conf/config.ini`. On the first start, the default `api.secret` is replaced with a random string. You can read it with `docker exec <container ID> grep ^secret= /opt/media/conf/config.ini`.
+- The configuration file in the container is `/opt/media/conf/config.ini`. On the first start, the default `api.secret` is replaced with a random string. You can read it with `docker exec <container ID> grep ^secret= /opt/media/conf/config.ini`. You can also set your own by adding `-e ZLM_API_SECRET=<your secret>` to `docker run`. The environment variable then takes priority. The configuration file still contains a random value, but it is not used.
 - If you use WebRTC, you usually need to set `rtc.externIP` to a host IP that clients can reach.
 - To build the image from source yourself, pull the submodules and then run `bash build_docker_images.sh -t build -m Release` in the source root directory.
 
