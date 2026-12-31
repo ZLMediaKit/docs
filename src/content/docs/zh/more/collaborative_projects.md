@@ -8,6 +8,7 @@ title: 合作项目
 - [jessibuca](https://github.com/langhuihui/jessibuca)：基于 WASM、支持 H265 的播放器
 - [wsPlayer](https://github.com/v354412101/wsPlayer)：基于 MSE 的 WebSocket-fMP4 播放器
 - [WebRTC-Vue-Demo](https://github.com/Heartbreaker16/ZLMediaKit-WebRTC-Vue-Demo)：Vue 版的 ZLMediaKit WebRTC 播放器
+- [Android RTCPlayer](https://github.com/leo94666/RTCPlayer)：Android 平台的 WebRTC 播放器
 
 ## Web 管理网站
 
@@ -22,7 +23,7 @@ title: 合作项目
 - [spring-boot-starter](https://github.com/lunasaw/zlm-spring-boot-starter)：封装 Web Hook 和 RESTful API 的 Spring Boot starter
 - [Java SDK](https://github.com/lidaofu-hub/j_zlm_sdk)：C API 的完整 Java 封装
 - [C# SDK](https://github.com/malegend/ZLMediaKit.Autogen)：C API 的完整 C# 封装
-- [metaRTC](https://github.com/metartc/metaRTC)：纯 C 实现的 WebRTC SDK
+- [metaRTC](https://github.com/metartc/metaRTC)：全国产、纯 C 实现的 WebRTC SDK
 
 ## 运维
 

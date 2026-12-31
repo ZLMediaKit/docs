@@ -50,9 +50,13 @@ sidebar:
 src->close(true);
 
 // 正确：交给流所属的线程去做
-src->getOwnerPoller()->async([src]() {
-    src->close(true);
-});
+try {
+    src->getOwnerPoller()->async([src]() {
+        src->close(true);
+    });
+} catch (std::exception &ex) {
+    WarnL << ex.what(); // 流正在关闭，不用再处理
+}
 ```
 
 这个任务只执行一次，做完就释放，所以可以直接捕获 `src`。定时器和事件监听不一样，它们会一直保存着回调。回调里又保存着对象自己的话，对象就永远释放不了，这时要用 `weak_ptr`：

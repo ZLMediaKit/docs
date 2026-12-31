@@ -2,7 +2,7 @@
 title: 闭源专业版
 ---
 
-[闭源专业版](https://github.com/xia-chu/zlmediakit-pro)以最新的开源代码为基础，增加了下面这些功能。
+[闭源专业版](https://github.com/xia-chu/zlmediakit-pro)以最新的开源代码为基础，增加了下面这些功能。详情请联系 <1213642868@qq.com>。
 
 ## 音视频转码
 

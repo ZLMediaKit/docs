@@ -60,7 +60,7 @@ CI 里的测试要满足这些条件：
 
 ## 检查内存问题
 
-改了解析、回调或对象的生命周期，用 AddressSanitizer 再跑一遍，它能查出越界、释放后使用和内存泄漏：
+改了解析、回调或对象的生命周期，用 AddressSanitizer 再跑一遍，它能查出越界、释放后使用和内存泄漏。先提交你的修改，回到源码根目录，再执行：
 
 ```bash
 git worktree add --detach ../ZLMediaKit-asan
@@ -72,7 +72,11 @@ cmake --build . -- -j4
 ctest --output-on-failure
 ```
 
-先提交你的修改，再执行上面的命令。这里另开一份源码，是因为编译出的程序都放在源码的 `release/<系统>/<编译类型>` 下面，用同一份源码会和平时的编译互相覆盖。大约需要 5 GB 磁盘空间，跑完可以用 `git worktree remove --force` 删掉。
+这里另开一份源码，是因为编译出的程序都放在源码的 `release/<系统>/<编译类型>` 下面，在同一份源码里再编译一次 Debug，会覆盖平时编译的程序。副本要占几 GB 磁盘空间，跑完后回到原来的源码目录，这样删掉它：
+
+```bash
+git worktree remove --force ../ZLMediaKit-asan
+```
 
 没装 libsrtp 时，WebRTC 的测试会直接跳过，不会报错，请留意 CMake 的输出。
 

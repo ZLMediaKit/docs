@@ -151,9 +151,10 @@ flowchart TD
   - 支持 RTSP/RTMP/HLS 等协议转 rtp 推流客户端，支持 TCP/UDP 模式，提供相应 restful api，支持主动被动方式
   - 支持 H264/H265/AAC/G711/OPUS/MP3/VP8/VP9/AV1 编码
   - 支持 es/ps/ts/ehome rtp 推流
-  - 支持 es/ps rtp 转推
+  - 支持 es/ps/ts rtp 转推
   - 支持 GB28181 主动拉流模式
   - 支持双向语音对讲
+  - 支持多轨道模式(见下方“其他”)
 
 - MP4 点播与录制
   - 支持录制为 FLV/HLS/MP4
