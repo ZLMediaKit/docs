@@ -2,13 +2,6 @@
 title: Related projects
 ---
 
-## Video management platforms
-
-- [wvp-GB28181-pro](https://github.com/648540858/wvp-GB28181-pro): a ready-to-use GB28181 video platform written in Java
-- [AKStream](https://github.com/chatop2020/AKStream): a full-featured software NVR and GB28181 platform written in C#
-- [gosip](https://github.com/panjjo/gosip): a GB28181 server written in Go
-- [Quanshi video surveillance system](https://github.com/2929004360/ruoyi-qs-nvr): a video management system that supports access over ONVIF, Hikvision ISUP, Dahua SDK, JT808 and other protocols
-
 ## Players
 
 - [h265web.js](https://github.com/numberwolf/h265web.js): a WASM-based player with H265 support. It supports several protocols specific to this project
@@ -31,9 +24,16 @@ title: Related projects
 - [C# SDK](https://github.com/malegend/ZLMediaKit.Autogen): a complete C# wrapper of the C API
 - [metaRTC](https://github.com/metartc/metaRTC): a WebRTC SDK written in pure C
 
-## Monitoring and operations
+## Operations
 
 - [ZLMediaKit_exporter](https://github.com/guohuachan/ZLMediaKit_exporter): a Prometheus exporter that collects the core metrics of ZLMediaKit. With Grafana, you can build a monitoring dashboard
+
+## GB28181 and video management platforms
+
+- [wvp-GB28181-pro](https://github.com/648540858/wvp-GB28181-pro): a ready-to-use GB28181 video platform written in Java
+- [AKStream](https://github.com/chatop2020/AKStream): a full-featured software NVR and GB28181 platform written in C#
+- [gosip](https://github.com/panjjo/gosip): a GB28181 server written in Go
+- [Quanshi video surveillance system](https://github.com/2929004360/ruoyi-qs-nvr): a video management system that supports access over ONVIF, Hikvision ISUP, Dahua SDK, JT808 and other protocols
 
 ## No longer updated
 

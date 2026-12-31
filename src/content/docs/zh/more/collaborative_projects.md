@@ -2,13 +2,6 @@
 title: 合作项目
 ---
 
-## 视频管理平台
-
-- [wvp-GB28181-pro](https://github.com/648540858/wvp-GB28181-pro)：Java 实现的开箱即用的 GB28181 视频平台
-- [AKStream](https://github.com/chatop2020/AKStream)：C# 实现的全功能软 NVR 接口和 GB28181 平台
-- [gosip](https://github.com/panjjo/gosip)：Go 实现的 GB28181 服务器
-- [泉视视频监控系统](https://github.com/2929004360/ruoyi-qs-nvr)：支持 ONVIF、海康 ISUP、大华 SDK、JT808 等协议接入的视频管理系统
-
 ## 播放器
 
 - [h265web.js](https://github.com/numberwolf/h265web.js)：基于 WASM、支持 H265 的播放器，支持本项目的多种专属协议
@@ -31,9 +24,16 @@ title: 合作项目
 - [C# SDK](https://github.com/malegend/ZLMediaKit.Autogen)：C API 的完整 C# 封装
 - [metaRTC](https://github.com/metartc/metaRTC)：纯 C 实现的 WebRTC SDK
 
-## 监控与运维
+## 运维
 
 - [ZLMediaKit_exporter](https://github.com/guohuachan/ZLMediaKit_exporter)：采集 ZLMediaKit 核心指标的 Prometheus exporter，配合 Grafana 就能搭建监控面板
+
+## GB28181 和视频管理平台
+
+- [wvp-GB28181-pro](https://github.com/648540858/wvp-GB28181-pro)：Java 实现的开箱即用的 GB28181 视频平台
+- [AKStream](https://github.com/chatop2020/AKStream)：C# 实现的全功能软 NVR 接口和 GB28181 平台
+- [gosip](https://github.com/panjjo/gosip)：Go 实现的 GB28181 服务器
+- [泉视视频监控系统](https://github.com/2929004360/ruoyi-qs-nvr)：支持 ONVIF、海康 ISUP、大华 SDK、JT808 等协议接入的视频管理系统
 
 ## 已停止更新
 

@@ -9,7 +9,7 @@ head:
     content: ZLMediaKit | 高性能运营级流媒体服务框架
 hero:
   title: 一个基于 C++11 的<wbr>高性能<wbr>运营级<wbr>流媒体服务框架
-  tagline: 多家全球大厂都在使用。推一路流，即可在 RTSP、RTMP、HLS、WebRTC、GB28181、SRT 等协议之间互相转换。
+  tagline: 通用的流媒体服务器和开发框架，多家全球大厂都在使用。支持 RTMP、RTSP、HLS、WebRTC、SRT、GB28181 等协议互相转换。
   actions:
     - text: 快速开始
       link: /zh/tutorial
@@ -46,7 +46,7 @@ docker run -id \
 </Fragment>
 </Stage>
 
-<Stage title="推流与播放" text="推上一路流，各种协议的播放地址同时可用。">
+<Stage title="推流与播放" text="推流测试、播放地址的规则，以及按需推流和按需拉流。">
 
 - [推流播放测试](/zh/guide/media_server/push_test)
 - [播放 url 规则](/zh/guide/media_server/play_url_rules)
@@ -58,7 +58,7 @@ docker run -id \
 <Fragment slot="code">
 
 ```bash
-# 推一路流
+# 推流
 ffmpeg -re -i "/path/to/test.mp4" -vcodec h264 -acodec aac \
   -f flv rtmp://127.0.0.1/live/test
 

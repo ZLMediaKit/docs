@@ -63,13 +63,16 @@ Tests in CI must meet these conditions:
 If you changed parsing, callbacks or object lifetimes, run the tests again with AddressSanitizer. It finds out-of-bounds access, use after free and memory leaks:
 
 ```bash
-mkdir build-asan && cd build-asan
-cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_ASAN=ON
+git worktree add --detach ../ZLMediaKit-asan
+cd ../ZLMediaKit-asan
+git submodule update --init
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_ASAN=ON
 cmake --build . -- -j4
 ctest --output-on-failure
 ```
 
-The build type must differ from your usual one. All programs are written to `release/<system>/<build type>` in the source folder, so two builds of the same type overwrite each other.
+Commit your changes before you run these commands. They use a second copy of the source, because all programs are written to `release/<system>/<build type>` in the source folder, and a build in the same copy would overwrite your usual one. This needs about 5 GB of disk space. Afterwards you can delete the copy with `git worktree remove --force`.
 
 If libsrtp is not installed, the WebRTC tests are skipped without an error, so check the output of CMake.
 

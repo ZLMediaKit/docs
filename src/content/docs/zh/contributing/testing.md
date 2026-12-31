@@ -63,13 +63,16 @@ CI 里的测试要满足这些条件：
 改了解析、回调或对象的生命周期，用 AddressSanitizer 再跑一遍，它能查出越界、释放后使用和内存泄漏：
 
 ```bash
-mkdir build-asan && cd build-asan
-cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_ASAN=ON
+git worktree add --detach ../ZLMediaKit-asan
+cd ../ZLMediaKit-asan
+git submodule update --init
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_ASAN=ON
 cmake --build . -- -j4
 ctest --output-on-failure
 ```
 
-编译类型要和平时的不一样。编译出的程序都放在源码的 `release/<系统>/<编译类型>` 下面，类型相同的话，两次编译会互相覆盖。
+先提交你的修改，再执行上面的命令。这里另开一份源码，是因为编译出的程序都放在源码的 `release/<系统>/<编译类型>` 下面，用同一份源码会和平时的编译互相覆盖。大约需要 5 GB 磁盘空间，跑完可以用 `git worktree remove --force` 删掉。
 
 没装 libsrtp 时，WebRTC 的测试会直接跳过，不会报错，请留意 CMake 的输出。
 

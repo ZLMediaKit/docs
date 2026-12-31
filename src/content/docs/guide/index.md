@@ -17,31 +17,33 @@ title: Guide
 [![badge](https://github.com/ZLMediaKit/ZLMediaKit/actions/workflows/docker.yml/badge.svg)](https://hub.docker.com/r/zlmediakit/zlmediakit/tags)
 [![badge](https://img.shields.io/docker/pulls/zlmediakit/zlmediakit)](https://hub.docker.com/r/zlmediakit/zlmediakit/tags)
 
+## Project Positioning
+
+ZLMediaKit is a general-purpose streaming media server and development framework. It can be used for live streaming, video on demand, real-time audio and video, streaming media distribution and relay, IoT, video surveillance and other scenarios. It is not limited to any industry.
+
+- Cross-platform streaming media solution for mobile and embedded systems.
+- Commercial-grade streaming media server.
+- SDK for secondary development in network programming.
+
 ## Project Features
 
+- A mature commercial server for a long time: the project has been in continuous development since 2017, with more than 4,700 commits and more than 170 contributors so far. The code has passed long and extensive stability and performance tests. Several of the world's large technology companies use it in internal systems and external services, and it has been proven in commercial production for years.
 - Developed with C++11 and avoids raw pointers. The code is stable and reliable, with high performance.
 - Supports multiple protocols (RTSP/RTMP/HLS/HTTP-FLV/WebSocket-FLV/GB28181/HTTP-TS/WebSocket-TS/HTTP-fMP4/WebSocket-fMP4/MP4/WebRTC/SRT/DASH) and conversion between them.
 - Developed with multiplexing, multithreading and asynchronous network IO. It has high concurrency performance and supports a massive number of client connections.
-- The code has passed long and extensive stability and performance tests, and has been used in commercial production for a long time.
 - Supports all platforms: linux, macos, ios, android and windows.
 - Supports instruction set platforms such as x86, arm, risc-v, mips, Loongson and Sunway.
 - Supports instant playback start and very low latency ([within 500 ms, as low as 100 ms](/reference/test/delay_test)).
 - Provides a complete standard [C API](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/api/include) that you can use as an SDK or call from other languages.
 - Provides a complete [MediaServer](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/server) server that you can deploy directly as a commercial server without any development.
 - Provides a complete [restful api](/guide/media_server/restful_api) and [web hook](/guide/media_server/web_hook_api) that support rich business logic.
-- Connects the video surveillance protocol stack with the live streaming protocol stack, with complete support for RTSP/RTMP.
+- Connects the protocol stacks of live streaming, real-time audio and video, and GB28181, with complete support for RTSP/RTMP.
 - Fully supports H265/H264/AAC/G711/OPUS, and supports codecs such as MP3/VP8/VP9/AV1. JPEG/H266/ADPCM/SVAC/G722/G723/G729/MP2 are partly supported.
 - Complete functions, including clustering, on demand protocol conversion, on demand push and pull, playing before pushing, and continue pushing after a disconnect.
 - Extreme performance: 100,000-level players and 100 Gb/s-level IO bandwidth on a single machine.
 - Excellent experience: [exclusive features](/reference/documents/exclusive_features)
 - [Who is using zlmediakit?](https://github.com/ZLMediaKit/ZLMediaKit/issues/511)
 - Fully supports ipv6 networks
-
-## Project Positioning
-
-- Cross-platform streaming media solution for mobile and embedded systems.
-- Commercial-grade streaming media server.
-- SDK for secondary development in network programming.
 
 ## Feature List
 
@@ -63,7 +65,7 @@ flowchart TD
     INPUT_OTHER[Other protocol] -->|PULL VIA FFMPEG| B
     B --> C{ZLMediaKit}
     C -->D[Output streaming protocol]
-    D --> PUSHSTREAM[fa:fa-car Push streaming]
+    D --> PUSHSTREAM[Push streaming]
     D-->MP4RECORD(MP4 recording)
     D-->WEBRTCPLAY(WEBRTC)
     D -->LIVESTREAM[Live stream]

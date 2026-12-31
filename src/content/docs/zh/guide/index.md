@@ -17,31 +17,33 @@ title: 指南
 [![badge](https://github.com/ZLMediaKit/ZLMediaKit/actions/workflows/docker.yml/badge.svg)](https://hub.docker.com/r/zlmediakit/zlmediakit/tags)
 [![badge](https://img.shields.io/docker/pulls/zlmediakit/zlmediakit)](https://hub.docker.com/r/zlmediakit/zlmediakit/tags)
 
+## 项目定位
+
+ZLMediaKit 是通用的流媒体服务器和开发框架，可以用于直播、点播、实时音视频、流媒体分发和转发、物联网、视频监控等场景，不限定行业。
+
+- 移动嵌入式跨平台流媒体解决方案。
+- 商用级流媒体服务器。
+- 网络编程二次开发 SDK。
+
 ## 项目特点
 
+- 早已是成熟的商用服务器：项目从 2017 年开始持续开发，至今有 4700 多次提交、170 多位贡献者。代码经过长期大量的稳定性、性能测试，全球多家大厂在内部系统和对外业务中使用，已在线上商用验证多年。
 - 基于 C++11 开发，避免使用裸指针，代码稳定可靠，性能优越。
 - 支持多种协议(RTSP/RTMP/HLS/HTTP-FLV/WebSocket-FLV/GB28181/HTTP-TS/WebSocket-TS/HTTP-fMP4/WebSocket-fMP4/MP4/WebRTC/SRT/DASH),支持协议互转。
 - 使用多路复用/多线程/异步网络 IO 模式开发，并发性能优越，支持海量客户端连接。
-- 代码经过长期大量的稳定性、性能测试，已经在线上商用验证已久。
 - 支持 linux、macos、ios、android、windows 全平台。
 - 支持 x86、arm、risc-v、mips、龙芯、申威等指令集平台。
 - 支持画面秒开、极低延时([500 毫秒内，最低可达 100 毫秒](/zh/reference/test/delay_test))。
 - 提供完善的标准[C API](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/api/include),可以作 SDK 用，或供其他语言调用。
 - 提供完整的[MediaServer](https://github.com/ZLMediaKit/ZLMediaKit/tree/master/server)服务器，可以免开发直接部署为商用服务器。
 - 提供完善的[restful api](/zh/guide/media_server/restful_api)以及[web hook](/zh/guide/media_server/web_hook_api)，支持丰富的业务逻辑。
-- 打通了视频监控协议栈与直播协议栈，对 RTSP/RTMP 支持都很完善。
+- 打通了直播、实时音视频和 GB28181 的协议栈，对 RTSP/RTMP 支持都很完善。
 - 全面支持 H265/H264/AAC/G711/OPUS，并支持 MP3/VP8/VP9/AV1 等编码，部分支持 JPEG/H266/ADPCM/SVAC/G722/G723/G729/MP2。
 - 功能完善，支持集群、按需转协议、按需推拉流、先播后推、断连续推等功能。
 - 极致性能，单机 10W 级别播放器，100Gb/s 级别 io 带宽能力。
 - 极致体验，[独家特性](/zh/reference/documents/exclusive_features)
 - [谁在使用 zlmediakit?](https://github.com/ZLMediaKit/ZLMediaKit/issues/511)
 - 全面支持 ipv6 网络
-
-## 项目定位
-
-- 移动嵌入式跨平台流媒体解决方案。
-- 商用级流媒体服务器。
-- 网络编程二次开发 SDK。
 
 ## 功能清单
 
@@ -63,7 +65,7 @@ flowchart TD
     INPUT_OTHER[Other protocol] -->|PULL VIA FFMPEG| B
     B --> C{ZLMediaKit}
     C -->D[Output streaming protocol]
-    D --> PUSHSTREAM[fa:fa-car Push streaming]
+    D --> PUSHSTREAM[Push streaming]
     D-->MP4RECORD(MP4 recording)
     D-->WEBRTCPLAY(WEBRTC)
     D -->LIVESTREAM[Live stream]

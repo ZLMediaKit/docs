@@ -9,7 +9,7 @@ head:
     content: ZLMediaKit | High-performance, carrier-grade streaming media server framework
 hero:
   title: A high-performance, <span class="whitespace-nowrap">carrier-grade</span> streaming media server framework based on C++11
-  tagline: Used by major companies around the world. Push one stream, and it is converted between RTSP, RTMP, HLS, WebRTC, GB28181, SRT and more.
+  tagline: A general-purpose streaming media server and development framework, used by several of the world's large technology companies. It converts between RTMP, RTSP, HLS, WebRTC, SRT, GB28181 and other protocols.
   actions:
     - text: Get started
       link: /tutorial
@@ -46,7 +46,7 @@ docker run -id \
 </Fragment>
 </Stage>
 
-<Stage title="Push and play" text="Push one stream, and its play addresses work in every protocol.">
+<Stage title="Push and play" text="Push tests, the rules for play addresses, and on-demand push and pull.">
 
 - [Push and playback testing](/guide/media_server/push_test)
 - [Play URL rules](/guide/media_server/play_url_rules)
@@ -58,7 +58,7 @@ docker run -id \
 <Fragment slot="code">
 
 ```bash
-# Push a stream
+# Push
 ffmpeg -re -i "/path/to/test.mp4" -vcodec h264 -acodec aac \
   -f flv rtmp://127.0.0.1/live/test
 
