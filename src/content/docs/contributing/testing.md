@@ -64,10 +64,14 @@ If you changed parsing, callbacks or object lifetimes, run the tests again with 
 
 ```bash
 mkdir build-asan && cd build-asan
-cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_ASAN=ON
+cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_ASAN=ON
 cmake --build . -- -j4
 ctest --output-on-failure
 ```
+
+The build type must differ from your usual one. All programs are written to `release/<system>/<build type>` in the source folder, so two builds of the same type overwrite each other.
+
+If libsrtp is not installed, the WebRTC tests are skipped without an error, so check the output of CMake.
 
 ## Try it with a real player
 
@@ -77,6 +81,6 @@ Say in the PR which cases you tried and which tools you used.
 
 ## Measure performance
 
-If you changed code that runs for every packet, compare the results before and after the change. Use tools such as `test_bench_pull` and `test_bench_push`, on the same machine and with the same parameters, several times for each. You can refer to [Performance testing](/reference/test/performance_testing).
+If you changed code that runs for every packet, compare the results before and after the change. Build with `-DCMAKE_BUILD_TYPE=Release`, then use tools such as `test_bench_pull` and `test_bench_push`, on the same machine and with the same parameters, several times for each. You can refer to [Performance testing](/reference/test/performance_testing).
 
 Include the machine configuration, the commands and both sets of results in the PR.

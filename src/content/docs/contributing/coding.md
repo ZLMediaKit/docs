@@ -41,7 +41,7 @@ Before writing new code, check whether ZLToolKit or the repository already has w
 
 ## Threads
 
-At any moment, a stream belongs to exactly one thread. Its data is read and written only on that thread, so most code needs no locks. The price is that other threads cannot touch it directly. The owning thread can change, so do not store it. Call `getOwnerPoller()` each time.
+At any moment, a stream belongs to exactly one thread. Its data is read and written only on that thread, so most code needs no locks. The price is that other threads cannot touch it directly. The owning thread can change, so do not store it. Call `getOwnerPoller()` each time. It throws `std::runtime_error` while the stream is closing, so catch that.
 
 For example, an HTTP request asks to close a stream. You are on the thread of the HTTP connection, and the stream may belong to another thread:
 

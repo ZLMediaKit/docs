@@ -64,10 +64,14 @@ CI 里的测试要满足这些条件：
 
 ```bash
 mkdir build-asan && cd build-asan
-cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_ASAN=ON
+cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_ASAN=ON
 cmake --build . -- -j4
 ctest --output-on-failure
 ```
+
+编译类型要和平时的不一样。编译出的程序都放在源码的 `release/<系统>/<编译类型>` 下面，类型相同的话，两次编译会互相覆盖。
+
+没装 libsrtp 时，WebRTC 的测试会直接跳过，不会报错，请留意 CMake 的输出。
 
 ## 用真实的播放器试
 
@@ -77,6 +81,6 @@ ctest --output-on-failure
 
 ## 测性能
 
-改了每个包都会执行的代码，要比较修改前后的结果。用 `test_bench_pull`、`test_bench_push` 等工具，在同一台机器上，用相同的参数各测几次。可以参考[性能测试](/zh/reference/test/performance_testing)。
+改了每个包都会执行的代码，要比较修改前后的结果。用 `-DCMAKE_BUILD_TYPE=Release` 编译，再用 `test_bench_pull`、`test_bench_push` 等工具，在同一台机器上，用相同的参数各测几次。可以参考[性能测试](/zh/reference/test/performance_testing)。
 
 在 PR 里附上机器配置、命令和两组结果。
