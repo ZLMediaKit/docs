@@ -41,7 +41,7 @@ Add `-DDISABLE_REPORT=ON` when you build:
 cmake .. -DDISABLE_REPORT=ON
 ```
 
-There is currently no config option to turn it off. If you use prebuilt programs or Docker images, you need to build it yourself again.
+There is currently no config option to turn it off. If you use prebuilt programs or Docker images, you need to rebuild it yourself.
 
 ## Check it yourself
 

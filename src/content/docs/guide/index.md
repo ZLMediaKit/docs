@@ -27,7 +27,7 @@ ZLMediaKit is a general-purpose streaming media server and development framework
 
 ## Project Features
 
-- A mature commercial server for a long time: the project has been in continuous development since 2017, with more than 4,700 commits and more than 170 contributors so far. The code has passed long and extensive stability and performance tests. Several of the world's large technology companies use it in internal systems and external services, and it has been proven in commercial production for years.
+- Long established as a mature, commercial-grade server: the project has been in continuous development since 2017, with more than 4,700 commits and more than 170 contributors so far. The code has passed long and extensive stability and performance tests. Several of the world's large technology companies use it in internal systems and external services, and it has been proven in commercial production for years.
 - Developed with C++11 and avoids raw pointers. The code is stable and reliable, with high performance.
 - Supports multiple protocols (RTSP/RTMP/HLS/HTTP-FLV/WebSocket-FLV/GB28181/HTTP-TS/WebSocket-TS/HTTP-fMP4/WebSocket-fMP4/MP4/WebRTC/SRT/DASH) and conversion between them.
 - Developed with multiplexing, multithreading and asynchronous network IO. It has high concurrency performance and supports a massive number of client connections.

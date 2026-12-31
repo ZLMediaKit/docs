@@ -40,14 +40,14 @@ ZLMediaKit 是通用的流媒体服务器和开发框架，使用者来自各行
 - **北京中天灏景科技有限公司：** 三维引擎云渲染，用 WebRTC 把桌面软件的画面推送到浏览器（[2024](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1888353739)）
 - **东方国信：** 数字人的推流（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1778574212)）
 - **烟台艾睿光电科技有限公司：** 融合媒体云平台（[2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1030968867)）
-- **卡莱特：** 分布式坐席系统，使用 RTSP 推流和拉流（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1692961643)）
+- **卡莱特：** 分布式坐席系统（孵化中），使用 RTSP 推流和拉流（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1692961643)）
 - **鉴微数字科技（重庆）有限公司：** 视频流平台，用于汇聚、转码、标注和转推（[2024](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-2099593984)）
 
 ### 物联网平台和智能设备
 
 - **重庆旱獭信息技术有限公司：** JetLinks 企业版物联网平台的视频中心（[2025](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-3034985490)）
 - **深圳赢创万联科技有限公司：** 蜂鸟物联网平台（[2024](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-2559076278)）
-- **НИЦ Технологии（NIC Technologies，俄罗斯）：** 新的网络摄像机产品线（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1515754063)）
+- **НИЦ Технологии（NIC Technologies，俄罗斯）：** 开发中的新网络摄像机产品线（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1515754063)）
 - **南京云行数智信息技术有限公司：** AI 盒子和服务器软件，同时展示原始画面和 AI 分析后的画面（[2025](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-2789612484)）
 - **杭州宇泛智能科技有限公司：** 视频分析终端（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1521386509)）
 - **聚图网络：** 1U 规格的流媒体服务器终端，使用 RK3568 芯片（[2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1809896408)）

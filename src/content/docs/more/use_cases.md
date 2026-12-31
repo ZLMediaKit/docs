@@ -40,14 +40,14 @@ The entries below come from [issue #511](https://github.com/ZLMediaKit/ZLMediaKi
 - **Beijing Zhongtian Haojing Technology Co., Ltd.:** Cloud rendering for a 3D engine, pushing the screen of desktop software to the browser over WebRTC ([2024](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1888353739))
 - **BONC:** Stream publishing for digital humans ([2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1778574212))
 - **Yantai IRay Technology Co., Ltd.:** Converged media cloud platform ([2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1030968867))
-- **Colorlight:** Distributed operator workstation system that uses RTSP to publish and pull streams ([2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1692961643))
+- **Colorlight:** Distributed operator workstation system (in incubation) that uses RTSP to publish and pull streams ([2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1692961643))
 - **Jianwei Digital Technology (Chongqing) Co., Ltd.:** Video stream platform for aggregation, transcoding, annotation and relaying ([2024](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-2099593984))
 
 ### IoT platforms and smart devices
 
 - **JetLinks:** Video center of the JetLinks Enterprise Edition IoT platform ([2025](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-3034985490))
 - **Shenzhen Yingchuang Wanlian Technology Co., Ltd.:** Hummingbird IoT Platform ([2024](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-2559076278))
-- **NIC Technologies (Russia):** A new line of network cameras ([2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1515754063))
+- **NIC Technologies (Russia):** A new line of network cameras under development ([2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1515754063))
 - **Nanjing Yunxing Shuzhi Information Technology Co., Ltd.:** AI box and server software that shows the original picture and the AI-analyzed picture at the same time ([2025](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-2789612484))
 - **Uni-Ubi:** Video analysis terminal ([2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1521386509))
 - **JuTu Network:** 1U streaming media server appliance based on the RK3568 chip ([2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1809896408))
@@ -66,9 +66,9 @@ The entries below come from [issue #511](https://github.com/ZLMediaKit/ZLMediaKi
 
 - **Chongqing Kundian Technology Co., Ltd.:** Smart farm system where users can view the farm remotely in a mini program and an app, with more than 4,000 GB28181 devices connected ([2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1042574839))
 - **Shenyang Shuangjie Network Technology Group Co., Ltd.:** Campus food safety supervision, where parents and teachers can watch a live stream of the canteen kitchen ([2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1133522875))
-- **Beijing Guanchuan Technology Co., Ltd.:** Remote viewing, VOD and lecture recording for cultural relic protection and smart campuses ([2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1206490940))
+- **Beijing Guanchuan Technology Co., Ltd.:** Remote viewing, VOD and recording for cultural relic protection and smart campuses ([2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1206490940))
 - **Guangzhou Wind Rain Thunder Technology Co., Ltd.:** Monitoring of disasters in the field ([2021](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-920542476))
-- **Inspur Software:** Monitoring of water conservancy facilities ([2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1120091348))
+- **Inspur Software Technology Co., Ltd.:** Monitoring of water conservancy facilities ([2022](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1120091348))
 - **Chongqing Huanwenwen Technology Co., Ltd.:** Smart environmental protection management system that uses AI to analyze video of wastewater, waste gas and solid waste ([2021](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-967909711))
 - **Shandong Weitu Digital Technology:** Management platform for smart chemical industrial parks and workplace safety in enterprises ([2023](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-1730891183))
 - **AthenaEyes:** Video surveillance platform for designated medical insurance institutions ([2026](https://github.com/ZLMediaKit/ZLMediaKit/issues/511#issuecomment-7571843102))
