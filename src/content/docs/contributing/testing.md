@@ -4,7 +4,7 @@ sidebar:
   order: 3
 ---
 
-Both bug fixes and new features need tests. Without a test, the same problem may come back the next time someone changes this code.
+A bug fix must come with a regression test, and please add tests for new features too where you can. Without a test, the same problem may come back the next time someone changes this code.
 
 For the existing tests and manual tools, see [Testing your changes](/reference/architecture/extend#testing-your-changes).
 
@@ -23,7 +23,9 @@ Create `test_<name>.cpp` under `tests/`. Run `cmake ..` again and it is included
 
 ```cpp
 #include <iostream>
+#include <memory>
 #include <stdexcept>
+#include "Util/logger.h"
 #include "Util/util.h"
 
 using namespace std;
@@ -36,6 +38,7 @@ static void expect(bool cond, const string &message) {
 }
 
 int main() {
+    Logger::Instance().setWriter(std::make_shared<AsyncLogWriter>());
     try {
         auto parts = split("live/test", "/");
         expect(parts.size() == 2, "should have two parts");
@@ -49,6 +52,8 @@ int main() {
 }
 ```
 
+The first line of `main` sets the log writer, and every test needs it. Without it, several threads writing logs at the same time may crash the test, or be reported as a memory leak.
+
 Then add the program name to `GATING_TESTS` in `tests/CMakeLists.txt`, so that CI runs it. A test that depends on WebRTC or SRT must also be added to the matching filter list in the same file, or the build fails when these features are turned off.
 
 Tests in CI must meet these conditions:
@@ -56,11 +61,12 @@ Tests in CI must meet these conditions:
 - They need no internet access, command line arguments or external files.
 - They finish by themselves, usually within a few seconds. More than 120 seconds counts as a failure.
 - The system assigns the ports. Do not hard-code them, to avoid conflicts with other tests.
-- They are stable on slow machines too. Do not wait for results by calling `sleep` for a fixed time.
+- They are stable on slow machines too. Do not wait for results by calling `sleep` for a fixed time. If a test passes sometimes and fails sometimes, find the reason. Do not get it to pass by waiting longer, rerunning it or skipping a platform.
+- If only other threads use OpenSSL, call `SSL_Initor::Instance()` in `main` first, or a false memory leak is reported.
 
 ## Check for memory problems
 
-If you changed parsing, callbacks or object lifetimes, run the tests again with AddressSanitizer. It finds out-of-bounds access, use after free and memory leaks. Commit your changes first, go back to the source root, and then run:
+If you changed parsing, callbacks or object lifetimes, run the tests again with AddressSanitizer. It finds out-of-bounds access, use after free and memory leaks. CI also runs all tests this way, so checking on your own machine first saves a round of waiting. Commit your changes first, go back to the source root, and then run:
 
 ```bash
 git worktree add --detach ../ZLMediaKit-asan

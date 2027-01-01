@@ -207,7 +207,7 @@ To provide the event to Python plugins, add a matching function in `server/pyinv
 
 Each `.cpp` in the `tests/` directory is built into one program, and they are built by default (`ENABLE_TESTS`). There are two kinds.
 
-**Automated tests** are run by `ctest`. The list is `GATING_TESTS` in `tests/CMakeLists.txt`, which currently has 39 entries. A program on this list must not need a network, command line arguments or external files, must exit by itself when done, and must report the result with its exit code. Each runs for at most 120 seconds. When you add a feature, we suggest writing a test that meets these requirements. Run in the build directory:
+**Automated tests** are run by `ctest`. The list is `GATING_TESTS` in `tests/CMakeLists.txt`, which currently has 40 entries. A program on this list must not need a network, command line arguments or external files, must exit by itself when done, and must report the result with its exit code. Each runs for at most 120 seconds. When you add a feature, we suggest writing a test that meets these requirements. Run in the build directory:
 
 ```bash
 ctest --output-on-failure
@@ -227,6 +227,7 @@ After you submit code, GitHub Actions runs:
 
 - `linux`, `macos`, `windows`: build and run `ctest`.
 - `linux_arm64`, `android`, `linux_py`, `macos_py`, `windows_py`: build only.
+- `memory_check`: builds with AddressSanitizer and runs `ctest`. It fails on out-of-bounds access, use after free or memory leaks.
 - `codeql`: static code analysis.
 - `docker`, `docker_py`: build images, only on pushes to branches such as `master`.
 - `style`: checks PRs only. Changed `.c`, `.cc`, `.cpp` and `.h` files must be UTF-8 with BOM, otherwise the check fails.

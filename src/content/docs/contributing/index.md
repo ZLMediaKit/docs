@@ -10,7 +10,8 @@ You are welcome to submit code, improve the documentation and report problems. T
 ## Where to start
 
 - **Report a bug or suggest a feature**: first search for a similar [issue](https://github.com/ZLMediaKit/ZLMediaKit/issues). Open a new one only if there is none.
-- **Small changes**: open a PR directly.
+- **Before you start writing code**: also search the open [PRs](https://github.com/ZLMediaKit/ZLMediaKit/pulls), so that you do not do the same work as someone else.
+- **Bug fixes and small changes**: open a PR directly.
 - **New features, or changes to many files**: first open an issue. Describe what you want to solve and how you plan to do it. Write the code after it is agreed, so that your work is not wasted.
 - **Documentation changes**: every page has an edit link at the bottom. Change the Chinese and the English page together. If you do not know the other language well, you can use AI to translate.
 - **Security vulnerabilities**: [report them privately](https://github.com/ZLMediaKit/ZLMediaKit/security/advisories/new). Do not open a public issue or PR.
@@ -49,10 +50,12 @@ On your first submission, a bot asks you to sign the Contributor License Agreeme
 
 ## Check before you submit
 
-- The PR does only one thing, with no unrelated changes mixed in.
-- You added or changed tests, and all of `ctest` passes.
+- You can state the root cause of the problem, and you changed the place that causes it, [not patched over the symptom](/contributing/pull_request).
+- It solves only one root cause, the other places that it affects are changed too, and no other changes are mixed in.
+- A bug fix comes with a regression test, and all of `ctest` passes.
 - The existing behavior of APIs, config options and public C++ methods is unchanged. If you have to change it, say so in the PR.
 - The `.c`, `.cc`, `.cpp` and `.h` files you changed are encoded as UTF-8 with BOM. Otherwise CI fails.
+- You have looked at each file you are committing, and there are no build outputs, AI-generated plans or reports, or personal settings. Do not use `git add .`.
 - Logs, code and tests contain no passwords, keys or customer addresses.
 
 ## Writing code with AI

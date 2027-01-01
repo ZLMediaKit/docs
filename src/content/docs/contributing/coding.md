@@ -6,7 +6,7 @@ sidebar:
 
 ## Which language features you can use
 
-Use C++11 only. The code must compile with GCC 4.8, MSVC and Apple Clang, on x86 and ARM64. Do not use language features or standard library parts from C++14 or later, such as `std::make_unique` and generic lambdas.
+Use C++11 only. The code must compile with GCC 4.8, MSVC and Apple Clang, on x86 and ARM64. Do not use language features or standard library parts from C++14 or later, such as `std::make_unique` and generic lambdas. The code must also compile when feature switches such as `ENABLE_HLS`, `ENABLE_MP4` and `ENABLE_WEBRTC` are turned off.
 
 ## Formatting and naming
 
@@ -94,7 +94,7 @@ Network packets, files and API parameters can be broken, or even crafted on purp
 One server may have tens of thousands of connections at the same time. Take special care with code that runs for every packet:
 
 - Do not do blocking work on an event thread, such as reading large files, querying a database or `sleep`. It slows down all connections on that thread.
-- Do not add memory allocations, copies, locks or logs for every packet or frame. If you really need to, include measurements from before and after the change in the PR.
+- Do not add memory allocations, copies, locks or logs for every packet or frame. If you really need to, include measurements from before and after the change in the PR. Measure the worst case too. Looking only at the average misses problems.
 
 ## Logs
 
