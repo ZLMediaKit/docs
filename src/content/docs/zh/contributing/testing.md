@@ -23,7 +23,9 @@ sidebar:
 
 ```cpp
 #include <iostream>
+#include <memory>
 #include <stdexcept>
+#include "Util/logger.h"
 #include "Util/util.h"
 
 using namespace std;
@@ -36,6 +38,7 @@ static void expect(bool cond, const string &message) {
 }
 
 int main() {
+    Logger::Instance().setWriter(std::make_shared<AsyncLogWriter>());
     try {
         auto parts = split("live/test", "/");
         expect(parts.size() == 2, "should have two parts");
@@ -49,6 +52,8 @@ int main() {
 }
 ```
 
+`main` 的第一行设置日志写入器，每个测试都要有。没有它，几个线程同时写日志可能会让测试崩溃，或者被报告成内存泄漏。
+
 然后把程序名加进 `tests/CMakeLists.txt` 的 `GATING_TESTS`，CI 才会运行它。依赖 WebRTC 或 SRT 的测试，还要加进同一个文件里对应的过滤列表，否则关闭这些功能时会编译失败。
 
 CI 里的测试要满足这些条件：
@@ -57,10 +62,11 @@ CI 里的测试要满足这些条件：
 - 自己结束，通常几秒内跑完，超过 120 秒算失败。
 - 端口由系统分配，不要写死，免得和其他测试冲突。
 - 在慢的机器上也稳定，不要靠 `sleep` 固定的时间来等结果。
+- 如果只有别的线程用到 OpenSSL，先在 `main` 里调用 `SSL_Initor::Instance()`，否则会误报内存泄漏。
 
 ## 检查内存问题
 
-改了解析、回调或对象的生命周期，用 AddressSanitizer 再跑一遍，它能查出越界、释放后使用和内存泄漏。先提交你的修改，回到源码根目录，再执行：
+改了解析、回调或对象的生命周期，用 AddressSanitizer 再跑一遍，它能查出越界、释放后使用和内存泄漏。CI 也会这样运行一遍全部测试，先在本机查可以少等一轮。先提交你的修改，回到源码根目录，再执行：
 
 ```bash
 git worktree add --detach ../ZLMediaKit-asan

@@ -207,7 +207,7 @@ UDP 协议的多个连接共用一个端口，收到的包可能落在别的线�
 
 `tests/` 目录里每个 `.cpp` 编译成一个程序，默认会编译(`ENABLE_TESTS`)。它们分两类。
 
-**自动测试**，由 `ctest` 运行。名单是 `tests/CMakeLists.txt` 里的 `GATING_TESTS`，现在有 39 个。能加入名单的程序，必须不需要网络、命令行参数和外部文件，运行完自己退出，并用退出码表示结果。每个最多运行 120 秒。新增功能时，建议按这个要求写一个测试。在编译目录里运行：
+**自动测试**，由 `ctest` 运行。名单是 `tests/CMakeLists.txt` 里的 `GATING_TESTS`，现在有 40 个。能加入名单的程序，必须不需要网络、命令行参数和外部文件，运行完自己退出，并用退出码表示结果。每个最多运行 120 秒。新增功能时，建议按这个要求写一个测试。在编译目录里运行：
 
 ```bash
 ctest --output-on-failure
@@ -227,6 +227,7 @@ ctest --output-on-failure
 
 - `linux`、`macos`、`windows`：编译，并运行 `ctest`。
 - `linux_arm64`、`android`、`linux_py`、`macos_py`、`windows_py`：只编译。
+- `memory_check`：用 AddressSanitizer 编译并运行 `ctest`，有越界、释放后使用或内存泄漏就不通过。
 - `codeql`：静态代码分析。
 - `docker`、`docker_py`：构建镜像，只在推送到 `master` 等分支时执行。
 - `style`：只检查 PR。改动过的 `.c`、`.cc`、`.cpp`、`.h` 文件必须是带 BOM 的 UTF-8，否则不通过。
