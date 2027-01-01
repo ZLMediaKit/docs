@@ -51,7 +51,7 @@ On your first submission, a bot asks you to sign the Contributor License Agreeme
 ## Check before you submit
 
 - You can state the root cause of the problem, and you changed the place that causes it, [not patched over the symptom](/contributing/pull_request).
-- It solves only one root cause, the other places that it affects are changed too, and no other changes are mixed in.
+- The PR solves only one root cause, the other places affected by that cause are changed too, and no other changes are mixed in.
 - A bug fix comes with a regression test, and all of `ctest` passes.
 - The existing behavior of APIs, config options and public C++ methods is unchanged. If you have to change it, say so in the PR.
 - The `.c`, `.cc`, `.cpp` and `.h` files you changed are encoded as UTF-8 with BOM. Otherwise CI fails.

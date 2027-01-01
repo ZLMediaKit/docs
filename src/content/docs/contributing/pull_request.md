@@ -71,7 +71,7 @@ No. It only changes the order of steps at startup.
 I wrote it myself. No third-party code is used.
 ```
 
-For a bug fix, state the root cause, when the problem occurs, and whether it happens with the default configuration. Maintainers use these to decide which one to look at first. For platforms and scenarios that you have not tested, just write "not tested".
+For a bug fix, state the root cause, when the problem occurs, and whether it happens with the default configuration. Maintainers use these to decide which PR to look at first. For platforms and scenarios that you have not tested, just write "not tested".
 
 If you used AI, or referred to or copied code from other projects, write it under "Where the code comes from", with a link to the original project and its license. Code whose source cannot be traced, and code that cannot be used together with MIT, such as GPL code, cannot be merged, even if it has been rewritten.
 
