@@ -21,7 +21,7 @@ The `.clang-format` file in the repository defines the format. Format only the l
 | Config option, event constant | Starts with `k`              | `kPort`                               |
 | Smart pointer                 | `Ptr` alias inside the class | `using Ptr = std::shared_ptr<Timer>;` |
 
-Comments explain why. Do not repeat what the code says. Write the Chinese text on one line and the English text on the next line. If you are not used to writing one of the languages, an AI tool can translate for you by following `.agent/skills/translation` in the repository. If you do not know Chinese, English only is fine too.
+Comments explain why. Do not repeat what the code says. Write the whole comment in Chinese first and the whole English translation below it, not line by line. If you are not used to writing one of the languages, an AI tool can translate for you by following `.agent/skills/translation` in the repository. If you do not know Chinese, English only is fine too.
 
 ## Look for existing tools first
 

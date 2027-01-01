@@ -66,7 +66,7 @@ Tests in CI must meet these conditions:
 
 ## Check for memory problems
 
-If you changed parsing, callbacks or object lifetimes, run the tests again with AddressSanitizer. It finds out-of-bounds access, use after free and memory leaks. CI also runs all tests this way, so checking on your own machine first saves a round of waiting. Commit your changes first, go back to the source root, and then run:
+If you changed parsing, callbacks or object lifetimes, run the tests again with AddressSanitizer. It finds out-of-bounds access, use after free and memory leaks. CI also runs the tests this way, so checking on your own machine first saves a round of waiting. Commit your changes first, go back to the source root, and then run:
 
 ```bash
 git worktree add --detach ../ZLMediaKit-asan
