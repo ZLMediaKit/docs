@@ -10,7 +10,8 @@ sidebar:
 ## 从哪里开始
 
 - **报告 bug、建议功能**：先搜一下有没有相同的 [issue](https://github.com/ZLMediaKit/ZLMediaKit/issues)，没有再新建。
-- **小修改**：直接提交 PR。
+- **动手写代码之前**：也搜一下开放中的 [PR](https://github.com/ZLMediaKit/ZLMediaKit/pulls)，免得和别人做同一件事。
+- **修 bug、小修改**：直接提交 PR。
 - **新功能，或者要改很多文件**：先开 issue 写明想解决什么、打算怎么做，得到同意再写代码，免得白做。
 - **改文档**：每页底部都有编辑链接。中文和英文要一起改，不熟悉另一种语言时可以用 AI 翻译。
 - **安全漏洞**：[私下提交](https://github.com/ZLMediaKit/ZLMediaKit/security/advisories/new)，不要开公开的 issue 或 PR。
@@ -49,10 +50,12 @@ ctest --output-on-failure
 
 ## 提交前检查
 
-- 只做了一件事，没有混进无关的修改。
-- 新增或修改了测试，`ctest` 全部通过。
+- 说得出问题的根本原因，改的是造成问题的地方，[不是打补丁](/zh/contributing/pull_request)。
+- 只解决了一个根因，它影响的其他地方也一起改了，没有混进别的修改。
+- 修 bug 附了回归测试，`ctest` 全部通过。
 - 没有改动 API、配置和 C++ 公开方法的原有行为。必须改的话，在 PR 里写明。
 - 改过的 `.c`、`.cc`、`.cpp`、`.h` 文件是带 BOM 的 UTF-8 编码，否则 CI 不通过。
+- 逐个看过要提交的文件，没有编译产物、AI 生成的计划和报告、个人设置。不要用 `git add .`。
 - 日志、代码和测试里没有密码、密钥和客户的地址。
 
 ## 用 AI 写代码
